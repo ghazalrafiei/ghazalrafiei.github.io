@@ -315,7 +315,7 @@ const store = {
 const state = { experiments: [], exps: [], showAll: store.get("showAll", false), study: null, raw: null,
                 methodOn: new Set(), methodOff: new Set(), /* left-bar overrides of the study's method choice */ backbone: store.get("backbone", "gcn"), dataset: null, seeds: "finished", data: null, etag: null, etagUrl: null,
                 rounds: store.get("rounds", ALL_ROUND_IDS),
-                hiddenGroups: new Set(store.get("hiddenGroups", [])), hiddenPanels: new Set(store.get("hiddenPanels", [])),
+                hiddenGroups: new Set(), hiddenPanels: new Set(store.get("hiddenPanels", [])),
                 fetchedAt: null, timer: null,
                 colors: {} /* family id ("mean", group or mixture shade) -> picked color; from /colors.json */,
                 recentColors: [] };
@@ -390,14 +390,25 @@ document.addEventListener("click", closePicker);
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   return { exp: p.get("exp"), ds: p.get("ds"), seeds: p.get("seeds"), bb: p.get("bb"), rounds: p.get("rounds"),
-           study: p.get("study") };
+           study: p.get("study"), hiddenGroups: p.getAll("hideFamily"), methodOn: p.getAll("showMethod"),
+           methodOff: p.getAll("hideMethod") };
+}
+function applyHashFilters(hash) {
+  state.hiddenGroups = new Set(hash?.hiddenGroups);
+  state.methodOn = new Set(hash?.methodOn);
+  state.methodOff = new Set(hash?.methodOff);
 }
 const allRounds = () => ALL_ROUND_IDS.every(r => state.rounds.includes(r));
 function hashFor(ds) {
-  const params = { ...(state.study ? { study: state.study.id } : {}), exp: state.exps.join(","), ds: ds || "",
-                   bb: correlationView() ? "gcn" : state.backbone, seeds: state.seeds };
-  if (!allRounds()) params.rounds = state.rounds.join(",");
-  return "#" + new URLSearchParams(params).toString();
+  const params = new URLSearchParams({
+    ...(state.study ? { study: state.study.id } : {}), exp: state.exps.join(","), ds: ds || "",
+    bb: correlationView() ? "gcn" : state.backbone, seeds: state.seeds,
+  });
+  if (!allRounds() || state.study?.rounds) params.set("rounds", state.rounds.join(","));
+  for (const group of state.hiddenGroups) params.append("hideFamily", group);
+  for (const method of state.methodOn) params.append("showMethod", method);
+  for (const method of state.methodOff) params.append("hideMethod", method);
+  return "#" + params.toString();
 }
 const onBackbone = (c) => c.backbone === (correlationView() ? "gcn" : state.backbone);
 function writeHash() { const h = hashFor(state.dataset); if (location.hash !== h) history.replaceState(null, "", h); }
@@ -511,7 +522,6 @@ async function fetchExperiment(force) {
     }
     state.data = snapshotExperiment(state.exps, state.seeds, state.rounds);
     state.dataset = state.data.datasets.some(d => d.name === state.dataset) ? state.dataset : state.data.datasets[0]?.name;
-    writeHash();
     render();
     return;
   }
@@ -530,7 +540,6 @@ async function fetchExperiment(force) {
   state.data = state.raw;
   const names = state.data.datasets.map(d => d.name);
   if (!names.includes(state.dataset)) state.dataset = names[0];
-  writeHash();
   render();
 }
 
@@ -620,7 +629,7 @@ function renderPanelChoice() {
 }
 function toggleGroup(id) {
   state.hiddenGroups.has(id) ? state.hiddenGroups.delete(id) : state.hiddenGroups.add(id);
-  store.set("hiddenGroups", [...state.hiddenGroups]); render();
+  render();
 }
 
 // ---- studies ------------------------------------------------------------------------------
@@ -630,6 +639,7 @@ function methodVisible(c, ds) {
   if (state.methodOff.has(key)) return false;
   return state.methodOn.has(key) || !state.study || state.study.allow(c, ds);
 }
+const methodShown = (c, ds) => onBackbone(c) && !state.hiddenGroups.has(c.group) && methodVisible(c, ds);
 function labelOf(c) { return (state.study && state.study.label(c)) || c.label; }
 function renderMethods(ds) {
   const box = $("methods"); box.innerHTML = "";
@@ -677,10 +687,10 @@ function showLanding() {
 }
 async function openStudy(id, fromHash) {
   const st = studyById(id) || studyById("all");
-  state.study = st; state.methodOn.clear(); state.methodOff.clear(); state.dataset = fromHash ? fromHash.ds : null;
+  state.study = st; state.dataset = fromHash?.ds || null;
+  applyHashFilters(fromHash);
   document.body.classList.remove("landing");
   if (!fromHash || !fromHash.rounds) { state.rounds = st.rounds ? [...st.rounds] : [...ALL_ROUND_IDS]; renderRounds(); }
-  state.hiddenGroups.clear();
   const available = listed().map(e => e.name);
   const exps = !correlationView() && fromHash && fromHash.exp ? fromHash.exp.split(",").filter(Boolean)
     : (st.exps || available).filter(n => available.includes(n));
@@ -712,8 +722,9 @@ const ciText = (s, n) => { const ci = confidence(s, n);
   return ci ? `95% CI [${ci.lo.toFixed(2)}, ${ci.hi.toFixed(2)}]` : `95% CI: needs ≥ ${MIN_CI_SEEDS} seeds`; };
 
 function render() {
-  if (!state.data) return;
+  if (!state.data || document.body.classList.contains("landing")) return;
   if (!state.data.datasets.some(d => d.name === state.dataset)) state.dataset = state.data.datasets[0].name;
+  writeHash();
   renderSidebar();
   renderRounds();
   const ds = state.data.datasets.find(d => d.name === state.dataset);
@@ -738,7 +749,7 @@ function render() {
   renderMethods(ds);
   if (weightsView) return renderWeights(ds, bbName);
   if (roundView) return renderRoundView(ds, bbName);
-  const shown = ds.cells.filter(c => onBackbone(c) && !state.hiddenGroups.has(c.group) && methodVisible(c, ds))
+  const shown = ds.cells.filter(c => methodShown(c, ds))
     .map(c => ({ ...c, label: labelOf(c) }));
   // Fixed-weight mixtures of one pair that end up next to each other are drawn as one bar: the first (highest H3)
   // weight's metrics, labelled "x + y" with every merged weight on a second line.
@@ -1027,14 +1038,14 @@ function weightPairs(ds) {
   const pairs = new Map();
   waitingPairs = new Set();
   for (const c of ds.cells) {
-    if (!onBackbone(c) || !c.weights || !methodVisible(c, ds)) continue;
+    if (!c.weights || !methodShown(c, ds)) continue;
     const [a, b] = Object.keys(c.weights);
     const key = `${c.experiment}|${a}+${b}`;
     if (!pairs.has(key)) pairs.set(key, { key, a, b, experiment: c.experiment, mixes: [], pending: [] });
     pairs.get(key).mixes.push({ w: c.weights[a], cell: c });
   }
   for (const c of ds.hidden) {  // weights with no finished round yet
-    if (!onBackbone(c) || !c.weights) continue;
+    if (!onBackbone(c) || state.hiddenGroups.has(c.group) || !c.weights) continue;
     const [a, b] = Object.keys(c.weights);
     const pair = pairs.get(`${c.experiment}|${a}+${b}`);
     if (pair) pair.pending.push(c.weights[a]);
@@ -1137,7 +1148,7 @@ function renderWeights(ds, bbName) {
 const MAX_ROUND_COLUMNS = 6;
 function renderRoundView(ds, bbName) {
   $("weightTable").innerHTML = "";
-  const all = ds.cells.filter(c => onBackbone(c) && methodVisible(c, ds) && c.by_round && Object.keys(c.by_round).length);
+  const all = ds.cells.filter(c => methodShown(c, ds) && c.by_round && Object.keys(c.by_round).length);
   const methods = all.slice(0, MAX_ROUND_COLUMNS).map(c => ({ ...c, label: labelOf(c) }));
   $("hidden").textContent = all.length > MAX_ROUND_COLUMNS
     ? `Showing ${MAX_ROUND_COLUMNS} of ${all.length} ticked methods; untick some under "Methods (this dataset)".` : "";
@@ -1286,24 +1297,31 @@ $("methNone").onclick = () => { state.methodOn.clear(); currentCells().forEach(c
 $("methStudy").onclick = () => { state.methodOn.clear(); state.methodOff.clear(); render(); };
 $("roundsHalving").onclick = () => setRounds([0, 1, 2, 3, 4]);
 $("roundsFirst").onclick = () => setRounds([0]);
-$("famAll").onclick = () => { state.hiddenGroups.clear(); store.set("hiddenGroups", []); render(); };
+$("famAll").onclick = () => { state.hiddenGroups.clear(); render(); };
 $("famColors").onclick = () => { state.colors = {}; saveColors(); render(); };
 $("famNone").onclick = () => {
-  state.data.groups.forEach(g => state.hiddenGroups.add(g.id)); store.set("hiddenGroups", [...state.hiddenGroups]); render();
+  state.data.groups.forEach(g => state.hiddenGroups.add(g.id)); render();
 };
 window.addEventListener("hashchange", () => {
   const h = readHash();
-  if (h.seeds && h.seeds !== state.seeds) { state.seeds = h.seeds; syncSeeds(); state.etag = null; }
-  if (h.study && h.study !== state.study?.id && (h.study === "correlation" || correlationView())) {
-    state.rounds = h.rounds ? h.rounds.split(",").map(Number) : ALL_ROUND_IDS;
-    if (h.bb && h.study !== "correlation") { state.backbone = h.bb; syncBackbone(); }
+  if (!h.study && h.exp === null) { showLanding(); return; }
+  const seedChanged = !!h.seeds && h.seeds !== state.seeds;
+  if (seedChanged) { state.seeds = h.seeds; syncSeeds(); }
+  const rounds = h.rounds ? h.rounds.split(",").map(Number) : ALL_ROUND_IDS;
+  const roundsChanged = rounds.join(",") !== state.rounds.join(",");
+  state.rounds = rounds;
+  if (h.bb && h.study !== "correlation") { state.backbone = h.bb; syncBackbone(); }
+  if (h.study && (h.study !== state.study?.id || document.body.classList.contains("landing"))) {
     openStudy(h.study, h); return;
   }
-  const hr = h.rounds ? h.rounds.split(",").map(Number) : ALL_ROUND_IDS;
-  if (hr.join(",") !== state.rounds.join(",")) { setRounds(hr); return; }
-  if (h.bb && h.bb !== state.backbone) { state.backbone = h.bb; syncBackbone(); }
-  if (h.exp !== null && h.exp !== state.exps.join(",")) { state.dataset = h.ds; selectExperiments(h.exp.split(",").filter(Boolean)); }
-  else if (h.ds && h.ds !== state.dataset) { state.dataset = h.ds; render(); }
+  const viewChanged = !!state.study && !h.study;
+  if (viewChanged) state.study = null;
+  document.body.classList.remove("landing");
+  applyHashFilters(h);
+  state.dataset = h.ds;
+  if (h.exp !== null && h.exp !== state.exps.join(",")) selectExperiments(h.exp.split(",").filter(Boolean));
+  else if (viewChanged || seedChanged || roundsChanged) fetchExperiment(true);
+  else render();
 });
 // Sidebar width: drag the handle on its right edge; kept across reloads.
 const SIDE_MIN = 160, SIDE_MAX = 640, SIDE_DEFAULT = 236;
@@ -1361,7 +1379,7 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
   await loadExperiments();
   renderLanding();
   if (h.study) await openStudy(h.study, h);
-  else if (h.exp) { document.body.classList.remove("landing"); state.dataset = h.ds;
+  else if (h.exp !== null) { document.body.classList.remove("landing"); state.dataset = h.ds; applyHashFilters(h);
                     await selectExperiments(defaultExperiments(h.exp.split(","))); }
   else showLanding();
   if (!published) setInterval(() => { if (!document.body.classList.contains("landing")) fetchExperiment(false); }, POLL_MS);
