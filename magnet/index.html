@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en" data-snapshot>
+<head>
+<meta charset="utf-8">
+<title>MAGNet results</title>
+<script src="plotly.min.js"></script>
+<style>
+  :root { --side: 236px; --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e3e6; --accent: #4C78A8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); }
+  aside { position: fixed; inset: 0 auto 0 0; width: var(--side); overflow-y: auto; padding: 14px 12px 24px;
+          border-right: 1px solid var(--line); background: #fafafa; }
+  #resizer { position: fixed; top: 0; bottom: 0; left: calc(var(--side) - 3px); width: 7px; cursor: col-resize; z-index: 10; }
+  #resizer:hover, #resizer.drag { background: rgba(76, 120, 168, .25); }
+  body.resizing { cursor: col-resize; user-select: none; }
+  main { margin-left: var(--side); padding: 12px 18px 30px; min-width: 0; }
+  h1 { font-size: 14px; margin: 0 0 12px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 16px 0 6px; }
+  .box { border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 4px 6px; }
+  #exps { max-height: 260px; overflow-y: auto; }
+  #backbones label { display: flex; gap: 6px; align-items: baseline; margin: 2px 0; cursor: pointer; }
+  #backbones label.empty { color: #aaa; }
+  #exps label { display: flex; gap: 6px; align-items: baseline; margin: 2px 0; cursor: pointer; }
+  #panelChoice label { display: flex; gap: 6px; align-items: baseline; margin: 2px 0; cursor: pointer; }
+  #exps label .when { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .seeds label { display: block; margin: 2px 0; cursor: pointer; }
+  .seeds label.empty { color: #aaa; }
+  #rounds label { display: flex; gap: 6px; align-items: baseline; margin: 2px 0; cursor: pointer; }
+  #rounds label.empty { color: #aaa; }
+  #rounds .w { color: var(--muted); font-size: 11px; }
+  #rounds .n { margin-left: auto; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .bbn { color: var(--muted); font-size: 11px; }
+  nav a { display: flex; justify-content: space-between; gap: 6px; padding: 5px 8px; margin: 1px 0; border-radius: 6px;
+          color: var(--ink); text-decoration: none; }
+  nav a:hover { background: #ececf0; }
+  nav a.on { background: var(--accent); color: #fff; }
+  nav a .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+  nav a.on .n { color: #dfe8f3; }
+  .fam { display: flex; align-items: center; gap: 7px; margin: 3px 0; cursor: pointer; }
+  .fam .sw { width: 12px; height: 12px; border-radius: 2px; flex: none; }
+  .fam.off { opacity: .35; }
+  .fam.off .sw { background: #ccc !important; }
+  .famtools { font-size: 12px; margin-top: 4px; }
+  .famtools a { color: var(--accent); cursor: pointer; margin-right: 8px; }
+  .fam .sw.pick { cursor: pointer; outline: 1px solid #0002; }
+  .fam .sw.pick:hover { outline: 2px solid var(--accent); }
+  .fam .shades { display: flex; gap: 4px; margin-left: auto; }
+  #picker { position: fixed; z-index: 20; background: #fff; border: 1px solid #ccd; border-radius: 6px; padding: 8px;
+            box-shadow: 0 4px 14px #0002; font-size: 12px; width: 156px; }
+  #picker input[type=color] { width: 100%; height: 28px; border: none; padding: 0; cursor: pointer; }
+  #picker .recent { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  #picker .recent span { width: 16px; height: 16px; border-radius: 3px; cursor: pointer; outline: 1px solid #0002; }
+  #picker a { color: var(--accent); cursor: pointer; margin-right: 8px; }
+  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
+  header .title { font-size: 18px; font-weight: 700; }
+  header .meta { color: var(--muted); }
+  button { font: inherit; padding: 2px 10px; cursor: pointer; }
+  #plot { width: 100%; }
+  #snapshotDate, #roundsFirst { display: none; }
+  html[data-snapshot] :is(#snapshotDate, #roundsFirst) { display: revert; }
+  html[data-snapshot] :is(#refresh, #showAllOption) { display: none; }
+  /* Start page: one button per study, then the plots set up for it. */
+  body.landing aside, body.landing #resizer, body.landing #plotview { display: none; }
+  body.landing main { margin-left: 0; }
+  body:not(.landing) #landing { display: none; }
+  body.landing #running { max-width: 1320px; margin: 28px auto 0; }
+  #landing { max-width: 1320px; margin: 36px auto 60px; }
+  #landing h1 { font-size: 24px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 6px; }
+  #landing .note { margin: 0; }
+  #landing .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+  #landing .study-column { display: flex; flex-direction: column; gap: 10px; }
+  #landing .study-column h2 { margin: 0 0 2px; font-size: 13px; color: var(--ink); }
+  #landing button.study { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; align-items: start;
+                          text-align: left; padding: 12px; border: 1px solid var(--line); border-radius: 10px;
+                          background: #fff; cursor: pointer; font: inherit; width: 100%;
+                          transition: border-color .12s, box-shadow .12s, transform .12s; }
+  #landing button.study:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(76,120,168,.14);
+                                transform: translateY(-1px); }
+  #landing .num { grid-row: span 3; width: 26px; height: 26px; border-radius: 50%; background: #eef2f8;
+                  color: var(--accent); font-weight: 650; display: flex; align-items: center; justify-content: center; }
+  #landing button.study b { font-size: 15px; font-weight: 600; }
+  #landing button.study .rq { grid-column: 2; color: var(--ink); margin-top: 3px; }
+  #landing button.study .what { grid-column: 2; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  #landing button.study.all { grid-column: 1 / -1; background: #fafafa; border-style: dashed; }
+  #landing button.study.all .num { background: #ececf0; color: var(--muted); }
+  @media (max-width: 1080px) { #landing .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 570px) { #landing .grid { grid-template-columns: 1fr; } }
+  #studyNote { background: #f3f6fa; border: 1px solid #dbe4ef; border-radius: 6px; padding: 6px 10px; margin: 6px 0;
+               max-width: 1100px; }
+  #studyNote:empty { display: none; }
+  #methods { max-height: 300px; overflow-y: auto; }
+  #methods label { display: flex; gap: 6px; align-items: baseline; margin: 1px 0; cursor: pointer; font-size: 12px; }
+  #methods .exp { color: var(--muted); font-size: 11px; margin-left: auto; white-space: nowrap; }
+  .note { color: var(--muted); margin: 8px 0; max-width: 1100px; }
+  .footnote { font-size: 12px; border-top: 1px solid #ddd; padding-top: 6px; margin-top: 14px; }
+  #running { margin: 0 0 10px; max-width: 1100px; }
+  #running summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+  #running summary .meta { font-weight: 400; color: var(--muted); margin-left: 8px; }
+  #running table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 12px; margin: 2px 0 6px; }
+  #running th, #running td { border-bottom: 1px solid var(--line); padding: 2px 8px; text-align: left; white-space: nowrap; }
+  #running th { color: var(--muted); font-weight: 600; }
+  #running .bar { display: inline-block; width: 90px; height: 7px; background: #eceef1; border-radius: 4px;
+                  vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  #running .bar span { display: block; height: 100%; background: var(--accent); }
+  #running .phase-decomposing .bar span { background: #54A24B; }
+  body.weights #barNote, body:not(.weights) #weightNote, body:not(.weights) #weightTable { display: none; }
+  body.roundsview #barNote, body:not(.roundsview) #roundNote { display: none; }
+  body.correlation #barNote, body.correlation .other-study-controls, body:not(.correlation) #correlationNote { display: none; }
+  body.correlation #plot { overflow-x: auto; }
+  #weightTable table { border-collapse: collapse; margin: 6px 0 18px; font-variant-numeric: tabular-nums; }
+  #weightTable caption { text-align: left; font-weight: 700; padding: 4px 0; }
+  #weightTable th, #weightTable td { border-bottom: 1px solid var(--line); padding: 3px 9px; text-align: right; white-space: nowrap; }
+  #weightTable th:first-child, #weightTable td:first-child { text-align: left; }
+  #weightTable th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  #weightTable td.up { background: #e3f1e0; } #weightTable td.down { background: #f8e1e1; }
+  #weightTable tr.single td { color: var(--muted); font-style: italic; }
+  .error { color: #b00020; }
+  /* Selectable figure text: Plotly marks its SVG unselectable, and its axis drag areas sit over the tick labels. */
+  #plot .main-svg, #plot .main-svg text, #plot .main-svg tspan { user-select: text !important; -webkit-user-select: text !important; }
+  #plot .main-svg text { pointer-events: auto !important; cursor: text; }
+  #plot .draglayer .xdrag, #plot .draglayer .ydrag, #plot .draglayer .nwdrag, #plot .draglayer .nedrag,
+  #plot .draglayer .swdrag, #plot .draglayer .sedrag, #plot .draglayer .ewdrag, #plot .draglayer .wdrag,
+  #plot .draglayer .edrag, #plot .draglayer .ndrag, #plot .draglayer .sdrag { pointer-events: none !important; }
+</style>
+</head>
+<body class="landing">
+<aside>
+  <h1>MAGNet results</h1>
+  <div class="other-study-controls">
+  <h2>GNN model</h2>
+  <div id="backbones" class="box">
+    <label><input type="radio" name="backbone" value="gcn"> GCN <span class="bbn"></span></label>
+    <label><input type="radio" name="backbone" value="gat"> GAT <span class="bbn"></span></label>
+    <label><input type="radio" name="backbone" value="gin"> GIN <span class="bbn"></span></label>
+    <label><input type="radio" name="backbone" value="graphsage"> GraphSAGE <span class="bbn"></span></label>
+  </div>
+  <h2>Experiments</h2>
+  <div id="exps" class="box"></div>
+  <label id="showAllOption" class="famtools" title="Experiments on the tuned configs or older setups (not in the paper's comparison)">
+    <input type="checkbox" id="showAll"> show non-standard experiments</label>
+  <h2>Plots</h2>
+  <div id="panelChoice" class="box"></div>
+  </div>
+  <h2>Datasets</h2>
+  <nav id="datasets"></nav>
+  <div class="other-study-controls">
+  <h2>Method families</h2>
+  <div id="families"></div>
+  <div class="famtools"><a id="famAll">all</a><a id="famNone">none</a><a id="famColors" title="Back to the default colors">reset colors</a></div>
+  <h2>Methods (this dataset)</h2>
+  <div id="methods" class="box"></div>
+  <div class="famtools"><a id="methAll">all</a><a id="methNone">none</a><a id="methStudy">study default</a></div>
+  </div>
+  <h2>Seeds per round</h2>
+  <div class="seeds">
+    <label title="Use a round as soon as one seed finished it"><input type="radio" name="seeds" value="finished"> finished so far</label>
+    <label title="run_moda_halving's rule: a round counts once every seed finished it"><input type="radio" name="seeds" value="all"> all seeds (runner's rule)</label>
+  </div>
+  <h2>Rounds</h2>
+  <div id="rounds" class="box"></div>
+  <div class="famtools"><a id="roundsAll">all</a><a id="roundsHalving">r0–r4</a><a id="roundsFirst">r0</a></div>
+</aside>
+<div id="resizer" title="Drag to resize; double-click to reset"></div>
+<main>
+  <!-- <details id="running"><summary>Running now <span class="meta">checking…</span></summary><div></div></details> -->
+  <div id="landing">
+    <h1>MAGNet results</h1>
+    <p id="snapshotDate" class="meta"></p>
+    <div class="note">Choose a study to open its plots. Use “Studies” to return here.</div>
+    <div class="grid" id="studyButtons"></div>
+  </div>
+  <div id="plotview">
+  <header>
+    <button id="home" title="Back to the study list">⌂ Studies</button>
+    <span class="title" id="title">…</span>
+    <span class="meta" id="status"></span>
+    <button id="refresh" title="Fetch now">Refresh</button>
+    <button id="snapshot" title="Download the displayed plot as interactive HTML">Export HTML</button>
+  </header>
+  <div id="studyNote"></div>
+  <div id="plot"></div>
+  <div id="weightTable"></div>
+  <div class="note" id="hidden"></div>
+  <div class="note footnote" id="barNote">Each method at its kept round rN (highest mean validation H3 with ≥ 90%
+    validation retention; * = provisional). Bars: test metrics, mean over finished seeds, sorted by H3. Valid = test
+    retention &gt; 90%; the rest are faded on the right. "&lt;90%": no round reached 90% validation retention.</div>
+  <div class="note footnote" id="roundNote">One column per method, one bar per round (r0–r4 halve α/β/γ from 1/1/0.3;
+    r5 = 1/1/1, r6 = 0.5/0.5/1). Framed: the kept round. Faded: test retention ≤ 90%.</div>
+  <div class="note footnote" id="weightNote">One column per pair x + y; horizontal axis = weight on x (0 and 1 are the
+    singles, framed). Dashed line: the better single by validation H3. Faded: test retention ≤ 90%. Table: each weight
+    minus the better single, paired by seed (green = better on every seed, red = worse on every seed).</div>
+  <div class="note footnote" id="correlationNote">Input correlations use paper-preprocessed node features before ReLU,
+    pooled over graph–channel rows from the saved seed-41 GCN training split. H3 uses each single signature’s
+    validation-selected round and averages test H3 over seeds shared by the two signatures. Grey cells mark missing
+    results or undefined correlations. COIL-RAG’s H3 comes from the tuned GCN runs.</div>
+  </div>
+</main>
+<script>
+"use strict";
+const published = document.documentElement.hasAttribute("data-snapshot");
+const POLL_MS = 120000;  // two minutes; unchanged data costs one 304
+const PANELS = [  // key, title, percent axis (the PDF's panel order)
+  ["time_s", "Train time (s) ↓", false],
+  ["acc_ret", "Accuracy retention (%) ↑", true],
+  ["compression", "Module Compression (module size) (%) ↑", true],
+  ["model_compression", "Model Compression (%) ↑", true],
+  ["flops", "FLOPs reduction (%) ↑", true],  // composed model's FLOPs per graph vs the original's (new counter only)
+  ["overlap", "Overlap (%) ↓", true],
+  ["h3", "H3 ↑", true],
+];
+// Acc. retention axis of dataset_panels.py: these ticks are evenly spaced, linear in between, 5 per step past 100.
+const H3_TITLE = 'H3 ↑</b><span style="color:#6b6b70">  ·  harmonic mean of accuracy retention, module compression, and 100 − overlap</span><b>';  // the bar view's H3 panel heading
+const PERCENT_TICKS = [0, 50, 60, 70, 80, 85, 90, 95, 100];
+// Retention axis, the same on every dataset: 70-130%, linear steps up to 100, one step per 10 points above.
+const RETENTION_AXIS = [70, 130], RETENTION_STEP_ABOVE_100 = 10;
+const RETENTION_FLOOR = 70, FRAMED_RETENTION = 100;
+// Fixed-weight mixtures in one purple hue (~262°), darkest to lightest by study: comb_h3_red_green, then comb_h3_* pairs with
+// Moran's I, then those with feature assortativity, then any other mixture (the family's own color).
+const MIXTURE_SHADES = [
+  { id: "mixture:red_green", label: "Mixtures: top red + top green", color: "#4B2E83", test: (c) => c.experiment === "comb_h3_red_green" },
+  { id: "mixture:moran", label: "Mixtures with Moran's I", color: "#7A5BB5", test: (c) => (c.components || []).includes("moran") },
+  { id: "mixture:assortativity", label: "Mixtures with feature assortativity", color: "#A68BD8",
+    test: (c) => (c.components || []).includes("feature_assortativity") },
+];
+const mixtureShade = (c) => c.group === "mixture" ? MIXTURE_SHADES.find(m => m.test(c)) || null : null;
+// Valid: mean test accuracy retention above the 90% floor; every other method (or round) is faded.
+const isValid = (m) => !!(m && m.metrics && m.metrics.acc_ret && m.metrics.acc_ret.mean > state.data.retention_floor);
+// Light fills get dark label text (relative luminance, so picked colors work too).
+const isLight = (hex) => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5;
+};
+// run_moda_halving: r0-r4 halve alpha/beta/gamma from 1/1/0.3; r5 and r6 are EXTRA_ROUND_WEIGHTS.
+const ROUND_WEIGHTS = ["1/1/0.3", "0.5/0.5/0.15", "0.25/0.25/0.075", "0.125/0.125/0.0375",
+                       "0.0625/0.0625/0.01875", "1/1/1", "0.5/0.5/1"];
+const ALL_ROUND_IDS = ROUND_WEIGHTS.map((_w, i) => i);
+
+// Studies: the experiments, methods, rounds and labels each research question is answered with.
+// ``allow(c, ds)`` picks the methods drawn by default; the left bar can change everything afterwards.
+const SINGLES = ["standard_singles", "standard_singles_reddit"];
+const STUDIES = [
+  { id: "1", title: "Study 1 · MODA vs related works", category: "Related works",
+    rq: "Do modularization methods built for CNNs/DNNs (MwT, NeMo, GradSplitter, INCITE) and MODA's own " +
+        "non-structural signatures (mean, sum, min) give good class modules on GNNs?",
+    what: "MODA mean/sum/min (standard_singles) · MwT mean/sum/min · NeMo · GradSplitter · INCITE, same published GCNs",
+    exps: [...SINGLES, "related_works", "related_works_reddit"],
+    allow: (c) => SINGLES.includes(c.experiment) ? ["mean", "sum", "min"].includes(c.method)
+      : c.experiment === "related_works" ? ["mwt", "mwt+sum", "mwt+min", "nemo", "grad_splitter", "incite"].includes(c.method)
+      : c.experiment === "related_works_reddit" ? ["mwt+mean", "mwt+sum", "mwt+min", "nemo+mean", "grad_splitter", "incite"].includes(c.method)
+      : true,
+    label: (c) => SINGLES.includes(c.experiment) ? `MODA (${c.method})`
+      : ({ mwt: "MwT (mean)", "mwt+mean": "MwT (mean)", "nemo+mean": "NeMo" })[c.method] },
+  { id: "2", title: "Study 2 · MODA + pairwise graph comparisons", category: "Related works",
+    rq: "Is comparing graphs pairwise (EMD, WWL, FGW, GOTSim, Chamfer, Sinkhorn) a better MODA signature than the " +
+        "node mean?",
+    what: "MODA mean vs pairwise_std; round 0 (α/β/γ = 1/1/0.3), the only round the pairwise models ran",
+    exps: ["standard_singles", "pairwise_std"], rounds: [0],
+    allow: (c) => c.experiment !== "standard_singles" || c.method === "mean",
+    label: (c) => c.experiment === "standard_singles" ? "MODA (mean)" : null },
+  { id: "3", title: "Study 3 · The taxonomy of structural signatures", category: "Structural signatures",
+    rq: "Which structural information (node centrality, connected-node variation, graph filtering) gives the best " +
+        "modules, and does a family consistently beat MODA's mean?",
+    what: "every single signature of standard_singles (+ reddit5k), colored by family",
+    exps: [...SINGLES], allow: () => true, label: (c) => c.method === "mean" ? "MODA (mean)" : null },
+  { id: "4", title: "Study 4 · Constant-weight mixtures", category: "Mixtures",
+    rq: "Does a fixed-weight mixture of two signatures beat the better of its two parts?",
+    what: "comb_h3_retention, comb_h3_red_green, comb_h3_moran_top5 (reddit5k), and the singles each mixture combines",
+    exps: ["comb_h3_retention", "comb_h3_red_green", "comb_h3_moran_top5", ...SINGLES],
+    allow: (c, ds) => !SINGLES.includes(c.experiment) ||
+      ds.cells.some(m => !SINGLES.includes(m.experiment) && (m.components || []).includes(c.method)),
+    label: () => null },
+  { id: "5", title: "Study 5 · MODA's best signatures inside MwT", category: "Related works",
+    rq: "Does structural information help MwT the way it helps MODA? MwT's mask generator pools each layer with " +
+        "the dataset's three best MODA signatures instead of the mean.",
+    what: "per dataset: MODA (signature) vs MwT (same signature), with MODA (mean) and MwT (mean) as references",
+    exps: ["standard_singles", "related_works", "mwt_best"],
+    allow: (c, ds) => c.experiment === "mwt_best" || (c.experiment === "related_works" && c.method === "mwt")
+      || (c.experiment === "standard_singles" && (c.method === "mean" ||
+          [...ds.cells, ...ds.hidden].some(m => m.experiment === "mwt_best" && m.method === `mwt+${c.method}`))),
+    label: (c) => c.experiment === "standard_singles" ? `MODA (${c.label})`
+      : c.experiment === "related_works" && c.method === "mwt" ? "MwT (mean)" : null },
+  { id: "6", title: "Study 6 · Mixture weights", category: "Mixtures",
+    rq: "How do a mixture's modules change as the fixed weight moves from one signature to the other (0.1 … 0.9), " +
+        "and does any weight beat both signatures alone?",
+    what: "comb_h3_retention + comb_h3_red_green + comb_h3_moran_top5 against their singles: metric vs weight per pair, and paired-seed " +
+          "differences from the better single",
+    exps: ["comb_h3_retention", "comb_h3_red_green", "comb_h3_moran_top5", ...SINGLES], view: "weights",
+    allow: (c, ds) => !SINGLES.includes(c.experiment) ||
+      ds.cells.some(m => !SINGLES.includes(m.experiment) && (m.components || []).includes(c.method)),
+    label: () => null },
+  { id: "7", title: "Study 7 · Rounds (α/β/γ) of a method", category: "Structural signatures",
+    rq: "How does each round of the halving grid (and the extra rounds r5, r6) change a method's modules?",
+    what: "standard_singles (+ reddit5k): the selected methods at every round, r0–r6, with the kept round framed",
+    exps: [...SINGLES], view: "rounds",
+    allow: (c, ds) => {
+      const best = ds.cells.filter(m => SINGLES.includes(m.experiment) && isValid(m) && m.backbone === c.backbone)
+        .sort((a, b) => b.validation_h3 - a.validation_h3)[0];
+      return SINGLES.includes(c.experiment) && (c.method === "mean" || (best && c.method === best.method));
+    },
+    label: () => null },
+  { id: "correlation", title: "Study 8 · Correlation matrix", category: "Correlation",
+    rq: "Do signatures with similar inputs produce similar test H3?",
+    what: "Absolute input correlations and absolute test H3 differences for single signatures, by dataset",
+    exps: [...SINGLES], view: "correlation" },
+  { id: "all", title: "All experiments", rq: "Every standard-model experiment, every method.",
+    what: "no preset filter", exps: null, allow: () => true, label: () => null },
+];
+const studyById = (id) => STUDIES.find(st => st.id === id) || null;
+const correlationView = () => state.study?.view === "correlation";
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("liveplots." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("liveplots." + k, JSON.stringify(v)); } catch (e) { /* storage off */ } },
+};
+const state = { experiments: [], exps: [], showAll: store.get("showAll", false), study: null, raw: null,
+                methodOn: new Set(), methodOff: new Set(), /* left-bar overrides of the study's method choice */ backbone: store.get("backbone", "gcn"), dataset: null, seeds: "finished", data: null, etag: null, etagUrl: null,
+                rounds: store.get("rounds", ALL_ROUND_IDS),
+                hiddenGroups: new Set(store.get("hiddenGroups", [])), hiddenPanels: new Set(store.get("hiddenPanels", [])),
+                fetchedAt: null, timer: null,
+                colors: {} /* family id ("mean", group or mixture shade) -> picked color; from /colors.json */,
+                recentColors: [] };
+const $ = (id) => document.getElementById(id);
+let correlationStudy;
+let snapshot;
+
+// ---- picked colors ---------------------------------------------------------------------------
+const RECENT_COLORS = 8;  // chips kept in the picker's history
+const colorFor = (id, fallback) => state.colors[id] || fallback;
+const meanColor = () => colorFor("mean", state.data.mean_color);
+const shadeColor = (m) => colorFor(m.id, m.color);
+const groupColor = (g) => colorFor(g.id, g.color);
+// Picked colors live in the server's colors.json, so they are the defaults in every browser.
+// This browser keeps a copy, used while serve.py predates colors.json (and saved there once it does).
+async function loadColors() {
+  const r = await fetch("/colors.json", { cache: "no-cache" });
+  const saved = r.ok ? await r.json() : { colors: {}, recent: [] };
+  state.colors = saved.colors; state.recentColors = saved.recent;
+  const local = store.get("colors", null);
+  if (local && Object.keys(local).length && !Object.keys(state.colors).length) {
+    state.colors = local; state.recentColors = store.get("recentColors", []);
+    saveColors();
+  }
+}
+function saveColors() {
+  store.set("colors", state.colors); store.set("recentColors", state.recentColors);
+  if (published) return;
+  fetch("/api/colors", { method: "POST", headers: { "Content-Type": "application/json" },
+                         body: JSON.stringify({ colors: state.colors, recent: state.recentColors }) })
+    .then(r => { if (!r.ok) setStatus(`colors not saved (HTTP ${r.status}): restart serve.py`, true); });
+}
+// Sets a family's color; ``remember`` saves it and adds it to the history (not every step of a drag).
+function pickColor(id) {
+  return (color, remember = true) => {
+    state.colors[id] = color;
+    if (remember) {
+      state.recentColors = [color, ...state.recentColors.filter(c => c !== color)].slice(0, RECENT_COLORS);
+      saveColors();
+    }
+    render();
+  };
+}
+function openPicker(ev, id, title, current) {
+  ev.stopPropagation();
+  closePicker();
+  const box = document.createElement("div");
+  box.id = "picker";
+  box.innerHTML = `<b>${title}</b><input type="color" value="${current}"><div class="recent"></div>` +
+    `<a data-act="reset">default</a><a data-act="close">close</a>`;
+  const apply = pickColor(id);
+  box.querySelector("input").oninput = (e) => apply(e.target.value, false);
+  box.querySelector("input").onchange = (e) => apply(e.target.value);
+  for (const c of state.recentColors) {
+    const chip = document.createElement("span");
+    chip.style.background = c; chip.title = c;
+    chip.onclick = () => { apply(c); box.querySelector("input").value = c; };
+    box.querySelector(".recent").appendChild(chip);
+  }
+  box.querySelector('[data-act="reset"]').onclick = () => {
+    delete state.colors[id]; saveColors(); closePicker(); render();
+  };
+  box.querySelector('[data-act="close"]').onclick = closePicker;
+  box.onclick = (e) => e.stopPropagation();
+  box.style.left = `${Math.min(ev.clientX + 8, window.innerWidth - 180)}px`;
+  box.style.top = `${Math.min(ev.clientY + 8, window.innerHeight - 160)}px`;
+  document.body.appendChild(box);
+}
+function closePicker() { const box = $("picker"); if (box) box.remove(); }
+document.addEventListener("click", closePicker);
+
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  return { exp: p.get("exp"), ds: p.get("ds"), seeds: p.get("seeds"), bb: p.get("bb"), rounds: p.get("rounds"),
+           study: p.get("study") };
+}
+const allRounds = () => ALL_ROUND_IDS.every(r => state.rounds.includes(r));
+function hashFor(ds) {
+  const params = { ...(state.study ? { study: state.study.id } : {}), exp: state.exps.join(","), ds: ds || "",
+                   bb: correlationView() ? "gcn" : state.backbone, seeds: state.seeds };
+  if (!allRounds()) params.rounds = state.rounds.join(",");
+  return "#" + new URLSearchParams(params).toString();
+}
+const onBackbone = (c) => c.backbone === (correlationView() ? "gcn" : state.backbone);
+function writeHash() { const h = hashFor(state.dataset); if (location.hash !== h) history.replaceState(null, "", h); }
+
+async function loadExperiments() {
+  const body = published ? snapshot : await (await fetch("/api/experiments", { cache: "no-cache" })).json();
+  state.experiments = body.experiments;
+  renderExperiments();
+  if (body.error) setStatus(body.error, true);
+  if (!body.experiments.length) setStatus("No halving experiment has an output folder yet.", true);
+}
+
+// Standard-model experiments only, unless "show non-standard experiments" is ticked.
+const listed = () => state.experiments.filter(e => state.showAll || e.standard !== false);  // older server: no flag
+function renderBackbones() {
+  for (const label of $("backbones").querySelectorAll("label")) {
+    const value = label.querySelector("input").value;
+    const n = listed().filter(e => (e.backbones || ["gcn"]).includes(value)).length;
+    label.querySelector(".bbn").textContent = n ? `${n} experiment${n > 1 ? "s" : ""}` : "none";
+    label.className = n ? "" : "empty";
+  }
+}
+
+function renderExperiments() {
+  renderBackbones();
+  const box = $("exps"); box.innerHTML = "";
+  const visible = listed().filter(e => (e.backbones || ["gcn"]).includes(state.backbone));
+  if (!visible.length) box.innerHTML = `<span class="bbn">No experiment has ${state.backbone.toUpperCase()} runs.</span>`;
+  for (const e of visible) {
+    const label = document.createElement("label");
+    const when = new Date(e.updated * 1000);
+    label.title = e.output || e.name;
+    label.innerHTML = `<input type="checkbox" value="${e.name}"${state.exps.includes(e.name) ? " checked" : ""}>` +
+      `<span>${e.name}</span><span class="when">${when.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>`;
+    label.querySelector("input").onchange = (ev) => {
+      state.exps = ev.target.checked ? [...state.exps, e.name] : state.exps.filter(n => n !== e.name);
+      selectExperiments(state.exps);
+    };
+    box.appendChild(label);
+  }
+}
+
+function snapshotExperiment(names, seeds, rounds) {
+  const scope = rounds.join(",");
+  const parts = names.map(name => snapshot.results[name][seeds][scope]);
+  const datasets = new Map(), totals = {};
+  const addCounts = (into, from) => {
+    for (const [key, count] of Object.entries(from)) into[key] = (into[key] || 0) + count;
+  };
+  for (const part of parts) {
+    for (const [r, tally] of Object.entries(part.rounds)) addCounts(totals[r] ??= {}, tally);
+    for (const bucket of part.datasets) {
+      if (!datasets.has(bucket.name)) datasets.set(bucket.name, {
+        ...bucket, cells: [], hidden: [], counts: {},
+      });
+      const merged = datasets.get(bucket.name);
+      merged.reference_time_s ??= bucket.reference_time_s;
+      addCounts(merged.counts, bucket.counts);
+      for (const key of ["cells", "hidden"]) {
+        merged[key].push(...bucket[key].map(cell => ({ ...cell, experiment: part.name })));
+      }
+    }
+  }
+  for (const merged of datasets.values()) {
+    for (const key of ["cells", "hidden"]) {
+      const seen = new Set();
+      merged[key] = merged[key].filter(cell => {
+        const identity = JSON.stringify([cell.method, cell.round ?? null, cell.per_seed ?? null]);
+        if (seen.has(identity)) return false;
+        seen.add(identity);
+        return true;
+      });
+    }
+    merged.cells.sort((a, b) => (b.metrics.h3?.mean ?? -1) - (a.metrics.h3?.mean ?? -1));
+  }
+  const ordered = [...datasets.values()].sort((a, b) => {
+    const rank = name => snapshot.dataset_order.indexOf(name) < 0
+      ? snapshot.dataset_order.length : snapshot.dataset_order.indexOf(name);
+    return rank(a.name) - rank(b.name) || (a.name > b.name ? 1 : a.name < b.name ? -1 : 0);
+  });
+  return { ...parts[0], name: names.join(" + "), datasets: ordered, rounds: totals };
+}
+
+async function fetchExperiment(force) {
+  if (correlationView() && !correlationStudy) {
+    try {
+      const [{ renderCorrelation }, response] = await Promise.all([
+        import("./studies/correlation.mjs"), fetch("./studies/correlation.json", { cache: "no-cache" }),
+      ]);
+      if (!response.ok) throw new Error(`Correlation data returned HTTP ${response.status}`);
+      correlationStudy = { renderCorrelation, data: await response.json() };
+    } catch (error) {
+      if (correlationView()) {
+        Plotly.purge("plot");
+        $("plot").textContent = published ? "Correlation assets could not load."
+          : "Correlation assets could not load. Reload the page after the live monitor server has restarted.";
+        setStatus("Correlation assets unavailable", true);
+      }
+      return;
+    }
+    if (!correlationView()) return;
+  }
+  if (!state.exps.length) {
+    state.data = null; Plotly.purge("plot"); $("datasets").innerHTML = ""; $("hidden").textContent = "";
+    $("title").textContent = "Tick an experiment"; $("plot").innerHTML = ""; return;
+  }
+  if (published) {
+    if (state.seeds !== "all") state.seeds = "finished";
+    if (!Object.hasOwn(snapshot.results[state.exps[0]][state.seeds], state.rounds.join(","))) {
+      state.rounds = state.study?.rounds || ALL_ROUND_IDS;
+    }
+    state.data = snapshotExperiment(state.exps, state.seeds, state.rounds);
+    state.dataset = state.data.datasets.some(d => d.name === state.dataset) ? state.dataset : state.data.datasets[0]?.name;
+    writeHash();
+    render();
+    return;
+  }
+  const url = `/api/experiment?name=${encodeURIComponent(state.exps.join(","))}&seeds=${state.seeds}` +
+    (allRounds() ? "" : `&rounds=${state.rounds.join(",")}`) +
+    (state.study && state.study.view === "rounds" ? "&by_round=1" : "");
+  const headers = (!force && state.etag && state.etagUrl === url) ? { "If-None-Match": state.etag } : {};
+  let r;
+  try { r = await fetch(url, { headers, cache: "no-cache" }); }
+  catch (e) { setStatus("server not reachable; retrying in 2 min", true); return; }
+  state.fetchedAt = new Date();
+  if (r.status === 304) { setStatus(); return; }
+  if (!r.ok) { setStatus(`server answered ${r.status}`, true); return; }
+  state.etag = r.headers.get("ETag"); state.etagUrl = url;
+  state.raw = await r.json();
+  state.data = state.raw;
+  const names = state.data.datasets.map(d => d.name);
+  if (!names.includes(state.dataset)) state.dataset = names[0];
+  writeHash();
+  render();
+}
+
+function setStatus(msg, bad) {
+  const t = state.fetchedAt ? state.fetchedAt.toLocaleTimeString() : "–";
+  $("status").textContent = msg || (published ? $("snapshotDate").textContent : `checked ${t} · next check in 2 min`);
+  $("status").className = "meta" + (bad ? " error" : "");
+}
+
+function renderSidebar() {
+  const nav = $("datasets"); nav.innerHTML = "";
+  for (const d of state.data.datasets) {
+    const a = document.createElement("a");
+    a.href = hashFor(d.name);
+    a.className = d.name === state.dataset ? "on" : "";
+    const drawn = d.cells.filter(onBackbone).length, total = drawn + d.hidden.filter(onBackbone).length;
+    a.innerHTML = `<span>${d.title}</span><span class="n">${drawn}/${total}</span>`;
+    a.title = `${drawn} of ${total} ${(correlationView() ? "gcn" : state.backbone).toUpperCase()} methods drawn; jobs (all backbones): ` +
+      Object.entries(d.counts).map(([k, v]) => `${v} ${k}`).join(", ");
+    a.onclick = (ev) => { ev.preventDefault(); state.dataset = d.name; writeHash(); render(); };
+    nav.appendChild(a);
+  }
+  const fam = $("families"); fam.innerHTML = "";
+  for (const g of state.data.groups) {
+    const div = document.createElement("div");
+    div.className = "fam" + (state.hiddenGroups.has(g.id) ? " off" : "");
+    div.dataset.g = g.id;
+    // Each swatch opens the color picker; the row itself toggles the family.
+    const swatch = (id, title, color) => {
+      const sw = document.createElement("span");
+      sw.className = "sw pick"; sw.style.background = color; sw.title = `${title}: click to change the color`;
+      sw.onclick = (ev) => openPicker(ev, id, title, color);
+      return sw;
+    };
+    div.appendChild(swatch(g.id, g.label, groupColor(g)));
+    div.appendChild(document.createTextNode(g.label));
+    const extra = g.id === "basics" ? [swatch("mean", "Mean alone", meanColor())]
+      : g.id === "mixture" ? MIXTURE_SHADES.map(m => swatch(m.id, m.label, shadeColor(m))) : [];
+    if (extra.length) {
+      const shades = document.createElement("span");
+      shades.className = "shades"; extra.forEach(sw => shades.appendChild(sw)); div.appendChild(shades);
+    }
+    // A plain click toggles; a double/triple click or a drag selects the text instead.
+    let pending = null;
+    div.onclick = (ev) => {
+      clearTimeout(pending);
+      const sel = window.getSelection();
+      if (ev.detail > 1 || (!sel.isCollapsed && div.contains(sel.anchorNode))) return;
+      pending = setTimeout(() => toggleGroup(g.id), 250);
+    };
+    fam.appendChild(div);
+  }
+}
+function renderRounds() {
+  const box = $("rounds"); box.innerHTML = "";
+  const totals = (state.data && state.data.rounds) || {};
+  for (const r of ALL_ROUND_IDS) {
+    const t = totals[String(r)];
+    const label = document.createElement("label");
+    label.className = t ? "" : "empty";
+    label.title = t ? `round ${r}, α/β/γ = ${ROUND_WEIGHTS[r]}: ${t.done} of ${t.total} jobs finished in the ticked experiments`
+                    : `round ${r} (α/β/γ = ${ROUND_WEIGHTS[r]}) is not part of the ticked experiments`;
+    label.innerHTML = `<input type="checkbox" value="${r}"${state.rounds.includes(r) ? " checked" : ""}${published ? " disabled" : ""}>` +
+      `<span>r${r}</span><span class="w">${ROUND_WEIGHTS[r]}</span><span class="n">${t ? `${t.done}/${t.total}` : "–"}</span>`;
+    label.querySelector("input").onchange = (ev) => {
+      const next = ev.target.checked ? [...state.rounds, r] : state.rounds.filter(x => x !== r);
+      setRounds(next);
+    };
+    box.appendChild(label);
+  }
+}
+function setRounds(rounds) {
+  state.rounds = [...new Set(rounds)].sort((a, b) => a - b);
+  store.set("rounds", state.rounds); state.etag = null; writeHash(); renderRounds(); fetchExperiment(true);
+}
+function renderPanelChoice() {
+  const box = $("panelChoice"); box.innerHTML = "";
+  for (const [key, title] of PANELS) {
+    const label = document.createElement("label");
+    label.innerHTML = `<input type="checkbox" value="${key}"${state.hiddenPanels.has(key) ? "" : " checked"}> ${title.replace(/ [↑↓]$/, "")}`;
+    label.querySelector("input").onchange = (ev) => {
+      ev.target.checked ? state.hiddenPanels.delete(key) : state.hiddenPanels.add(key);
+      store.set("hiddenPanels", [...state.hiddenPanels]); render();
+    };
+    box.appendChild(label);
+  }
+}
+function toggleGroup(id) {
+  state.hiddenGroups.has(id) ? state.hiddenGroups.delete(id) : state.hiddenGroups.add(id);
+  store.set("hiddenGroups", [...state.hiddenGroups]); render();
+}
+
+// ---- studies ------------------------------------------------------------------------------
+const methodKey = (c) => `${c.experiment}|${c.method}`;
+function methodVisible(c, ds) {
+  const key = methodKey(c);
+  if (state.methodOff.has(key)) return false;
+  return state.methodOn.has(key) || !state.study || state.study.allow(c, ds);
+}
+function labelOf(c) { return (state.study && state.study.label(c)) || c.label; }
+function renderMethods(ds) {
+  const box = $("methods"); box.innerHTML = "";
+  const all = ds.cells.filter(onBackbone).slice().sort((a, b) => labelOf(a).localeCompare(labelOf(b)));
+  for (const c of all) {
+    const label = document.createElement("label");
+    label.innerHTML = `<input type="checkbox"${methodVisible(c, ds) ? " checked" : ""}><span>${labelOf(c)}</span>` +
+      `<span class="exp">${c.experiment}</span>`;
+    label.querySelector("input").onchange = (ev) => {
+      const key = methodKey(c);
+      if (ev.target.checked) { state.methodOff.delete(key); state.methodOn.add(key); }
+      else { state.methodOn.delete(key); state.methodOff.add(key); }
+      render();
+    };
+    box.appendChild(label);
+  }
+  if (!all.length) box.innerHTML = `<span class="bbn">No finished method here yet.</span>`;
+}
+function renderLanding() {
+  const grid = $("studyButtons"); grid.replaceChildren();
+  const columns = new Map();
+  for (const st of STUDIES) {
+    const b = document.createElement("button");
+    const [, number, title] = st.title.match(/^Study (\d+) · (.*)$/) || [null, "∗", st.title];
+    b.className = "study" + (st.id === "all" ? " all" : "");
+    b.innerHTML = `<span class="num" aria-hidden="true">${number}</span><b>${title}</b>` +
+      `<span class="rq">${st.rq}</span><span class="what">${st.what}</span>`;
+    b.onclick = () => openStudy(st.id);
+    if (!st.category) { grid.appendChild(b); continue; }
+    if (!columns.has(st.category)) {
+      const column = document.createElement("section");
+      column.className = "study-column";
+      const heading = document.createElement("h2");
+      heading.textContent = st.category;
+      column.appendChild(heading);
+      grid.appendChild(column);
+      columns.set(st.category, column);
+    }
+    columns.get(st.category).appendChild(b);
+  }
+}
+function showLanding() {
+  state.study = null; document.body.classList.add("landing");
+  history.replaceState(null, "", location.pathname); document.title = "MAGNet results";
+}
+async function openStudy(id, fromHash) {
+  const st = studyById(id) || studyById("all");
+  state.study = st; state.methodOn.clear(); state.methodOff.clear(); state.dataset = fromHash ? fromHash.ds : null;
+  document.body.classList.remove("landing");
+  if (!fromHash || !fromHash.rounds) { state.rounds = st.rounds ? [...st.rounds] : [...ALL_ROUND_IDS]; renderRounds(); }
+  state.hiddenGroups.clear();
+  const available = listed().map(e => e.name);
+  const exps = !correlationView() && fromHash && fromHash.exp ? fromHash.exp.split(",").filter(Boolean)
+    : (st.exps || available).filter(n => available.includes(n));
+  await selectExperiments(exps.length ? exps : defaultExperiments());
+}
+
+// ---- figure -------------------------------------------------------------------------------
+function retentionY(v) {  // piecewise-linear retention axis (position in tick steps)
+  const t = PERCENT_TICKS, last = t.length - 1;
+  if (v <= t[0]) return (v - t[0]) / (t[1] - t[0]);
+  if (v >= t[last]) return last + (v - t[last]) / RETENTION_STEP_ABOVE_100;
+  for (let i = 1; i <= last; i++) if (v <= t[i]) return i - 1 + (v - t[i - 1]) / (t[i] - t[i - 1]);
+}
+const fmt = (s) => `${s.mean.toFixed(1)}±${s.sd.toFixed(1)}`;
+// 95% two-sided Student t quantiles by degrees of freedom (n - 1).
+const T975 = [NaN, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160,
+              2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086];
+const tCrit = (df) => df < T975.length ? T975[df] : (df <= 30 ? 2.04 : 1.96);
+const MIN_CI_SEEDS = 3;
+const confidence = (s, n) => {  // 95% interval of the mean, or null below MIN_CI_SEEDS seeds
+  if (!s || n < MIN_CI_SEEDS) return null;
+  const half = tCrit(n - 1) * s.sd / Math.sqrt(n);
+  return { lo: s.mean - half, hi: s.mean + half };
+};
+// The error bar spans the lowest to highest seed.
+const spanOf = (s) => ({ lo: s.min, hi: s.max });
+const spanLabel = (s) => fmt(s);
+const ciText = (s, n) => { const ci = confidence(s, n);
+  return ci ? `95% CI [${ci.lo.toFixed(2)}, ${ci.hi.toFixed(2)}]` : `95% CI: needs ≥ ${MIN_CI_SEEDS} seeds`; };
+
+function render() {
+  if (!state.data) return;
+  if (!state.data.datasets.some(d => d.name === state.dataset)) state.dataset = state.data.datasets[0].name;
+  renderSidebar();
+  renderRounds();
+  const ds = state.data.datasets.find(d => d.name === state.dataset);
+  const bbName = correlationView() ? "GCN" :
+    { gcn: "GCN", gat: "GAT", gin: "GIN", graphsage: "GraphSAGE" }[state.backbone] || state.backbone;
+  $("title").textContent = `${ds.title} · ${bbName} · ${state.data.name}`;
+  document.title = `${ds.title} · ${state.data.name} — MAGNet live`;
+  setStatus();
+  const groups = Object.fromEntries(state.data.groups.map(g => [g.id, g]));
+  // Methods whose mean test retention is not above 90% go to the right, faded; each side stays sorted by H3.
+  const below = (c) => !isValid(c);
+  $("studyNote").innerHTML = state.study && state.study.id !== "all"
+    ? `<b>${state.study.title}.</b> ${state.study.rq}` : "";
+  document.body.classList.toggle("correlation", correlationView());
+  const weightsView = !!(state.study && state.study.view === "weights");
+  document.body.classList.toggle("weights", weightsView);
+  const roundView = !!(state.study && state.study.view === "rounds");
+  document.body.classList.toggle("roundsview", roundView);
+  if (correlationView()) return correlationStudy?.renderCorrelation(ds, {
+    data: correlationStudy.data, plot: $("plot"), notice: $("hidden"), config: plotConfig(`correlation_${ds.name}_gcn`),
+  });
+  renderMethods(ds);
+  if (weightsView) return renderWeights(ds, bbName);
+  if (roundView) return renderRoundView(ds, bbName);
+  const shown = ds.cells.filter(c => onBackbone(c) && !state.hiddenGroups.has(c.group) && methodVisible(c, ds))
+    .map(c => ({ ...c, label: labelOf(c) }));
+  // Fixed-weight mixtures of one pair that end up next to each other are drawn as one bar: the first (highest H3)
+  // weight's metrics, labelled "x + y" with every merged weight on a second line.
+  const nameOf = (method) => (ds.cells.find(m => m.method === method && !m.weights) || {}).label || method;
+  const weightText = (c) => c.components.map(name => c.weights[name]).join("/");
+  const pairOf = (c) => c.weights && c.components ? `${c.experiment}|${c.components.join("+")}` : null;
+  const cells = [];
+  for (const c of [...shown.filter(c => !below(c)), ...shown.filter(below)]) {
+    const last = cells[cells.length - 1];
+    if (last && pairOf(c) && pairOf(c) === pairOf(last) && below(c) === below(last)) last.merged.push(c);
+    else cells.push({ ...c, merged: [c] });
+  }
+  const firstBelow = cells.findIndex(below);
+  const hiddenNotes = ds.hidden.filter(onBackbone).map(c => `${c.label} (${c.reason})`);
+  if (!state.hiddenPanels.has("flops")) {
+    const noFlops = shown.filter(c => !c.failed && c.metrics.flops == null);
+    if (noFlops.length) hiddenNotes.push(`no FLOPs reduction for ${noFlops.length} method(s): decomposed before the ` +
+      "25 Nov FLOP counter (it missed message passing, so those counts are not shown) or a related work not yet " +
+      "counted (python -m related_works.flops RUN)");
+  }
+  const invalid = shown.filter(c => c.failed).map(c => `${c.label} [${c.experiment}]: ${c.error}`);
+  $("hidden").textContent = [hiddenNotes.length ? "Not drawn: " + hiddenNotes.join("; ") + "." : "",
+    invalid.length ? "Invalid (every run failed; drawn as a grey ✕ column): " + invalid.join("; ") + "." : ""]
+    .filter(Boolean).join("  ");
+  if (!cells.length) {
+    Plotly.purge("plot");
+    const anyOnBackbone = ds.cells.some(onBackbone) || ds.hidden.some(onBackbone);
+    $("plot").innerHTML = `<p class="note">${!anyOnBackbone ? `The ticked experiments have no ${bbName} methods on this dataset.`
+      : ds.cells.some(onBackbone) ? "Every family with results here is switched off."
+      : "No method of this dataset has a round with ≥ 90% validation retention yet."}</p>`;
+    return;
+  }
+  if ($("plot").querySelector("p.note")) $("plot").innerHTML = "";
+
+  const panels = tickedPanels(false);
+  if (!panels.length) return;
+  const n = cells.length;
+  const colorOf = (c) => c.mean_only ? meanColor() : mixtureShade(c) ? shadeColor(mixtureShade(c)) : groupColor(groups[c.group]);
+  const famOf = (c) => c.mean_only ? "mean" : (mixtureShade(c) || {}).id || c.group;
+  const famLabel = (f) => f === "mean" ? "Mean alone"
+    : (MIXTURE_SHADES.find(m => m.id === f) || {}).label || groups[f].label;
+  const fams = [...new Set(cells.map(famOf))];
+  const PANEL_H = 190, GAP = 36, TOP = 96;
+  const width = Math.max($("plot").clientWidth || 900, 44 * n + 110);
+  const roundTag = (c) => `r${c.round}${c.provisional ? "*" : ""}${c.below_floor ? ", <90%" : ""}`;
+  const tickText = cells.map(c => c.failed ? `${c.label} (INVALID: failed)`
+    : !pairOf(c) ? `${c.label} (${roundTag(c)})`
+    : `${c.components.map(nameOf).join(" + ")}<br>(` +
+      (c.merged.length === 1 ? `${weightText(c)}, ${roundTag(c)}` : c.merged.map(weightText).join(", ")) + ")");
+  // Vertical labels need room below the axis for the longest line.
+  const longest = Math.max(...tickText.flatMap(t => t.split("<br>").map(line => line.length)));
+  const BOTTOM = Math.max(200, Math.ceil(longest * 6.3 * Math.SQRT1_2) + 40);
+  // H3 (drawn last) gets extra room above it for the band that sets it apart from the metrics it combines.
+  const h3At = panels.findIndex(([key]) => key === "h3"), H3_SPACE = h3At > 0 ? 26 : 0;
+  const height = TOP + BOTTOM + panels.length * PANEL_H + (panels.length - 1) * GAP + H3_SPACE;
+  // Tick labels are vertical (-90°), so they stay over their bar: the left margin only holds the y tick labels.
+  const marginLeft = 44;
+  const inner = height - TOP - BOTTOM;
+  const traces = [], annotations = [], shapes = [];
+  const layout = {
+    height, width, margin: { l: marginLeft, r: 16, t: TOP, b: BOTTOM }, bargap: n < 8 ? 0.65 : 0.28,
+    legend: { orientation: "h", x: 0.5, xanchor: "center", y: 1 + 30 / inner, yanchor: "bottom", font: { size: 11 },
+              itemclick: false, itemdoubleclick: false },
+    font: { family: "Helvetica, Arial, sans-serif", size: 11 }, plot_bgcolor: "#fff",
+  };
+  panels.forEach(([key, title, percent], p) => {
+    const ax = p === 0 ? "" : String(p + 1);
+    const top = 1 - (p * (PANEL_H + GAP) + (p >= h3At && h3At > 0 ? H3_SPACE : 0)) / inner, bottom = top - PANEL_H / inner;
+    const yaxis = { domain: [Math.max(0, bottom), Math.min(1, top)], gridcolor: "#ececec", zeroline: false,
+                    linecolor: "#444", ticks: "outside", ticklen: 3, fixedrange: true, automargin: true };
+    if (key === "h3" && p > 0) {  // H3 combines the panels above it: a tinted band and a thin rule set it apart
+      const y = top + (GAP + H3_SPACE / 2 - 2) / inner;
+      shapes.push({ type: "rect", xref: "paper", x0: -0.045, x1: 1.005, yref: "paper", y0: bottom - 4 / inner, y1: y,
+                    fillcolor: "#f4f6fa", line: { width: 0 }, layer: "below" });
+      shapes.push({ type: "line", xref: "paper", x0: -0.045, x1: 1.005, yref: "paper", y0: y, y1: y,
+                    line: { color: "#9aa3b2", width: 1.2 } });
+    }
+    const isRet = key === "acc_ret";
+    const tr = isRet ? retentionY : (v) => v;
+    const base = isRet ? retentionY(RETENTION_FLOOR) : 0;
+    let peak = 0;
+    for (const c of cells) { const s = c.metrics[key]; if (s) peak = Math.max(peak, spanOf(s).hi); }
+    if (isRet) {
+      const ticks = PERCENT_TICKS.filter(t => t >= RETENTION_AXIS[0]);
+      for (let t = 100 + RETENTION_STEP_ABOVE_100; t <= RETENTION_AXIS[1]; t += RETENTION_STEP_ABOVE_100) ticks.push(t);
+      Object.assign(yaxis, { range: RETENTION_AXIS.map(retentionY), tickvals: ticks.map(retentionY), ticktext: ticks.map(String) });
+      const floor = retentionY(state.data.retention_floor);
+      shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, yref: "y" + ax, y0: floor, y1: floor,
+                    line: { color: "#444", width: 1, dash: "dash" } });
+      shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, yref: "y" + ax, y0: tr(100), y1: tr(100),
+                    line: { color: "#444", width: 1.5, dash: "solid" } });
+    } else if (percent) {
+      Object.assign(yaxis, { range: [0, Math.max(100, 5 * Math.ceil(peak / 5))], dtick: 10 });
+    } else {
+      const ref = key === "time_s" ? ds.reference_time_s : null;
+      const top = Math.max(peak || 1, ref || 0) * 1.45;
+      Object.assign(yaxis, { range: [0, top] });
+      if (ref != null) {
+        shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, yref: "y" + ax, y0: ref, y1: ref,
+                      line: { color: "#111", width: 1.5, dash: "solid" } });
+      }
+    }
+    layout["yaxis" + ax] = yaxis;
+    // Each panel draws its own method axis line (labels only under the bottom panel).
+    layout["xaxis" + ax] = { anchor: "y" + ax, matches: p ? "x" : undefined, range: [-0.6, n - 0.4],
+      tickvals: cells.map((_, i) => i), ticktext: tickText, ticklabeloverflow: "allow",
+      showticklabels: p === panels.length - 1, tickangle: -90, fixedrange: true, linecolor: "#444",
+      ticks: "outside", ticklen: 3, automargin: false };
+    annotations.push({ text: `<b>${key === "h3" ? H3_TITLE : title}</b>`, xref: "paper", yref: "paper", x: 0, y: yaxis.domain[1], xanchor: "left",
+                       yanchor: "bottom", yshift: 4, showarrow: false, font: { size: 12 } });
+    cells.forEach((c, i) => {  // methods whose every run failed keep their column: grey band, a cross, "invalid"
+      if (!c.failed) return;
+      shapes.push({ type: "rect", xref: "x" + ax, yref: "paper", x0: i - 0.4, x1: i + 0.4,
+                    y0: yaxis.domain[0], y1: yaxis.domain[1], fillcolor: "#bbb", opacity: 0.25, line: { width: 0 } });
+      annotations.push({ text: p === 0 ? "✕ invalid" : "✕", x: i, xref: "x" + ax, yref: "paper",
+                         y: (yaxis.domain[0] + yaxis.domain[1]) / 2, showarrow: false, textangle: p === 0 ? -90 : 0,
+                         font: { size: p === 0 ? 11 : 14, color: "#b00020" }, hovertext: `${c.label}: ${c.error}` });
+    });
+    for (const fam of fams) {
+      const pts = cells.map((c, i) => [c, i]).filter(([c]) => famOf(c) === fam && c.metrics[key]);
+      if (!pts.length) continue;
+      const y = [], err = [], errMinus = [], line = [], hover = [], opac = [];
+      for (const [c] of pts) {
+        const s = c.metrics[key], ty = tr(s.mean), span = spanOf(s);
+        y.push(Math.max(ty - base, 0));
+        err.push(Math.max(tr(span.hi) - ty, 0));
+        errMinus.push(Math.max(ty - Math.max(tr(span.lo), base), 0));
+                const ret = c.metrics.acc_ret;
+        opac.push(below(c) ? 0.3 : 1);
+        line.push(ret && ret.mean >= FRAMED_RETENTION ? 1.3 : 0);
+        hover.push(`<b>${c.label}</b> · ${c.failed ? "invalid" : `round ${c.round}`}${c.provisional ? " (provisional)" : ""}` +
+                   `${c.below_floor ? " · no round reached 90% validation retention; best round shown" : ""}<br>` +
+          `${title.slice(0, -2)}: ${s.mean.toFixed(2)} ± ${s.sd.toFixed(2)} (min ${s.min.toFixed(2)}, max ${s.max.toFixed(2)})<br>` +
+          `${ciText(s, c.seeds.length)}<br>` +
+          (c.failed ? `every run failed: ${c.error}`  // failed runs keep only their train time
+            : `seeds ${c.seeds.join(", ")} · val. retention ${c.validation_retention.toFixed(1)}% · val. H3 ${c.validation_h3.toFixed(1)}`) +
+          (c.backbone !== "gcn" ? `<br>GNN model ${c.backbone}` : "") + `<br>experiment ${c.experiment}` +
+          (c.merged.length > 1 ? "<br>merged weights (bar = the first): " + c.merged.map(m =>
+            `${weightText(m)} r${m.round} ${title.slice(0, -2)} ${(m.metrics[key] || { mean: NaN }).mean.toFixed(1)}`).join(" · ") : ""));
+      }
+      traces.push({
+        type: "bar", name: famLabel(fam), legendgroup: fam, showlegend: p === 0, xaxis: "x" + ax, yaxis: "y" + ax,
+        x: pts.map(([, i]) => i), y, base: isRet ? base : undefined,
+        marker: { color: colorOf(pts[0][0]), opacity: opac, line: { color: "#000", width: line } },
+        error_y: { type: "data", symmetric: false, array: err, arrayminus: errMinus, color: "#222", thickness: 1.1, width: 3 },
+        hovertext: hover, hoverinfo: "text",
+      });
+      for (const [c, i] of pts) {
+        const s = c.metrics[key], span = spanOf(s);
+        // Inside the bar (from its base) when the bar is tall enough for the label, as dataset_panels.py does.
+        const barPx = (tr(s.mean) - base) / (yaxis.range[1] - yaxis.range[0]) * PANEL_H;
+        const inside = percent && barPx >= 62;
+        const dark = isLight(colorOf(c)) || below(c);
+        annotations.push({
+          text: spanLabel(s), x: i, xref: "x" + ax, yref: "y" + ax, textangle: -90, showarrow: false,
+          y: inside ? base : tr(span.hi), yanchor: "bottom", yshift: 3, xanchor: "center",
+          font: { size: 9, color: inside && !dark ? "#fff" : "#111" },
+        });
+      }
+    }
+  });
+  if (firstBelow > 0) {  // divider before the methods under 90% test retention
+    shapes.push({ type: "line", xref: "x", yref: "paper", x0: firstBelow - 0.5, x1: firstBelow - 0.5, y0: 0, y1: 1,
+                  line: { color: "#888", width: 1, dash: "dot" } });
+    annotations.push({ text: "test retention < 90% →", xref: "x", yref: "paper", x: firstBelow - 0.5, y: 1,
+                       xanchor: "left", yanchor: "bottom", xshift: 4, showarrow: false, font: { size: 11, color: "#666" } });
+  }
+  // Legend-only entries for the guide lines and the frame.
+  traces.push({ type: "scatter", mode: "lines", x: [null], y: [null], name: `${state.data.retention_floor}% retention`,
+                line: { color: "#444", dash: "dash", width: 1 }, hoverinfo: "skip" });
+  if (ds.reference_time_s != null) {
+    traces.push({ type: "scatter", mode: "lines", x: [null], y: [null],
+                  name: `reference (${ds.reference_time_s.toFixed(0)} s)`,
+                  line: { color: "#111", dash: "solid", width: 1.5 }, hoverinfo: "skip" });
+  }
+  traces.push({ type: "bar", x: [null], y: [null], name: "retention ≥ 100% (framed)", hoverinfo: "skip",
+                marker: { color: "#fff", line: { color: "#000", width: 1.3 } } });
+  layout.annotations = annotations; layout.shapes = shapes;
+  Plotly.react("plot", traces, layout, plotConfig(`${state.data.name}_${ds.name}`));
+}
+
+
+// ---- shared by studies 6 and 7: a grid of small bar panels, one row per metric, one column per item --------
+const GRID_ORDER = ["h3", "acc_ret", "compression", "overlap", "model_compression", "flops", "time_s"];  // H3 first
+const SHORT_TITLES = { time_s: "Train time (s) ↓", acc_ret: "Test retention (%) ↑", compression: "Module compression (%) ↑",
+                       model_compression: "Model compression (%) ↑", flops: "FLOPs reduction (%) ↑", overlap: "Overlap (%) ↓",
+                       h3: "H3 ↑ (harmonic mean of retention, compression, 100 − overlap)" };
+
+function plotConfig(filename) {
+  return { displaylogo: false, responsive: false,
+    modeBarButtonsToRemove: ["zoom2d", "pan2d", "select2d", "lasso2d", "zoomIn2d", "zoomOut2d", "autoScale2d", "resetScale2d"],
+    toImageButtonOptions: { format: "svg", filename } };
+}
+
+// The panels ticked under Plots (in grid order with ``ordered``); with none, a note in place of the plot.
+function tickedPanels(ordered) {
+  const panels = PANELS.filter(([key]) => !state.hiddenPanels.has(key));
+  if (ordered) panels.sort((u, v) => GRID_ORDER.indexOf(u[0]) - GRID_ORDER.indexOf(v[0]));
+  if (!panels.length) { Plotly.purge("plot"); $("plot").innerHTML = `<p class="note">No plot is ticked under Plots.</p>`; }
+  return panels;
+}
+
+// ``columns``: [{ header, color, slots: [{ m (has metrics and seeds, or null), tick, bottomTick, color, opacity,
+// frame (outline width), hover(key, title) }] }]. ``o.line(column, key)``: an extra { y, line } per panel, or null.
+function drawGrid(panels, columns, o) {
+  const GAP = 46, COL_GAP = 0.04, nr = panels.length, nc = columns.length;
+  const height = o.top + o.bottom + nr * o.panelH + (nr - 1) * GAP, inner = height - o.top - o.bottom;
+  const width = Math.max($("plot").clientWidth || 900, o.colPx * nc + 60);
+  const colW = (1 - COL_GAP * (nc - 1)) / nc;
+  const traces = [], annotations = [], shapes = [];
+  const layout = { height, width, margin: { l: 44, r: 16, t: o.top, b: o.bottom }, showlegend: false, plot_bgcolor: "#fff",
+                   font: { family: "Helvetica, Arial, sans-serif", size: 11 }, hovermode: "closest", bargap: 0.25 };
+  const hline = (ax, y, line) => shapes.push({ type: "line", xref: "x" + ax + " domain", x0: 0, x1: 1, yref: "y" + ax,
+                                               y0: y, y1: y, line });
+  columns.forEach((col, c) => annotations.push({ text: col.header, xref: "paper", yref: "paper",
+    x: c * (colW + COL_GAP) + colW / 2, y: 1, yshift: o.headerShift, xanchor: "center", yanchor: "bottom",
+    showarrow: false, font: { size: 12, color: col.color } }));
+  panels.forEach(([key, title, percent], row) => {
+    const top = 1 - (row * (o.panelH + GAP)) / inner, bottom = top - o.panelH / inner;
+    const has = (s) => s.m && s.m.metrics[key];
+    const span = (s) => spanOf(s.m.metrics[key]);
+    const mean = (s) => s.m.metrics[key].mean;
+    // One y range per metric row, shared by every column, so the bars compare across columns too.
+    const vals = columns.flatMap(col => col.slots.filter(has).flatMap(s => { const sp = span(s); return [sp.lo, sp.hi]; }));
+    if (!vals.length) return;
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (key === "acc_ret") { lo = Math.min(lo, state.data.retention_floor); hi = Math.max(hi, 100); }
+    const pad = Math.max((hi - lo) * 0.15, percent ? 1 : 5);
+    // Retention keeps one fixed range on every dataset; other metrics fit their data, with headroom for labels.
+    const yRange = key === "acc_ret" ? [...RETENTION_AXIS] : [Math.max(0, lo - pad), hi + pad * 1.6];
+    columns.forEach((col, c) => {
+      const idx = row * nc + c + 1, ax = idx === 1 ? "" : String(idx), x0 = c * (colW + COL_GAP);
+      layout["xaxis" + ax] = { domain: [x0, x0 + colW], anchor: "y" + ax, range: [-0.6, col.slots.length - 0.4],
+        tickvals: col.slots.map((_, i) => i), ticktext: col.slots.map(s => row === nr - 1 ? s.bottomTick : s.tick),
+        tickfont: { size: 10 }, fixedrange: true, linecolor: "#444", ticks: "outside", ticklen: 3, zeroline: false };
+      layout["yaxis" + ax] = { domain: [Math.max(0, bottom), Math.min(1, top)], anchor: "x" + ax, range: yRange,
+        gridcolor: "#ececec", zeroline: false, linecolor: "#444", ticks: "outside", ticklen: 3, fixedrange: true, automargin: true };
+      if (c === 0) {
+        const name = SHORT_TITLES[key] || title;
+        annotations.push({ text: `<b>${name}</b>`, xref: "paper", yref: "y" + ax + " domain", x: 0, y: 1,
+                           xanchor: "left", yanchor: "bottom", yshift: 4, showarrow: false, font: { size: 12 } });
+      }
+      const extra = o.line(col, key);
+      if (extra) hline(ax, extra.y, extra.line);
+      if (key === "acc_ret") hline(ax, state.data.retention_floor, { color: "#b00020", width: 1, dash: "dot" });
+      const pts = col.slots.map((s, i) => ({ ...s, i })).filter(has);
+      if (!pts.length) return;
+      const base = yRange[0], spans = pts.map(span);
+      traces.push({
+        type: "bar", xaxis: "x" + ax, yaxis: "y" + ax, x: pts.map(s => s.i), y: pts.map(s => mean(s) - base), base,
+        marker: { color: pts.map(s => s.color), opacity: pts.map(s => s.opacity),
+                  line: { color: "#000", width: pts.map(s => s.frame) } },
+        error_y: { type: "data", symmetric: false, color: "#222", thickness: 1.1, width: 3,
+                   array: pts.map((s, k) => Math.max(spans[k].hi - mean(s), 0)),
+                   arrayminus: pts.map((s, k) => Math.max(mean(s) - Math.max(spans[k].lo, base), 0)) },
+        hovertext: pts.map(s => s.hover(key, title)), hoverinfo: "text",
+      });
+      pts.forEach((s, k) => annotations.push({
+        text: mean(s).toFixed(1) + (spans[k].few ? "<sup>n<3</sup>" : ""), x: s.i, xref: "x" + ax, yref: "y" + ax,
+        y: spans[k].hi, yanchor: "bottom", yshift: 2, showarrow: false, font: { size: 9, color: "#111" } }));
+    });
+  });
+  layout.annotations = annotations; layout.shapes = shapes;
+  Plotly.react("plot", traces, layout, plotConfig(o.filename));
+}
+
+const groupColorOf = (c) => {
+  if (c.mean_only) return meanColor();
+  if (mixtureShade(c)) return shadeColor(mixtureShade(c));
+  const g = state.data.groups.find(g => g.id === c.group);
+  return g ? groupColor(g) : "#888";
+};
+const statsText = (title, s, n) => `${title.replace(/ [↑↓]$/, "")}: ${s.mean.toFixed(2)} ± ${s.sd.toFixed(2)} ` +
+  `(min ${s.min.toFixed(2)}, max ${s.max.toFixed(2)})<br>${ciText(s, n)}`;
+
+// ---- study 6: metric vs mixture weight -------------------------------------------------------
+const PAIR_COLORS = ["#4C78A8", "#F58518", "#54A24B", "#E45756", "#B279A2", "#9D755D", "#2CA5A5", "#EDC948"];
+const WEIGHT_TICKS = [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1];
+const pctOrNull = (s) => s ? s.mean : null;
+function faded(c) {
+  return !isValid(c);
+}
+// Pairs x + y of the shown mixtures, each with its points by weight on x and the two singles (when drawn).
+let waitingPairs = new Set();  // pairs with no finished weight yet, named under the plot
+function weightPairs(ds) {
+  const pairs = new Map();
+  waitingPairs = new Set();
+  for (const c of ds.cells) {
+    if (!onBackbone(c) || !c.weights || !methodVisible(c, ds)) continue;
+    const [a, b] = Object.keys(c.weights);
+    const key = `${c.experiment}|${a}+${b}`;
+    if (!pairs.has(key)) pairs.set(key, { key, a, b, experiment: c.experiment, mixes: [], pending: [] });
+    pairs.get(key).mixes.push({ w: c.weights[a], cell: c });
+  }
+  for (const c of ds.hidden) {  // weights with no finished round yet
+    if (!onBackbone(c) || !c.weights) continue;
+    const [a, b] = Object.keys(c.weights);
+    const pair = pairs.get(`${c.experiment}|${a}+${b}`);
+    if (pair) pair.pending.push(c.weights[a]);
+    else waitingPairs.add(`${a} + ${b} (${c.experiment})`);
+  }
+  const single = (m) => ds.cells.find(c => onBackbone(c) && !c.weights && c.method === m && SINGLES.includes(c.experiment))
+    || ds.cells.find(c => onBackbone(c) && !c.weights && c.method === m && c.group !== "mixture");
+  for (const pair of pairs.values()) {
+    pair.mixes.sort((u, v) => u.w - v.w);
+    pair.sa = single(pair.a); pair.sb = single(pair.b);
+    const val = (c) => c ? c.validation_h3 : -Infinity;
+    pair.best = (pair.sa || pair.sb) ? (val(pair.sa) >= val(pair.sb) ? pair.sa : pair.sb) : null;
+    pair.labelA = pair.sa ? pair.sa.label : pair.a; pair.labelB = pair.sb ? pair.sb.label : pair.b;
+  }
+  return [...pairs.values()];
+}
+// Paired by seed: mixture minus the single, over the seeds both finished at their kept rounds.
+function pairedDelta(mix, ref, key) {
+  if (!mix.per_seed || !ref || !ref.per_seed) return null;
+  const refBySeed = new Map(ref.per_seed.map(r => [r.seed, r[key]]));
+  const d = mix.per_seed.filter(r => r[key] != null && refBySeed.get(r.seed) != null)
+    .map(r => r[key] - refBySeed.get(r.seed));
+  if (!d.length) return null;
+  const mean = d.reduce((x, y) => x + y, 0) / d.length;
+  const sd = d.length > 1 ? Math.sqrt(d.reduce((x, y) => x + (y - mean) ** 2, 0) / (d.length - 1)) : 0;
+  return { mean, sd, n: d.length, up: d.filter(v => v > 0).length, down: d.filter(v => v < 0).length };
+}
+function deltaCell(d, higherIsBetter = true) {
+  if (!d) return "<td>–</td>";
+  const good = higherIsBetter ? d.up : d.down, bad = higherIsBetter ? d.down : d.up;
+  const signed = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+  const cls = d.n >= 2 && good === d.n ? "up" : d.n >= 2 && bad === d.n ? "down" : "";
+  return `<td class="${cls}" title="${good} of ${d.n} seeds better">` +
+         `${signed(d.mean)}${d.n > 1 ? ` ± ${d.sd.toFixed(1)}` : ""} <span class="bbn">(${good}/${d.n})</span></td>`;
+}
+function renderWeights(ds, bbName) {
+  const pairs = weightPairs(ds);
+  $("hidden").textContent = [
+    ...pairs.filter(p => p.pending.length).map(p =>
+      `${p.labelA} + ${p.labelB}: no finished round yet at w = ${p.pending.sort().join(", ")}`),
+    ...[...waitingPairs].map(name => `${name}: no weight has a finished round yet`)].join("; ");
+  if (!pairs.length) {
+    Plotly.purge("plot"); $("weightTable").innerHTML = "";
+    $("plot").innerHTML = `<p class="note">No fixed-weight mixture with a finished round is ticked on this dataset (${bbName}).</p>`;
+    return;
+  }
+  if ($("plot").querySelector("p.note")) $("plot").innerHTML = "";
+  const panels = tickedPanels(true);
+  if (!panels.length) return;
+  const tag = (c) => `r${c.round}${c.provisional ? "*" : ""}${c.below_floor ? ", <90%" : ""}`;
+  const hoverOf = (c, w, key, title) => {
+    const seeds = (c.per_seed || []).map(r => `${r.seed}: ${r[key] == null ? "–" : r[key].toFixed(1)}`).join(" · ");
+    return `<b>${c.label}</b>${w == null ? "" : ` · w = ${w}`} · ${tag(c)}<br>${statsText(title, c.metrics[key], c.seeds.length)}<br>` +
+      `per seed ${seeds}<br>` +
+      `val. retention ${c.validation_retention.toFixed(1)}% · val. H3 ${c.validation_h3.toFixed(1)}<br>experiment ${c.experiment}`;
+  };
+  // Columns: one pair each, bars from y alone (w = 0) through the mixtures to x alone (w = 1).
+  const columns = pairs.map((pair, col) => {
+    const color = PAIR_COLORS[col % PAIR_COLORS.length];
+    const slots = [{ w: 0, c: pair.sb, single: true }, ...pair.mixes.map(m => ({ w: m.w, c: m.cell, single: false })),
+                   { w: 1, c: pair.sa, single: true }];
+    return {
+      best: pair.best, color,
+      header: `<b>${pair.labelA} + ${pair.labelB}</b><br><span style="color:#666">weight on ` +
+              `${pair.labelA}<br>0 = ${pair.labelB} alone · 1 = ${pair.labelA} alone</span>`,
+      slots: slots.map(q => ({
+        m: q.c, tick: q.single ? (q.w ? "1" : "0") : String(q.w),
+        bottomTick: q.single ? `${q.w ? pair.labelA : pair.labelB} alone` : String(q.w),
+        color: q.single && q.c ? groupColorOf(q.c) : color, opacity: q.c && faded(q.c) ? 0.3 : 1, frame: q.single ? 1.2 : 0,
+        hover: (key, title) => hoverOf(q.c, q.single ? null : q.w, key, title) })),
+    };
+  });
+  drawGrid(panels, columns, { panelH: 190, top: 84, bottom: 40, colPx: 300, headerShift: 26,
+    filename: `${state.data.name}_${ds.name}_weights`,
+    // the better single (by validation H3)
+    line: (col, key) => col.best && col.best.metrics[key]
+      ? { y: col.best.metrics[key].mean, line: { color: "#555", width: 1, dash: "dash" } } : null });
+
+  // Paired-seed differences from the better single.
+  const COLS = [["h3", "test H3", true], ["acc_ret", "test retention", true], ["compression", "module compression", true],
+                ["overlap", "overlap", false], ["val_h3", "val. H3", true]];
+  $("weightTable").innerHTML = pairs.map(pair => {
+    if (!pair.best) return `<p class="note">${pair.labelA} + ${pair.labelB}: neither single is drawn, so there is nothing to compare with.</p>`;
+    const other = pair.best === pair.sa ? pair.sb : pair.sa;
+    const rows = [...pair.mixes.map(m => ({ name: `w = ${m.w}`, c: m.cell, single: false })),
+                  ...(other ? [{ name: `${other.label} alone`, c: other, single: true }] : [])];
+    const body = rows.map(row => `<tr class="${row.single ? "single" : ""}"><td>${row.name}</td>` +
+      `<td>${row.c.metrics.h3 ? row.c.metrics.h3.mean.toFixed(1) : "–"}</td>` +
+      COLS.map(([key, , up]) => deltaCell(pairedDelta(row.c, pair.best, key), up)).join("") +
+      `<td>${tag(row.c)} · seeds ${row.c.seeds.join(", ")}</td></tr>`).join("");
+    return `<table><caption>${pair.labelA} + ${pair.labelB} — minus the better single, ${pair.best.label} ` +
+      `(test H3 ${pair.best.metrics.h3.mean.toFixed(1)}, ${tag(pair.best)}), paired by seed</caption>` +
+      `<tr><th>weight on ${pair.labelA}</th><th>test H3</th>${COLS.map(([, t]) => `<th>Δ ${t}</th>`).join("")}<th>round · seeds</th></tr>` +
+      body + "</table>";
+  }).join("");
+}
+
+
+// ---- study 7: one method across rounds -------------------------------------------------------
+const MAX_ROUND_COLUMNS = 6;
+function renderRoundView(ds, bbName) {
+  $("weightTable").innerHTML = "";
+  const all = ds.cells.filter(c => onBackbone(c) && methodVisible(c, ds) && c.by_round && Object.keys(c.by_round).length);
+  const methods = all.slice(0, MAX_ROUND_COLUMNS).map(c => ({ ...c, label: labelOf(c) }));
+  $("hidden").textContent = all.length > MAX_ROUND_COLUMNS
+    ? `Showing ${MAX_ROUND_COLUMNS} of ${all.length} ticked methods; untick some under "Methods (this dataset)".` : "";
+  if (!methods.length) {
+    Plotly.purge("plot");
+    $("plot").innerHTML = `<p class="note">No ticked ${bbName} method has a finished round on this dataset ` +
+      `(the server sends rounds after a restart of live_plots/serve.py).</p>`;
+    return;
+  }
+  if ($("plot").querySelector("p.note")) $("plot").innerHTML = "";
+  const panels = tickedPanels(true);
+  if (!panels.length) return;
+  const rounds = ALL_ROUND_IDS.filter(r => methods.some(c => c.by_round[String(r)]));
+  // Columns: one method each, a bar per round; the kept round is framed, rounds not above 90% test retention faded.
+  const columns = methods.map(c => ({
+    color: groupColorOf(c),
+    header: `<b>${c.label}</b><br><span style="color:#666">kept round r${c.round}` +
+            `${c.below_floor ? " (no round ≥ 90%)" : ""} · ${c.experiment}</span>`,
+    slots: rounds.map(r => {
+      const b = c.by_round[String(r)];
+      return { m: b, tick: `r${r}`, bottomTick: `r${r}<br><span style="font-size:9px;color:#888">${ROUND_WEIGHTS[r]}</span>`,
+        color: groupColorOf(c), opacity: b && !isValid(b) ? 0.3 : 1,
+        frame: r === c.round ? 2.2 : 0,
+        hover: (key, title) => `<b>${c.label}</b> · r${r} (α/β/γ ${ROUND_WEIGHTS[r]})${r === c.round ? " · kept round" : ""}<br>` +
+          `${statsText(title, b.metrics[key], b.seeds.length)}<br>seeds ${b.seeds.join(", ")} · ` +
+          `val. retention ${b.validation_retention.toFixed(1)}% · val. H3 ${b.validation_h3.toFixed(1)}` };
+    }),
+  }));
+  drawGrid(panels, columns, { panelH: 180, top: 70, bottom: 56, colPx: 260, headerShift: 22,
+    filename: `${state.data.name}_${ds.name}_rounds`,
+    line: (_col, key) => key === "time_s" && ds.reference_time_s != null
+      ? { y: ds.reference_time_s, line: { color: "#111", width: 1.2 } } : null });
+}
+
+// ---- jobs running now ----------------------------------------------------------------------
+/*
+const RUNNING_POLL_MS = 30000;
+const DS_SHORT = { enzymes: "ENZYMES", imdbmulti: "IMDB-MULTI", letter_low: "Letter-low", letter_med: "Letter-med",
+                   letter_high: "Letter-high", coilrag: "COIL-RAG", reddit5k: "REDDIT5K" };
+async function fetchRunning() {
+  let body;
+  try {
+    const r = await fetch("/api/running", { cache: "no-cache" });
+    if (r.status === 404) {  // a server started before /api/running existed
+      $("running").querySelector(".meta").textContent = "restart live_plots/serve.py to list the running jobs";
+      return;
+    }
+    body = await r.json();
+  } catch (e) { $("running").querySelector(".meta").textContent = "server not reachable"; return; }
+  const jobs = body.jobs || [], when = new Date(body.checked * 1000).toLocaleTimeString();
+  const byExp = {};
+  for (const j of jobs) byExp[j.experiment || "other"] = (byExp[j.experiment || "other"] || 0) + 1;
+  $("running").querySelector("summary").innerHTML = `Running now (${jobs.length})<span class="meta">` +
+    (jobs.length ? Object.entries(byExp).map(([e, n]) => `${e}: ${n}`).join(" · ") + " · " : "") +
+    `checked ${when}; a job counts while its logs changed in the last ${Math.round(body.active_seconds / 60)} min</span>`;
+  const box = $("running").querySelector("div");
+  if (!jobs.length) { box.innerHTML = `<p class="note">Nothing is training or decomposing right now.</p>`; return; }
+  box.innerHTML = "<table><tr><th>experiment</th><th>dataset</th><th>method</th><th>model</th><th>round</th>" +
+    "<th>seed</th><th>phase</th><th>progress</th><th>last update</th></tr>" + jobs.map(j => {
+      const pct = j.epochs ? Math.min(100, 100 * j.epoch / j.epochs) : null;
+      const progress = pct === null ? "–" : `<span class="bar"><span style="width:${pct.toFixed(1)}%"></span></span>` +
+        `epoch ${j.epoch}/${j.epochs}${j.remaining ? ` · ${j.remaining} left` : ""}`;
+      const ago = Math.max(0, Math.round(j.seconds_since_update));
+      return `<tr class="phase-${j.phase}" title="${j.run}"><td>${j.experiment || "–"}</td>` +
+        `<td>${DS_SHORT[j.dataset] || j.dataset || "–"}</td><td>${j.label}</td><td>${(j.backbone || "").toUpperCase()}</td>` +
+        `<td>${j.round === null || j.round === undefined ? "–" : "r" + j.round}</td><td>${j.seed ?? "–"}</td>` +
+        `<td>${j.phase}</td><td>${progress}</td><td>${ago < 60 ? ago + " s" : Math.round(ago / 60) + " min"} ago</td></tr>`;
+    }).join("") + "</table>";
+}
+$("running").addEventListener("toggle", () => store.set("runningOpen", $("running").open));
+$("running").open = store.get("runningOpen", false);
+fetchRunning();
+setInterval(fetchRunning, RUNNING_POLL_MS);
+*/
+
+// ---- wiring -------------------------------------------------------------------------------
+async function selectExperiments(names) {
+  if (published) names = names.filter(name => Object.hasOwn(snapshot.results, name));
+  state.exps = names;
+  if (!correlationView()) store.set("exps." + state.backbone, names);
+  state.etag = null; renderExperiments(); writeHash();
+  await fetchExperiment(true);
+}
+function defaultExperiments(wanted) {
+  // The ticks kept for this backbone, else its most recent experiment.
+  const names = listed().filter(e => (e.backbones || ["gcn"]).includes(state.backbone)).map(e => e.name);
+  const kept = (wanted || store.get("exps." + state.backbone, [])).filter(n => names.includes(n));
+  return kept.length ? kept : names.slice(0, 1);
+}
+function syncBackbone() { for (const r of document.querySelectorAll('input[name="backbone"]')) r.checked = r.value === state.backbone; }
+for (const r of document.querySelectorAll('input[name="backbone"]')) {
+  r.onchange = () => { state.backbone = r.value; store.set("backbone", r.value); state.dataset = null;
+                       selectExperiments(defaultExperiments()); };
+}
+function syncSeeds() { for (const r of document.querySelectorAll('input[name="seeds"]')) r.checked = r.value === state.seeds; }
+for (const r of document.querySelectorAll('input[name="seeds"]')) {
+  r.onchange = () => { state.seeds = r.value; store.set("seeds", r.value); fetchExperiment(true); };
+}
+$("refresh").onclick = async () => { await loadExperiments(); fetchExperiment(true); };
+$("snapshot").onclick = () => {
+  const plot = $("plot");
+  const traces = plot.data?.filter(t => t.visible !== false && t.visible !== "legendonly");
+  if (!traces?.length) { setStatus("Open a plot with results before exporting", true); return; }
+  const title = document.createElement("h1");
+  title.textContent = $("title").textContent;
+  const figure = JSON.stringify({ traces, layout: plot.layout }).replace(/</g, "\\u003c");
+  const table = document.body.classList.contains("weights") ? $("weightTable").outerHTML : "";
+  const noteId = correlationView() ? "correlationNote" : document.body.classList.contains("weights") ? "weightNote"
+    : document.body.classList.contains("roundsview") ? "roundNote" : "barNote";
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAGNet results snapshot</title>
+<script src="https://cdn.plot.ly/plotly-${Plotly.version}.min.js"><\/script>
+<style>
+body{margin:16px;font:14px/1.4 system-ui,sans-serif;color:#1d1d1f} h1{font-size:18px}
+#plot,#weightTable{overflow-x:auto} .note,small{color:#555}
+table{border-collapse:collapse;margin:8px 0 18px} caption{text-align:left;font-weight:700}
+td,th{border-bottom:1px solid #ddd;padding:4px 8px;text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left} .up{background:#e3f1e0} .down{background:#f8e1e1}
+</style>
+${title.outerHTML}<small>Results snapshot · ${new Date().toISOString().slice(0, 10)} (UTC)</small>
+<div id="plot"></div>${table}${$(noteId).outerHTML}
+<script type="application/json" id="figure">${figure}<\/script>
+<script>
+const {traces,layout} = JSON.parse(document.getElementById('figure').textContent);
+Plotly.newPlot('plot',traces,layout,{displaylogo:false});
+<\/script></html>`;
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `magnet-${state.dataset}-${correlationView() ? "gcn" : state.backbone}.html`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$("showAll").checked = state.showAll;
+$("showAll").onchange = (ev) => {
+  state.showAll = ev.target.checked; store.set("showAll", state.showAll);
+  const keep = state.exps.filter(n => listed().some(e => e.name === n));  // untick hidden experiments
+  if (keep.length !== state.exps.length) selectExperiments(keep.length ? keep : defaultExperiments()); else renderExperiments();
+};
+$("roundsAll").onclick = () => setRounds(ALL_ROUND_IDS);
+$("home").onclick = () => showLanding();
+const currentCells = () => (state.data && state.data.datasets.find(d => d.name === state.dataset) || { cells: [] }).cells;
+$("methAll").onclick = () => { state.methodOff.clear(); currentCells().forEach(c => state.methodOn.add(methodKey(c))); render(); };
+$("methNone").onclick = () => { state.methodOn.clear(); currentCells().forEach(c => state.methodOff.add(methodKey(c))); render(); };
+$("methStudy").onclick = () => { state.methodOn.clear(); state.methodOff.clear(); render(); };
+$("roundsHalving").onclick = () => setRounds([0, 1, 2, 3, 4]);
+$("roundsFirst").onclick = () => setRounds([0]);
+$("famAll").onclick = () => { state.hiddenGroups.clear(); store.set("hiddenGroups", []); render(); };
+$("famColors").onclick = () => { state.colors = {}; saveColors(); render(); };
+$("famNone").onclick = () => {
+  state.data.groups.forEach(g => state.hiddenGroups.add(g.id)); store.set("hiddenGroups", [...state.hiddenGroups]); render();
+};
+window.addEventListener("hashchange", () => {
+  const h = readHash();
+  if (h.seeds && h.seeds !== state.seeds) { state.seeds = h.seeds; syncSeeds(); state.etag = null; }
+  if (h.study && h.study !== state.study?.id && (h.study === "correlation" || correlationView())) {
+    state.rounds = h.rounds ? h.rounds.split(",").map(Number) : ALL_ROUND_IDS;
+    if (h.bb && h.study !== "correlation") { state.backbone = h.bb; syncBackbone(); }
+    openStudy(h.study, h); return;
+  }
+  const hr = h.rounds ? h.rounds.split(",").map(Number) : ALL_ROUND_IDS;
+  if (hr.join(",") !== state.rounds.join(",")) { setRounds(hr); return; }
+  if (h.bb && h.bb !== state.backbone) { state.backbone = h.bb; syncBackbone(); }
+  if (h.exp !== null && h.exp !== state.exps.join(",")) { state.dataset = h.ds; selectExperiments(h.exp.split(",").filter(Boolean)); }
+  else if (h.ds && h.ds !== state.dataset) { state.dataset = h.ds; render(); }
+});
+// Sidebar width: drag the handle on its right edge; kept across reloads.
+const SIDE_MIN = 160, SIDE_MAX = 640, SIDE_DEFAULT = 236;
+function setSide(px) {
+  const w = Math.round(Math.min(SIDE_MAX, Math.max(SIDE_MIN, px)));
+  document.documentElement.style.setProperty("--side", w + "px");
+  return w;
+}
+setSide(store.get("side", SIDE_DEFAULT));
+$("resizer").addEventListener("pointerdown", (ev) => {
+  ev.preventDefault();
+  const handle = $("resizer"); handle.setPointerCapture(ev.pointerId);
+  handle.classList.add("drag"); document.body.classList.add("resizing");
+  let width = null;
+  const move = (e) => { width = setSide(e.clientX); };
+  const up = () => {
+    handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up);
+    handle.classList.remove("drag"); document.body.classList.remove("resizing");
+    if (width !== null) { store.set("side", width); render(); }
+  };
+  handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up);
+});
+$("resizer").ondblclick = () => { store.set("side", setSide(SIDE_DEFAULT)); render(); };
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 200); });
+
+(async function start() {
+  if (published) {
+    try {
+      const response = await fetch("./results.json");
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      snapshot = await response.json();
+      $("snapshotDate").textContent = `Results snapshot · ${snapshot.date}`;
+    } catch (error) {
+      $("snapshotDate").textContent = `Results snapshot could not load (${error.message})`;
+      showLanding();
+      return;
+    }
+    state.showAll = false;
+  }
+  const h = readHash();
+  state.seeds = h.seeds || store.get("seeds", "finished"); syncSeeds();
+  if (h.rounds) state.rounds = h.rounds.split(",").map(Number);
+  renderRounds();
+  if (h.bb) state.backbone = h.bb;
+  syncBackbone();
+  renderPanelChoice();
+  if (published) {
+    state.colors = store.get("colors", {});
+    state.recentColors = store.get("recentColors", []);
+    document.getElementById("studyButtons").setAttribute("aria-label", "Studies in the results snapshot");
+  } else {
+    await loadColors();
+  }
+  await loadExperiments();
+  renderLanding();
+  if (h.study) await openStudy(h.study, h);
+  else if (h.exp) { document.body.classList.remove("landing"); state.dataset = h.ds;
+                    await selectExperiments(defaultExperiments(h.exp.split(","))); }
+  else showLanding();
+  if (!published) setInterval(() => { if (!document.body.classList.contains("landing")) fetchExperiment(false); }, POLL_MS);
+})();
+</script>
+</body>
+</html>
