@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-snapshot>
 <head>
+<meta name="robots" content="noindex">
 <meta charset="utf-8">
 <title>MAGNet results</title>
 <script src="plotly.min.js"></script>
@@ -217,6 +218,7 @@ const RETENTION_FLOOR = 70, FRAMED_RETENTION = 100;
 // Fixed-weight mixtures in one purple hue (~262°), darkest to lightest by study: comb_h3_red_green, then comb_h3_* pairs with
 // Moran's I, then those with feature assortativity, then any other mixture (the family's own color).
 const MIXTURE_SHADES = [
+  { id: "mixture:mean_residual", label: "Centrality minus mean", color: "#6750A4", test: (c) => c.residual_lambda != null },
   { id: "mixture:red_green", label: "Mixtures: top red + top green", color: "#4B2E83", test: (c) => c.experiment === "comb_h3_red_green" },
   { id: "mixture:moran", label: "Mixtures with Moran's I", color: "#7A5BB5", test: (c) => (c.components || []).includes("moran") },
   { id: "mixture:assortativity", label: "Mixtures with feature assortativity", color: "#A68BD8",
@@ -263,9 +265,9 @@ const STUDIES = [
     what: "every single signature of standard_singles (+ reddit5k), colored by family",
     exps: [...SINGLES], allow: () => true, label: (c) => c.method === "mean" ? "MODA (mean)" : null },
   { id: "4", title: "Study 4 · Constant-weight mixtures", category: "Mixtures",
-    rq: "Does a fixed-weight mixture of two signatures beat the better of its two parts?",
-    what: "comb_h3_retention, comb_h3_red_green, comb_h3_moran_top5 (reddit5k), and the singles each mixture combines",
-    exps: ["comb_h3_retention", "comb_h3_red_green", "comb_h3_moran_top5", ...SINGLES],
+    rq: "Do fixed-weight mixtures or centrality signatures corrected for mean activation improve modularization?",
+    what: "Additive mixtures and mean-subtracted centrality signatures, with single-signature controls",
+    exps: ["comb_h3_retention", "comb_h3_red_green", "comb_h3_moran_top5", "comb_h3_mean_residual", ...SINGLES],
     allow: (c, ds) => !SINGLES.includes(c.experiment) ||
       ds.cells.some(m => !SINGLES.includes(m.experiment) && (m.components || []).includes(c.method)),
     label: () => null },
@@ -280,11 +282,9 @@ const STUDIES = [
     label: (c) => c.experiment === "standard_singles" ? `MODA (${c.label})`
       : c.experiment === "related_works" && c.method === "mwt" ? "MwT (mean)" : null },
   { id: "6", title: "Study 6 · Mixture weights", category: "Mixtures",
-    rq: "How do a mixture's modules change as the fixed weight moves from one signature to the other (0.1 … 0.9), " +
-        "and does any weight beat both signatures alone?",
-    what: "comb_h3_retention + comb_h3_red_green + comb_h3_moran_top5 against their singles: metric vs weight per pair, and paired-seed " +
-          "differences from the better single",
-    exps: ["comb_h3_retention", "comb_h3_red_green", "comb_h3_moran_top5", ...SINGLES], view: "weights",
+    rq: "How does module quality change with the mixture weight or the amount of mean activation subtracted?",
+    what: "Weight sweeps and paired-seed differences from the single-signature controls",
+    exps: ["comb_h3_retention", "comb_h3_red_green", "comb_h3_moran_top5", "comb_h3_mean_residual", ...SINGLES], view: "weights",
     allow: (c, ds) => !SINGLES.includes(c.experiment) ||
       ds.cells.some(m => !SINGLES.includes(m.experiment) && (m.components || []).includes(c.method)),
     label: () => null },
@@ -721,6 +721,13 @@ const spanLabel = (s) => fmt(s);
 const ciText = (s, n) => { const ci = confidence(s, n);
   return ci ? `95% CI [${ci.lo.toFixed(2)}, ${ci.hi.toFixed(2)}]` : `95% CI: needs ≥ ${MIN_CI_SEEDS} seeds`; };
 
+function retentionTitle(title, cells) {
+  const accuracies = cells.map(c => c?.metrics?.original_test_acc?.mean).filter(Number.isFinite);
+  if (!accuracies.length) return title;
+  const low = Math.min(...accuracies).toFixed(1), high = Math.max(...accuracies).toFixed(1);
+  return `${title} (original test accuracy ${low === high ? low : `${low}–${high}`}%)`;
+}
+
 function render() {
   if (!state.data || document.body.classList.contains("landing")) return;
   if (!state.data.datasets.some(d => d.name === state.dataset)) state.dataset = state.data.datasets[0].name;
@@ -792,6 +799,8 @@ function render() {
   const famLabel = (f) => f === "mean" ? "Mean alone"
     : (MIXTURE_SHADES.find(m => m.id === f) || {}).label || groups[f].label;
   const fams = [...new Set(cells.map(famOf))];
+  const legendOrder = ["mean", ...state.data.groups.flatMap(g =>
+    g.id === "mixture" ? [g.id, ...MIXTURE_SHADES.map(m => m.id)] : [g.id])];
   const PANEL_H = 190, GAP = 36, TOP = 96;
   const width = Math.max($("plot").clientWidth || 900, 44 * n + 110);
   const roundTag = (c) => `r${c.round}${c.provisional ? "*" : ""}${c.below_floor ? ", <90%" : ""}`;
@@ -811,7 +820,7 @@ function render() {
   const traces = [], annotations = [], shapes = [];
   const layout = {
     height, width, margin: { l: marginLeft, r: 16, t: TOP, b: BOTTOM }, bargap: n < 8 ? 0.65 : 0.28,
-    legend: { orientation: "h", x: 0.5, xanchor: "center", y: 1 + 30 / inner, yanchor: "bottom", font: { size: 11 },
+    legend: { orientation: "h", x: 0, xanchor: "left", y: 1 + 30 / inner, yanchor: "bottom", font: { size: 11 },
               itemclick: false, itemdoubleclick: false },
     font: { family: "Helvetica, Arial, sans-serif", size: 11 }, plot_bgcolor: "#fff",
   };
@@ -858,7 +867,8 @@ function render() {
       tickvals: cells.map((_, i) => i), ticktext: tickText, ticklabeloverflow: "allow",
       showticklabels: p === panels.length - 1, tickangle: -90, fixedrange: true, linecolor: "#444",
       ticks: "outside", ticklen: 3, automargin: false };
-    annotations.push({ text: `<b>${key === "h3" ? H3_TITLE : title}</b>`, xref: "paper", yref: "paper", x: 0, y: yaxis.domain[1], xanchor: "left",
+    const heading = isRet ? retentionTitle(title, cells) : key === "h3" ? H3_TITLE : title;
+    annotations.push({ text: `<b>${heading}</b>`, xref: "paper", yref: "paper", x: 0, y: yaxis.domain[1], xanchor: "left",
                        yanchor: "bottom", yshift: 4, showarrow: false, font: { size: 12 } });
     cells.forEach((c, i) => {  // methods whose every run failed keep their column: grey band, a cross, "invalid"
       if (!c.failed) return;
@@ -891,7 +901,8 @@ function render() {
             `${weightText(m)} r${m.round} ${title.slice(0, -2)} ${(m.metrics[key] || { mean: NaN }).mean.toFixed(1)}`).join(" · ") : ""));
       }
       traces.push({
-        type: "bar", name: famLabel(fam), legendgroup: fam, showlegend: p === 0, xaxis: "x" + ax, yaxis: "y" + ax,
+        type: "bar", name: famLabel(fam), legendgroup: fam, legendrank: legendOrder.indexOf(fam),
+        showlegend: p === 0, xaxis: "x" + ax, yaxis: "y" + ax,
         x: pts.map(([, i]) => i), y, base: isRet ? base : undefined,
         marker: { color: colorOf(pts[0][0]), opacity: opac, line: { color: "#000", width: line } },
         error_y: { type: "data", symmetric: false, array: err, arrayminus: errMinus, color: "#222", thickness: 1.1, width: 3 },
@@ -988,7 +999,8 @@ function drawGrid(panels, columns, o) {
       layout["yaxis" + ax] = { domain: [Math.max(0, bottom), Math.min(1, top)], anchor: "x" + ax, range: yRange,
         gridcolor: "#ececec", zeroline: false, linecolor: "#444", ticks: "outside", ticklen: 3, fixedrange: true, automargin: true };
       if (c === 0) {
-        const name = SHORT_TITLES[key] || title;
+        let name = SHORT_TITLES[key] || title;
+        if (key === "acc_ret") name = retentionTitle(name, columns.flatMap(column => column.slots.map(slot => slot.m)));
         annotations.push({ text: `<b>${name}</b>`, xref: "paper", yref: "y" + ax + " domain", x: 0, y: 1,
                            xanchor: "left", yanchor: "bottom", yshift: 4, showarrow: false, font: { size: 12 } });
       }
@@ -1037,28 +1049,46 @@ let waitingPairs = new Set();  // pairs with no finished weight yet, named under
 function weightPairs(ds) {
   const pairs = new Map();
   waitingPairs = new Set();
+  const pairInfo = (c) => {
+    if (c.residual_lambda != null) {
+      const a = c.components[0];
+      return { key: `${c.experiment}|${a}`, a, w: c.residual_lambda, residual: true,
+               title: c.label.split(" − ")[0] };
+    }
+    if (c.weights) {
+      const [a, b] = Object.keys(c.weights);
+      return { key: `${c.experiment}|${a}+${b}`, a, b, w: c.weights[a], title: `${a} + ${b}` };
+    }
+    return null;
+  };
   for (const c of ds.cells) {
-    if (!c.weights || !methodShown(c, ds)) continue;
-    const [a, b] = Object.keys(c.weights);
-    const key = `${c.experiment}|${a}+${b}`;
-    if (!pairs.has(key)) pairs.set(key, { key, a, b, experiment: c.experiment, mixes: [], pending: [] });
-    pairs.get(key).mixes.push({ w: c.weights[a], cell: c });
+    const info = pairInfo(c);
+    if (!info || !methodShown(c, ds)) continue;
+    if (!pairs.has(info.key)) pairs.set(info.key, { ...info, mixes: [], pending: [] });
+    pairs.get(info.key).mixes.push({ w: info.w, cell: c });
   }
-  for (const c of ds.hidden) {  // weights with no finished round yet
-    if (!onBackbone(c) || state.hiddenGroups.has(c.group) || !c.weights) continue;
-    const [a, b] = Object.keys(c.weights);
-    const pair = pairs.get(`${c.experiment}|${a}+${b}`);
-    if (pair) pair.pending.push(c.weights[a]);
-    else waitingPairs.add(`${a} + ${b} (${c.experiment})`);
+  for (const c of ds.hidden) {
+    const info = pairInfo(c);
+    if (!info || !onBackbone(c) || state.hiddenGroups.has(c.group)) continue;
+    const pair = pairs.get(info.key);
+    if (pair) pair.pending.push(info.w);
+    else waitingPairs.add(`${info.title} (${c.experiment})`);
   }
   const single = (m) => ds.cells.find(c => onBackbone(c) && !c.weights && c.method === m && SINGLES.includes(c.experiment))
     || ds.cells.find(c => onBackbone(c) && !c.weights && c.method === m && c.group !== "mixture");
   for (const pair of pairs.values()) {
     pair.mixes.sort((u, v) => u.w - v.w);
+    if (pair.residual) {
+      pair.best = pair.mixes.find(m => m.w === 0 && m.cell.metrics.h3)?.cell;
+      pair.weightLabel = "λ";
+      continue;
+    }
     pair.sa = single(pair.a); pair.sb = single(pair.b);
+    pair.weightLabel = "w";
     const val = (c) => c ? c.validation_h3 : -Infinity;
     pair.best = (pair.sa || pair.sb) ? (val(pair.sa) >= val(pair.sb) ? pair.sa : pair.sb) : null;
     pair.labelA = pair.sa ? pair.sa.label : pair.a; pair.labelB = pair.sb ? pair.sb.label : pair.b;
+    pair.title = `${pair.labelA} + ${pair.labelB}`;
   }
   return [...pairs.values()];
 }
@@ -1085,7 +1115,7 @@ function renderWeights(ds, bbName) {
   const pairs = weightPairs(ds);
   $("hidden").textContent = [
     ...pairs.filter(p => p.pending.length).map(p =>
-      `${p.labelA} + ${p.labelB}: no finished round yet at w = ${p.pending.sort().join(", ")}`),
+      `${p.title}: no finished round yet at ${p.weightLabel} = ${p.pending.sort().join(", ")}`),
     ...[...waitingPairs].map(name => `${name}: no weight has a finished round yet`)].join("; ");
   if (!pairs.length) {
     Plotly.purge("plot"); $("weightTable").innerHTML = "";
@@ -1096,31 +1126,34 @@ function renderWeights(ds, bbName) {
   const panels = tickedPanels(true);
   if (!panels.length) return;
   const tag = (c) => `r${c.round}${c.provisional ? "*" : ""}${c.below_floor ? ", <90%" : ""}`;
-  const hoverOf = (c, w, key, title) => {
+  const hoverOf = (c, w, key, title, weightLabel) => {
     const seeds = (c.per_seed || []).map(r => `${r.seed}: ${r[key] == null ? "–" : r[key].toFixed(1)}`).join(" · ");
-    return `<b>${c.label}</b>${w == null ? "" : ` · w = ${w}`} · ${tag(c)}<br>${statsText(title, c.metrics[key], c.seeds.length)}<br>` +
+    return `<b>${c.label}</b>${w == null ? "" : ` · ${weightLabel} = ${w}`} · ${tag(c)}<br>${statsText(title, c.metrics[key], c.seeds.length)}<br>` +
       `per seed ${seeds}<br>` +
       `val. retention ${c.validation_retention.toFixed(1)}% · val. H3 ${c.validation_h3.toFixed(1)}<br>experiment ${c.experiment}`;
   };
   // Columns: one pair each, bars from y alone (w = 0) through the mixtures to x alone (w = 1).
   const columns = pairs.map((pair, col) => {
     const color = PAIR_COLORS[col % PAIR_COLORS.length];
-    const slots = [{ w: 0, c: pair.sb, single: true }, ...pair.mixes.map(m => ({ w: m.w, c: m.cell, single: false })),
-                   { w: 1, c: pair.sa, single: true }];
+    const sweep = pair.mixes.map(m => ({ w: m.w, c: m.cell, single: false }));
+    const slots = pair.residual ? sweep : [{ w: 0, c: pair.sb, single: true }, ...sweep,
+                                          { w: 1, c: pair.sa, single: true }];
     return {
       best: pair.best, color,
-      header: `<b>${pair.labelA} + ${pair.labelB}</b><br><span style="color:#666">weight on ` +
+      header: pair.residual
+        ? `<b>${pair.title} − λ × mean</b><br><span style="color:#666">0 = weighted mean · 1 = full subtraction</span>`
+        : `<b>${pair.title}</b><br><span style="color:#666">weight on ` +
               `${pair.labelA}<br>0 = ${pair.labelB} alone · 1 = ${pair.labelA} alone</span>`,
       slots: slots.map(q => ({
         m: q.c, tick: q.single ? (q.w ? "1" : "0") : String(q.w),
         bottomTick: q.single ? `${q.w ? pair.labelA : pair.labelB} alone` : String(q.w),
         color: q.single && q.c ? groupColorOf(q.c) : color, opacity: q.c && faded(q.c) ? 0.3 : 1, frame: q.single ? 1.2 : 0,
-        hover: (key, title) => hoverOf(q.c, q.single ? null : q.w, key, title) })),
+        hover: (key, title) => hoverOf(q.c, q.single ? null : q.w, key, title, pair.weightLabel) })),
     };
   });
   drawGrid(panels, columns, { panelH: 190, top: 84, bottom: 40, colPx: 300, headerShift: 26,
     filename: `${state.data.name}_${ds.name}_weights`,
-    // the better single (by validation H3)
+    // λ = 0 for residuals, or the single with higher validation H3 for mixtures
     line: (col, key) => col.best && col.best.metrics[key]
       ? { y: col.best.metrics[key].mean, line: { color: "#555", width: 1, dash: "dash" } } : null });
 
@@ -1128,17 +1161,18 @@ function renderWeights(ds, bbName) {
   const COLS = [["h3", "test H3", true], ["acc_ret", "test retention", true], ["compression", "module compression", true],
                 ["overlap", "overlap", false], ["val_h3", "val. H3", true]];
   $("weightTable").innerHTML = pairs.map(pair => {
-    if (!pair.best) return `<p class="note">${pair.labelA} + ${pair.labelB}: neither single is drawn, so there is nothing to compare with.</p>`;
+    if (!pair.best) return `<p class="note">${pair.title}: comparison baseline pending.</p>`;
     const other = pair.best === pair.sa ? pair.sb : pair.sa;
-    const rows = [...pair.mixes.map(m => ({ name: `w = ${m.w}`, c: m.cell, single: false })),
+    const rows = [...pair.mixes.filter(m => m.cell !== pair.best)
+                    .map(m => ({ name: `${pair.weightLabel} = ${m.w}`, c: m.cell, single: false })),
                   ...(other ? [{ name: `${other.label} alone`, c: other, single: true }] : [])];
     const body = rows.map(row => `<tr class="${row.single ? "single" : ""}"><td>${row.name}</td>` +
       `<td>${row.c.metrics.h3 ? row.c.metrics.h3.mean.toFixed(1) : "–"}</td>` +
       COLS.map(([key, , up]) => deltaCell(pairedDelta(row.c, pair.best, key), up)).join("") +
       `<td>${tag(row.c)} · seeds ${row.c.seeds.join(", ")}</td></tr>`).join("");
-    return `<table><caption>${pair.labelA} + ${pair.labelB} — minus the better single, ${pair.best.label} ` +
+    return `<table><caption>${pair.title} — change from ${pair.best.label} ` +
       `(test H3 ${pair.best.metrics.h3.mean.toFixed(1)}, ${tag(pair.best)}), paired by seed</caption>` +
-      `<tr><th>weight on ${pair.labelA}</th><th>test H3</th>${COLS.map(([, t]) => `<th>Δ ${t}</th>`).join("")}<th>round · seeds</th></tr>` +
+      `<tr><th>${pair.residual ? "λ" : `weight on ${pair.labelA}`}</th><th>test H3</th>${COLS.map(([, t]) => `<th>Δ ${t}</th>`).join("")}<th>round · seeds</th></tr>` +
       body + "</table>";
   }).join("");
 }
