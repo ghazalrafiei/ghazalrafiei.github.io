@@ -4,7 +4,6 @@
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <title>MAGNet results</title>
-<script src="plotly.min.js"></script>
 <style>
   :root { --side: 236px; --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e3e6; --accent: #4C78A8; }
   * { box-sizing: border-box; }
@@ -116,6 +115,7 @@
   #weightTable td.up { background: #e3f1e0; } #weightTable td.down { background: #f8e1e1; }
   #weightTable tr.single td { color: var(--muted); font-style: italic; }
   .error { color: #b00020; }
+  #pageTools { display: flex; justify-content: flex-end; }
   /* Selectable figure text: Plotly marks its SVG unselectable, and its axis drag areas sit over the tick labels. */
   #plot .main-svg, #plot .main-svg text, #plot .main-svg tspan { user-select: text !important; -webkit-user-select: text !important; }
   #plot .main-svg text { pointer-events: auto !important; cursor: text; }
@@ -163,6 +163,8 @@
 </aside>
 <div id="resizer" title="Drag to resize; double-click to reset"></div>
 <main>
+  <div id="pageTools"><button id="reset">Reset filters</button></div>
+  <p id="pageError" class="error" role="alert" hidden></p>
   <!-- <details id="running"><summary>Running now <span class="meta">checking…</span></summary><div></div></details> -->
   <div id="landing">
     <h1>MAGNet results</h1>
@@ -254,11 +256,15 @@ const STUDIES = [
       : ({ mwt: "MwT (mean)", "mwt+mean": "MwT (mean)", "nemo+mean": "NeMo" })[c.method] },
   { id: "2", title: "Study 2 · MODA + pairwise graph comparisons", category: "Related works",
     rq: "Is comparing graphs pairwise (EMD, WWL, FGW, GOTSim, Chamfer, Sinkhorn) a better MODA signature than the " +
-        "node mean?",
-    what: "MODA mean vs pairwise_std; round 0 (α/β/γ = 1/1/0.3), the only round the pairwise models ran",
+        "basic feature summaries?",
+    what: "Mean, sum, min, max, and standard deviation vs pairwise graph distances, at round 0",
+    plotTitle: "MODA basics + pairwise graph comparisons",
+    experimentLabels: { standard_singles: "MODA basics", pairwise_std: "Pairwise graph comparisons" },
     exps: ["standard_singles", "pairwise_std"], rounds: [0],
-    allow: (c) => c.experiment !== "standard_singles" || c.method === "mean",
-    label: (c) => c.experiment === "standard_singles" ? "MODA (mean)" : null },
+    scope: (c) => (c.experiment === "standard_singles" && c.group === "basics") ||
+      (c.experiment === "pairwise_std" && c.group === "moda_direct"),
+    allow: () => true,
+    label: (c) => c.method === "mean" ? "MODA (mean)" : null },
   { id: "3", title: "Study 3 · The taxonomy of structural signatures", category: "Structural signatures",
     rq: "Which structural information (node centrality, connected-node variation, graph filtering) gives the best " +
         "modules, and does a family consistently beat MODA's mean?",
@@ -302,26 +308,51 @@ const STUDIES = [
     rq: "Do signatures with similar inputs produce similar test H3?",
     what: "Absolute input correlations and absolute test H3 differences for single signatures, by dataset",
     exps: [...SINGLES], view: "correlation" },
+  { id: "existing_pooling", title: "Study 9 · Existing pooling", category: "Related works",
+    rq: "How well do existing pooling methods work as signatures for modularization?",
+    what: "Simple statistics and published poolings in MODA, with available MwT and NeMo comparisons",
+    exps: ["existing_pooling", "related_works", "mwt_best"],
+    allow: (c, ds) => c.experiment === "existing_pooling" ||
+      (c.experiment === "related_works" && ["mwt", "mwt+sum", "mwt+min", "nemo"].includes(c.method)) ||
+      (c.experiment === "mwt_best" && ds.cells.some(m =>
+        m.experiment === "existing_pooling" && c.method === `mwt+${m.method}`)),
+    label: (c) => ({ mwt: "MwT (mean)", nemo: "NeMo (mean)" })[c.method] },
   { id: "all", title: "All experiments", rq: "Every standard-model experiment, every method.",
     what: "no preset filter", exps: null, allow: () => true, label: () => null },
 ];
 const studyById = (id) => STUDIES.find(st => st.id === id) || null;
 const correlationView = () => state.study?.view === "correlation";
+const experimentLabel = (name) => state.study?.experimentLabels?.[name] || name;
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem("liveplots." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("liveplots." + k, JSON.stringify(v)); } catch (e) { /* storage off */ } },
 };
-const state = { experiments: [], exps: [], showAll: store.get("showAll", false), study: null, raw: null,
+const state = { experiments: [], exps: [], showAll: store.get("showAll", false), study: null,
                 methodOn: new Set(), methodOff: new Set(), /* left-bar overrides of the study's method choice */ backbone: store.get("backbone", "gcn"), dataset: null, seeds: "finished", data: null, etag: null, etagUrl: null,
                 rounds: store.get("rounds", ALL_ROUND_IDS),
                 hiddenGroups: new Set(), hiddenPanels: new Set(store.get("hiddenPanels", [])),
-                fetchedAt: null, timer: null,
+                fetchedAt: null,
                 colors: {} /* family id ("mean", group or mixture shade) -> picked color; from /colors.json */,
                 recentColors: [] };
 const $ = (id) => document.getElementById(id);
 let correlationStudy;
 let snapshot;
+let plotlyReady;
+let resultsRequest = 0;
+
+function loadPlotly() {
+  if (!plotlyReady) {
+    plotlyReady = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "./plotly.min.js";
+      script.onload = resolve;
+      script.onerror = () => { script.remove(); reject(new Error("Plotly could not load")); };
+      document.head.appendChild(script);
+    }).catch(error => { plotlyReady = null; throw error; });
+  }
+  return plotlyReady;
+}
 
 // ---- picked colors ---------------------------------------------------------------------------
 const RECENT_COLORS = 8;  // chips kept in the picker's history
@@ -414,7 +445,12 @@ const onBackbone = (c) => c.backbone === (correlationView() ? "gcn" : state.back
 function writeHash() { const h = hashFor(state.dataset); if (location.hash !== h) history.replaceState(null, "", h); }
 
 async function loadExperiments() {
-  const body = published ? snapshot : await (await fetch("/api/experiments", { cache: "no-cache" })).json();
+  let body = snapshot;
+  if (!published) {
+    const response = await fetch("/api/experiments", { cache: "no-cache" });
+    if (!response.ok) throw new Error(`Experiments could not load (HTTP ${response.status})`);
+    body = await response.json();
+  }
   state.experiments = body.experiments;
   renderExperiments();
   if (body.error) setStatus(body.error, true);
@@ -442,7 +478,7 @@ function renderExperiments() {
     const when = new Date(e.updated * 1000);
     label.title = e.output || e.name;
     label.innerHTML = `<input type="checkbox" value="${e.name}"${state.exps.includes(e.name) ? " checked" : ""}>` +
-      `<span>${e.name}</span><span class="when">${when.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>`;
+      `<span>${experimentLabel(e.name)}</span><span class="when">${when.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>`;
     label.querySelector("input").onchange = (ev) => {
       state.exps = ev.target.checked ? [...state.exps, e.name] : state.exps.filter(n => n !== e.name);
       selectExperiments(state.exps);
@@ -492,62 +528,84 @@ function snapshotExperiment(names, seeds, rounds) {
   return { ...parts[0], name: names.join(" + "), datasets: ordered, rounds: totals };
 }
 
+function scopeResults(data, scope) {
+  if (!scope) return data;
+  const families = new Set();
+  const datasets = data.datasets.map(ds => {
+    const cells = ds.cells.filter(scope), hidden = ds.hidden.filter(scope);
+    for (const cell of [...cells, ...hidden]) families.add(cell.group);
+    return { ...ds, cells, hidden };
+  }).filter(ds => ds.cells.length || ds.hidden.length);
+  return { ...data, datasets, groups: data.groups.filter(group => families.has(group.id)) };
+}
+
 async function fetchExperiment(force) {
-  if (correlationView() && !correlationStudy) {
-    try {
+  const request = ++resultsRequest;
+  let source = "Results";
+  try {
+    if (!state.exps.length) {
+      state.data = null; window.Plotly?.purge("plot"); $("datasets").innerHTML = ""; $("hidden").textContent = "";
+      $("title").textContent = "Tick an experiment"; $("plot").innerHTML = ""; setStatus(); return;
+    }
+    if (correlationView() && !correlationStudy) {
+      source = "Correlation assets";
       const [{ renderCorrelation }, response] = await Promise.all([
         import("./studies/correlation.mjs"), fetch("./studies/correlation.json", { cache: "no-cache" }),
       ]);
-      if (!response.ok) throw new Error(`Correlation data returned HTTP ${response.status}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       correlationStudy = { renderCorrelation, data: await response.json() };
-    } catch (error) {
-      if (correlationView()) {
-        Plotly.purge("plot");
-        $("plot").textContent = published ? "Correlation assets could not load."
-          : "Correlation assets could not load. Reload the page after the live monitor server has restarted.";
-        setStatus("Correlation assets unavailable", true);
+    }
+    if (request !== resultsRequest) return;
+    source = "Results";
+    if (published) {
+      await loadPlotly();
+      if (request !== resultsRequest) return;
+      if (state.seeds !== "all") state.seeds = "finished";
+      if (!Object.hasOwn(snapshot.results[state.exps[0]][state.seeds], state.rounds.join(","))) {
+        state.rounds = state.study?.rounds || ALL_ROUND_IDS;
       }
+      state.data = scopeResults(snapshotExperiment(state.exps, state.seeds, state.rounds), state.study?.scope);
+      render();
       return;
     }
-    if (!correlationView()) return;
+    const url = `/api/experiment?name=${encodeURIComponent(state.exps.join(","))}&seeds=${state.seeds}` +
+      (allRounds() ? "" : `&rounds=${state.rounds.join(",")}`) +
+      (state.study?.view === "rounds" ? "&by_round=1" : "");
+    const headers = (!force && state.etag && state.etagUrl === url) ? { "If-None-Match": state.etag } : {};
+    const [response] = await Promise.all([fetch(url, { headers, cache: "no-cache" }), loadPlotly()]);
+    if (request !== resultsRequest) return;
+    state.fetchedAt = new Date();
+    if (response.status === 304) { setStatus(); return; }
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = scopeResults(await response.json(), state.study?.scope);
+    if (request !== resultsRequest) return;
+    const previous = state.data?.datasets.find(d => d.name === state.dataset);
+    const current = data.datasets.find(d => d.name === state.dataset);
+    const unchanged = !force && state.data?.name === data.name && previous && current &&
+      JSON.stringify(previous) === JSON.stringify(current);
+    state.etag = response.headers.get("ETag"); state.etagUrl = url;
+    state.data = data;
+    if (unchanged) { renderSidebar(); renderRounds(); setStatus(); }
+    else render();
+  } catch (error) {
+    if (request === resultsRequest) setStatus(`${source} could not load (${error.message})`, true);
   }
-  if (!state.exps.length) {
-    state.data = null; Plotly.purge("plot"); $("datasets").innerHTML = ""; $("hidden").textContent = "";
-    $("title").textContent = "Tick an experiment"; $("plot").innerHTML = ""; return;
-  }
-  if (published) {
-    if (state.seeds !== "all") state.seeds = "finished";
-    if (!Object.hasOwn(snapshot.results[state.exps[0]][state.seeds], state.rounds.join(","))) {
-      state.rounds = state.study?.rounds || ALL_ROUND_IDS;
-    }
-    state.data = snapshotExperiment(state.exps, state.seeds, state.rounds);
-    state.dataset = state.data.datasets.some(d => d.name === state.dataset) ? state.dataset : state.data.datasets[0]?.name;
-    render();
-    return;
-  }
-  const url = `/api/experiment?name=${encodeURIComponent(state.exps.join(","))}&seeds=${state.seeds}` +
-    (allRounds() ? "" : `&rounds=${state.rounds.join(",")}`) +
-    (state.study && state.study.view === "rounds" ? "&by_round=1" : "");
-  const headers = (!force && state.etag && state.etagUrl === url) ? { "If-None-Match": state.etag } : {};
-  let r;
-  try { r = await fetch(url, { headers, cache: "no-cache" }); }
-  catch (e) { setStatus("server not reachable; retrying in 2 min", true); return; }
-  state.fetchedAt = new Date();
-  if (r.status === 304) { setStatus(); return; }
-  if (!r.ok) { setStatus(`server answered ${r.status}`, true); return; }
-  state.etag = r.headers.get("ETag"); state.etagUrl = url;
-  state.raw = await r.json();
-  state.data = state.raw;
-  const names = state.data.datasets.map(d => d.name);
-  if (!names.includes(state.dataset)) state.dataset = names[0];
-  render();
 }
 
 function setStatus(msg, bad) {
+  const alert = $("pageError");
+  alert.textContent = bad ? msg : "";
+  alert.hidden = !bad;
+  if (bad) return;
   const t = state.fetchedAt ? state.fetchedAt.toLocaleTimeString() : "–";
   $("status").textContent = msg || (published ? $("snapshotDate").textContent : `checked ${t} · next check in 2 min`);
-  $("status").className = "meta" + (bad ? " error" : "");
 }
+window.addEventListener("error", event => {
+  if (event.message) setStatus(event.message, true);
+});
+window.addEventListener("unhandledrejection", event => {
+  setStatus(event.reason?.message || String(event.reason), true);
+});
 
 function renderSidebar() {
   const nav = $("datasets"); nav.innerHTML = "";
@@ -647,7 +705,7 @@ function renderMethods(ds) {
   for (const c of all) {
     const label = document.createElement("label");
     label.innerHTML = `<input type="checkbox"${methodVisible(c, ds) ? " checked" : ""}><span>${labelOf(c)}</span>` +
-      `<span class="exp">${c.experiment}</span>`;
+      `<span class="exp">${experimentLabel(c.experiment)}</span>`;
     label.querySelector("input").onchange = (ev) => {
       const key = methodKey(c);
       if (ev.target.checked) { state.methodOff.delete(key); state.methodOn.add(key); }
@@ -682,6 +740,7 @@ function renderLanding() {
   }
 }
 function showLanding() {
+  ++resultsRequest;
   state.study = null; document.body.classList.add("landing");
   history.replaceState(null, "", location.pathname); document.title = "MAGNet results";
 }
@@ -729,16 +788,18 @@ function retentionTitle(title, cells) {
 }
 
 function render() {
-  if (!state.data || document.body.classList.contains("landing")) return;
-  if (!state.data.datasets.some(d => d.name === state.dataset)) state.dataset = state.data.datasets[0].name;
+  if (!state.data || !window.Plotly || document.body.classList.contains("landing")) return;
+  if (!state.data.datasets.some(d => d.name === state.dataset)) state.dataset = state.data.datasets[0]?.name;
+  if (!state.dataset) { Plotly.purge("plot"); setStatus("No datasets are available for this selection", true); return; }
   writeHash();
   renderSidebar();
   renderRounds();
   const ds = state.data.datasets.find(d => d.name === state.dataset);
   const bbName = correlationView() ? "GCN" :
     { gcn: "GCN", gat: "GAT", gin: "GIN", graphsage: "GraphSAGE" }[state.backbone] || state.backbone;
-  $("title").textContent = `${ds.title} · ${bbName} · ${state.data.name}`;
-  document.title = `${ds.title} · ${state.data.name} — MAGNet live`;
+  const plotTitle = state.study?.plotTitle || state.data.name;
+  $("title").textContent = `${ds.title} · ${bbName} · ${plotTitle}`;
+  document.title = `${ds.title} · ${plotTitle} — MAGNet live`;
   setStatus();
   const groups = Object.fromEntries(state.data.groups.map(g => [g.id, g]));
   // Methods whose mean test retention is not above 90% go to the right, faded; each side stays sorted by H3.
@@ -770,7 +831,8 @@ function render() {
     else cells.push({ ...c, merged: [c] });
   }
   const firstBelow = cells.findIndex(below);
-  const hiddenNotes = ds.hidden.filter(onBackbone).map(c => `${c.label} (${c.reason})`);
+  const hiddenNotes = ds.hidden.filter(onBackbone).map(c => `${c.label} (${c.reason}` +
+    `${c.partial_note && !String(c.reason).includes(c.partial_note) ? "; " + c.partial_note : ""})`);
   if (!state.hiddenPanels.has("flops")) {
     const noFlops = shown.filter(c => !c.failed && c.metrics.flops == null);
     if (noFlops.length) hiddenNotes.push(`no FLOPs reduction for ${noFlops.length} method(s): decomposed before the ` +
@@ -1260,9 +1322,11 @@ setInterval(fetchRunning, RUNNING_POLL_MS);
 
 // ---- wiring -------------------------------------------------------------------------------
 async function selectExperiments(names) {
-  if (published) names = names.filter(name => Object.hasOwn(snapshot.results, name));
-  state.exps = names;
-  if (!correlationView()) store.set("exps." + state.backbone, names);
+  // A saved link can refer to a study that is no longer in the current results.
+  const available = new Set(state.experiments.map(exp => exp.name));
+  const selected = names.filter(name => available.has(name));
+  state.exps = names.length && !selected.length ? defaultExperiments([]) : selected;
+  if (!correlationView()) store.set("exps." + state.backbone, state.exps);
   state.etag = null; renderExperiments(); writeHash();
   await fetchExperiment(true);
 }
@@ -1281,7 +1345,7 @@ function syncSeeds() { for (const r of document.querySelectorAll('input[name="se
 for (const r of document.querySelectorAll('input[name="seeds"]')) {
   r.onchange = () => { state.seeds = r.value; store.set("seeds", r.value); fetchExperiment(true); };
 }
-$("refresh").onclick = async () => { await loadExperiments(); fetchExperiment(true); };
+$("refresh").onclick = async () => { await loadExperiments(); await selectExperiments(state.exps); };
 $("snapshot").onclick = () => {
   const plot = $("plot");
   const traces = plot.data?.filter(t => t.visible !== false && t.visible !== "legendonly");
@@ -1325,6 +1389,23 @@ $("showAll").onchange = (ev) => {
 };
 $("roundsAll").onclick = () => setRounds(ALL_ROUND_IDS);
 $("home").onclick = () => showLanding();
+$("reset").onclick = async () => {
+  state.showAll = $("showAll").checked = false;
+  state.backbone = "gcn";
+  state.seeds = "finished";
+  state.rounds = [...(state.study?.rounds || ALL_ROUND_IDS)];
+  state.hiddenPanels.clear();
+  applyHashFilters();
+  store.set("showAll", false);
+  store.set("backbone", state.backbone);
+  store.set("seeds", state.seeds);
+  store.set("rounds", state.rounds);
+  store.set("hiddenPanels", []);
+  syncBackbone(); syncSeeds(); renderPanelChoice(); renderRounds();
+  if (document.body.classList.contains("landing")) return;
+  if (state.study) await openStudy(state.study.id, { ds: state.dataset });
+  else await selectExperiments(defaultExperiments([]));
+};
 const currentCells = () => (state.data && state.data.datasets.find(d => d.name === state.dataset) || { cells: [] }).cells;
 $("methAll").onclick = () => { state.methodOff.clear(); currentCells().forEach(c => state.methodOn.add(methodKey(c))); render(); };
 $("methNone").onclick = () => { state.methodOn.clear(); currentCells().forEach(c => state.methodOff.add(methodKey(c))); render(); };
@@ -1390,8 +1471,8 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
       snapshot = await response.json();
       $("snapshotDate").textContent = `Results snapshot · ${snapshot.date}`;
     } catch (error) {
-      $("snapshotDate").textContent = `Results snapshot could not load (${error.message})`;
       showLanding();
+      setStatus(`Results snapshot could not load (${error.message})`, true);
       return;
     }
     state.showAll = false;
@@ -1416,7 +1497,9 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
   else if (h.exp !== null) { document.body.classList.remove("landing"); state.dataset = h.ds; applyHashFilters(h);
                     await selectExperiments(defaultExperiments(h.exp.split(","))); }
   else showLanding();
-  if (!published) setInterval(() => { if (!document.body.classList.contains("landing")) fetchExperiment(false); }, POLL_MS);
+  if (!published) setInterval(() => {
+    if (!document.hidden && !document.body.classList.contains("landing")) fetchExperiment(false);
+  }, POLL_MS);
 })();
 </script>
 </body>
