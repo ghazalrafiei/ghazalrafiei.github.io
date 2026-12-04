@@ -27,7 +27,9 @@ I also play classical piano and am eagerly interested in social sciences, especi
 
 &nbsp;&nbsp;&nbsp;2023 - 2025 (en route to Ph.D.)
 
-**B.Sc. in Computer Science at Shahid Beheshti University (SBU)** 2018 - 2022
+**B.Sc. in Computer Science at Shahid Beheshti University (SBU)**
+
+&nbsp;&nbsp;&nbsp;2018 - 2022
 
 <br>
 
