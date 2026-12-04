@@ -11,6 +11,6 @@ group :jekyll_plugins do
   gem 'jekyll-target-blank'
 end
 
-gem 'kramdown'
+gem 'kramdown', '>= 2.5'
 gem 'kramdown-parser-gfm'
 gem 'webrick', '~> 1.8'
