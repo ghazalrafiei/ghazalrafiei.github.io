@@ -146,7 +146,7 @@ DEPENDENCIES
   jekyll-sitemap
   jekyll-target-blank
   jemoji
-  kramdown
+  kramdown (>= 2.5)
   kramdown-parser-gfm
   webrick (~> 1.8)
 
