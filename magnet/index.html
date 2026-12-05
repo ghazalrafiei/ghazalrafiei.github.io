@@ -3,24 +3,28 @@
 <head>
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAGNet results</title>
 <style>
-  :root { --side: 236px; --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e3e6; --accent: #4C78A8; }
+  :root { --side: 236px; --side-width: min(var(--side), 45vw); --ink: #1e293b; --muted: #596579; --line: #dce3ed; --accent: #356297; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); }
-  aside { position: fixed; inset: 0 auto 0 0; width: var(--side); overflow-y: auto; padding: 14px 12px 24px;
-          border-right: 1px solid var(--line); background: #fafafa; }
-  #resizer { position: fixed; top: 0; bottom: 0; left: calc(var(--side) - 3px); width: 7px; cursor: col-resize; z-index: 10; }
+  body { margin: 0; font: 13px/1.5 system-ui, sans-serif; color: var(--ink); background: #f5f7fb; }
+  aside { position: fixed; z-index: 2; inset: 0 auto 0 0; width: var(--side-width); overflow-y: auto;
+          padding: 18px 14px 24px; border-right: 1px solid var(--line); background: #f8fafd; }
+  #resizer { position: fixed; top: 0; bottom: 0; left: calc(var(--side-width) - 3px); width: 7px; cursor: col-resize; z-index: 10; }
   #resizer:hover, #resizer.drag { background: rgba(76, 120, 168, .25); }
   body.resizing { cursor: col-resize; user-select: none; }
-  main { margin-left: var(--side); padding: 12px 18px 30px; min-width: 0; }
-  h1 { font-size: 14px; margin: 0 0 12px; }
+  main { margin-left: var(--side-width); padding: 16px clamp(12px, 2vw, 28px) 30px; min-width: 0; }
+  h1 { font-size: 16px; margin: 0 0 12px; }
   h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 16px 0 6px; }
-  .box { border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 4px 6px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 5px 8px; }
+  aside input { margin-inline: 0 3px; accent-color: var(--accent); }
   #exps { max-height: 260px; overflow-y: auto; }
   #backbones label { display: flex; gap: 6px; align-items: baseline; margin: 2px 0; cursor: pointer; }
   #backbones label.empty { color: #aaa; }
   #exps label { display: flex; gap: 6px; align-items: baseline; margin: 2px 0; cursor: pointer; }
+  #exps label input { flex: none; }
+  #exps label span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #panelChoice label { display: flex; gap: 6px; align-items: baseline; margin: 2px 0; cursor: pointer; }
   #exps label .when { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
   .seeds label { display: block; margin: 2px 0; cursor: pointer; }
@@ -51,16 +55,39 @@
   #picker .recent { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
   #picker .recent span { width: 16px; height: 16px; border-radius: 3px; cursor: pointer; outline: 1px solid #0002; }
   #picker a { color: var(--accent); cursor: pointer; margin-right: 8px; }
-  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
-  header .title { font-size: 18px; font-weight: 700; }
-  header .meta { color: var(--muted); }
+  header { margin: 0 0 16px; }
+  #title { margin: 0; font-size: clamp(22px, 3vw, 30px); line-height: 1.2; letter-spacing: -.025em; }
+  .meta { color: var(--muted); }
+  #resultContext { margin: 4px 0 0; overflow-wrap: anywhere; }
   button { font: inherit; padding: 2px 10px; cursor: pointer; }
+  #pageTools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  #pageTools button { min-height: 34px; padding: 5px 11px; color: var(--ink); background: #fff;
+                      border: 1px solid var(--line); border-radius: 7px; }
+  #pageTools button:hover { background: #eaf0f8; border-color: #b4c7de; }
+  #sortControl { display: inline-flex; align-items: center; gap: 6px; }
+  #sortMetric { min-height: 34px; max-width: 190px; font: inherit; color: var(--ink); background: #fff;
+                border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; }
+  #sortControl[hidden] { display: none; }
+  #pageTools #reset { margin-left: auto; }
+  #status { font-size: 12px; }
+  #home svg { width: 1em; height: 1em; vertical-align: -.13em; margin-right: 3px; }
+  #chartCard { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  #plotViewport, #weightTable { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+  #plotViewport { border-radius: inherit; }
   #plot { width: 100%; }
+  #plot > .note { padding-inline: 14px; }
+  @media (max-width: 660px) {
+    aside { position: static; width: 100%; max-height: 38vh; border-right: 0; border-bottom: 1px solid var(--line); }
+    #resizer { display: none; }
+    main { margin-left: 0; }
+    #status { order: 1; flex-basis: 100%; }
+  }
   #snapshotDate, #roundsFirst { display: none; }
   html[data-snapshot] :is(#snapshotDate, #roundsFirst) { display: revert; }
   html[data-snapshot] :is(#refresh, #showAllOption) { display: none; }
   /* Start page: one button per study, then the plots set up for it. */
   body.landing aside, body.landing #resizer, body.landing #plotview { display: none; }
+  body.landing #pageTools > :not(#reset):not(#status[data-loading]) { display: none; }
   body.landing main { margin-left: 0; }
   body:not(.landing) #landing { display: none; }
   body.landing #running { max-width: 1320px; margin: 28px auto 0; }
@@ -106,7 +133,6 @@
   body.weights #barNote, body:not(.weights) #weightNote, body:not(.weights) #weightTable { display: none; }
   body.roundsview #barNote, body:not(.roundsview) #roundNote { display: none; }
   body.correlation #barNote, body.correlation .other-study-controls, body:not(.correlation) #correlationNote { display: none; }
-  body.correlation #plot { overflow-x: auto; }
   #weightTable table { border-collapse: collapse; margin: 6px 0 18px; font-variant-numeric: tabular-nums; }
   #weightTable caption { text-align: left; font-weight: 700; padding: 4px 0; }
   #weightTable th, #weightTable td { border-bottom: 1px solid var(--line); padding: 3px 9px; text-align: right; white-space: nowrap; }
@@ -115,10 +141,10 @@
   #weightTable td.up { background: #e3f1e0; } #weightTable td.down { background: #f8e1e1; }
   #weightTable tr.single td { color: var(--muted); font-style: italic; }
   .error { color: #b00020; }
-  #pageTools { display: flex; justify-content: flex-end; }
   /* Selectable figure text: Plotly marks its SVG unselectable, and its axis drag areas sit over the tick labels. */
   #plot .main-svg, #plot .main-svg text, #plot .main-svg tspan { user-select: text !important; -webkit-user-select: text !important; }
   #plot .main-svg text { pointer-events: auto !important; cursor: text; }
+  #plot .main-svg .annotation .cursor-pointer text { cursor: pointer; }
   #plot .draglayer .xdrag, #plot .draglayer .ydrag, #plot .draglayer .nwdrag, #plot .draglayer .nedrag,
   #plot .draglayer .swdrag, #plot .draglayer .sedrag, #plot .draglayer .ewdrag, #plot .draglayer .wdrag,
   #plot .draglayer .edrag, #plot .draglayer .ndrag, #plot .draglayer .sdrag { pointer-events: none !important; }
@@ -163,7 +189,22 @@
 </aside>
 <div id="resizer" title="Drag to resize; double-click to reset"></div>
 <main>
-  <div id="pageTools"><button id="reset">Reset filters</button></div>
+  <div id="pageTools">
+    <button id="home" title="Back to the study list">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="5" height="5" rx="1"/>
+        <rect x="9.5" y="1.5" width="5" height="5" rx="1"/>
+        <rect x="1.5" y="9.5" width="5" height="5" rx="1"/>
+        <rect x="9.5" y="9.5" width="5" height="5" rx="1"/>
+      </svg>
+      Studies
+    </button>
+    <button id="refresh" title="Fetch now">Refresh</button>
+    <button id="snapshot" title="Download the displayed plot as interactive HTML">Export HTML</button>
+    <label id="sortControl" hidden>Sort by <select id="sortMetric"><option value="">Default (H3)</option></select></label>
+    <span class="meta" id="status" role="status" data-loading>Loading…</span>
+    <button id="reset">Reset filters</button>
+  </div>
   <p id="pageError" class="error" role="alert" hidden></p>
   <!-- <details id="running"><summary>Running now <span class="meta">checking…</span></summary><div></div></details> -->
   <div id="landing">
@@ -174,19 +215,18 @@
   </div>
   <div id="plotview">
   <header>
-    <button id="home" title="Back to the study list">⌂ Studies</button>
-    <span class="title" id="title">…</span>
-    <span class="meta" id="status"></span>
-    <button id="refresh" title="Fetch now">Refresh</button>
-    <button id="snapshot" title="Download the displayed plot as interactive HTML">Export HTML</button>
+    <h1 id="title">Results</h1>
+    <p class="meta" id="resultContext"></p>
   </header>
   <div id="studyNote"></div>
-  <div id="plot"></div>
+  <div id="chartCard">
+    <div id="plotViewport"><div id="plot"></div></div>
+  </div>
   <div id="weightTable"></div>
   <div class="note" id="hidden"></div>
   <div class="note footnote" id="barNote">Each method at its kept round rN (highest mean validation H3 with ≥ 90%
-    validation retention; * = provisional). Bars: test metrics, mean over finished seeds, sorted by H3. Valid = test
-    retention &gt; 90%; the rest are faded on the right. "&lt;90%": no round reached 90% validation retention.</div>
+    validation retention; * = provisional). Bars show test metrics averaged over finished seeds. Methods with test
+    retention ≤ 90% are faded and grouped on the right. "&lt;90%": no round reached 90% validation retention.</div>
   <div class="note footnote" id="roundNote">One column per method, one bar per round (r0–r4 halve α/β/γ from 1/1/0.3;
     r5 = 1/1/1, r6 = 0.5/0.5/1). Framed: the kept round. Faded: test retention ≤ 90%.</div>
   <div class="note footnote" id="weightNote">One column per pair x + y; horizontal axis = weight on x (0 and 1 are the
@@ -212,7 +252,7 @@ const PANELS = [  // key, title, percent axis (the PDF's panel order)
   ["h3", "H3 ↑", true],
 ];
 // Acc. retention axis of dataset_panels.py: these ticks are evenly spaced, linear in between, 5 per step past 100.
-const H3_TITLE = 'H3 ↑</b><span style="color:#6b6b70">  ·  harmonic mean of accuracy retention, module compression, and 100 − overlap</span><b>';  // the bar view's H3 panel heading
+const H3_TITLE = 'H3 ↑<span style="color:#6b6b70;font-weight:normal">  ·  harmonic mean of accuracy retention, module compression, and 100 − overlap</span>';
 const PERCENT_TICKS = [0, 50, 60, 70, 80, 85, 90, 95, 100];
 // Retention axis, the same on every dataset: 70-130%, linear steps up to 100, one step per 10 points above.
 const RETENTION_AXIS = [70, 130], RETENTION_STEP_ABOVE_100 = 10;
@@ -340,6 +380,7 @@ let correlationStudy;
 let snapshot;
 let plotlyReady;
 let resultsRequest = 0;
+let plotSort = null;
 
 function loadPlotly() {
   if (!plotlyReady) {
@@ -545,8 +586,10 @@ async function fetchExperiment(force) {
   try {
     if (!state.exps.length) {
       state.data = null; window.Plotly?.purge("plot"); $("datasets").innerHTML = ""; $("hidden").textContent = "";
-      $("title").textContent = "Tick an experiment"; $("plot").innerHTML = ""; setStatus(); return;
+      $("title").textContent = "Tick an experiment"; $("resultContext").textContent = "";
+      $("plot").innerHTML = ""; setStatus(); return;
     }
+    setStatus("Loading…");
     if (correlationView() && !correlationStudy) {
       source = "Correlation assets";
       const [{ renderCorrelation }, response] = await Promise.all([
@@ -596,9 +639,11 @@ function setStatus(msg, bad) {
   const alert = $("pageError");
   alert.textContent = bad ? msg : "";
   alert.hidden = !bad;
-  if (bad) return;
+  const status = $("status");
+  status.toggleAttribute("data-loading", msg === "Loading…" && !bad);
+  if (bad) { status.textContent = ""; return; }
   const t = state.fetchedAt ? state.fetchedAt.toLocaleTimeString() : "–";
-  $("status").textContent = msg || (published ? $("snapshotDate").textContent : `checked ${t} · next check in 2 min`);
+  status.textContent = msg || (published ? $("snapshotDate").textContent : `checked ${t} · next check in 2 min`);
 }
 window.addEventListener("error", event => {
   if (event.message) setStatus(event.message, true);
@@ -613,10 +658,10 @@ function renderSidebar() {
     const a = document.createElement("a");
     a.href = hashFor(d.name);
     a.className = d.name === state.dataset ? "on" : "";
-    const drawn = d.cells.filter(onBackbone).length, total = drawn + d.hidden.filter(onBackbone).length;
+    const drawn = d.cells.filter(c => methodShown(c, d)).length;
+    const total = drawn + d.hidden.filter(c => methodShown(c, d)).length;
     a.innerHTML = `<span>${d.title}</span><span class="n">${drawn}/${total}</span>`;
-    a.title = `${drawn} of ${total} ${(correlationView() ? "gcn" : state.backbone).toUpperCase()} methods drawn; jobs (all backbones): ` +
-      Object.entries(d.counts).map(([k, v]) => `${v} ${k}`).join(", ");
+    a.title = `${drawn} of ${total} selected ${(correlationView() ? "gcn" : state.backbone).toUpperCase()} methods have plot entries`;
     a.onclick = (ev) => { ev.preventDefault(); state.dataset = d.name; writeHash(); render(); };
     nav.appendChild(a);
   }
@@ -697,7 +742,8 @@ function methodVisible(c, ds) {
   if (state.methodOff.has(key)) return false;
   return state.methodOn.has(key) || !state.study || state.study.allow(c, ds);
 }
-const methodShown = (c, ds) => onBackbone(c) && !state.hiddenGroups.has(c.group) && methodVisible(c, ds);
+const methodShown = (c, ds) => onBackbone(c) &&
+  (correlationView() || (!state.hiddenGroups.has(c.group) && methodVisible(c, ds)));
 function labelOf(c) { return (state.study && state.study.label(c)) || c.label; }
 function renderMethods(ds) {
   const box = $("methods"); box.innerHTML = "";
@@ -742,6 +788,7 @@ function renderLanding() {
 function showLanding() {
   ++resultsRequest;
   state.study = null; document.body.classList.add("landing");
+  if ($("status").hasAttribute("data-loading")) setStatus();
   history.replaceState(null, "", location.pathname); document.title = "MAGNet results";
 }
 async function openStudy(id, fromHash) {
@@ -797,8 +844,10 @@ function render() {
   const ds = state.data.datasets.find(d => d.name === state.dataset);
   const bbName = correlationView() ? "GCN" :
     { gcn: "GCN", gat: "GAT", gin: "GIN", graphsage: "GraphSAGE" }[state.backbone] || state.backbone;
-  const plotTitle = state.study?.plotTitle || state.data.name;
-  $("title").textContent = `${ds.title} · ${bbName} · ${plotTitle}`;
+  const plotTitle = state.study?.plotTitle || state.study?.title ||
+    (state.exps.length === 1 ? experimentLabel(state.exps[0]) : "Selected experiments");
+  $("title").textContent = ds.title;
+  $("resultContext").textContent = `${bbName} · ${plotTitle} · ${state.exps.length} experiment${state.exps.length === 1 ? "" : "s"}`;
   document.title = `${ds.title} · ${plotTitle} — MAGNet live`;
   setStatus();
   const groups = Object.fromEntries(state.data.groups.map(g => [g.id, g]));
@@ -811,6 +860,8 @@ function render() {
   document.body.classList.toggle("weights", weightsView);
   const roundView = !!(state.study && state.study.view === "rounds");
   document.body.classList.toggle("roundsview", roundView);
+  $("sortControl").hidden = weightsView || correlationView();
+  $("sortMetric").value = plotSort?.key || "";
   if (correlationView()) return correlationStudy?.renderCorrelation(ds, {
     data: correlationStudy.data, plot: $("plot"), notice: $("hidden"), config: plotConfig(`correlation_${ds.name}_gcn`),
   });
@@ -830,8 +881,9 @@ function render() {
     if (last && pairOf(c) && pairOf(c) === pairOf(last) && below(c) === below(last)) last.merged.push(c);
     else cells.push({ ...c, merged: [c] });
   }
+  sortMethods(cells, true);
   const firstBelow = cells.findIndex(below);
-  const hiddenNotes = ds.hidden.filter(onBackbone).map(c => `${c.label} (${c.reason}` +
+  const hiddenNotes = ds.hidden.filter(c => methodShown(c, ds)).map(c => `${c.label} (${c.reason}` +
     `${c.partial_note && !String(c.reason).includes(c.partial_note) ? "; " + c.partial_note : ""})`);
   if (!state.hiddenPanels.has("flops")) {
     const noFlops = shown.filter(c => !c.failed && c.metrics.flops == null);
@@ -863,7 +915,7 @@ function render() {
   const fams = [...new Set(cells.map(famOf))];
   const legendOrder = ["mean", ...state.data.groups.flatMap(g =>
     g.id === "mixture" ? [g.id, ...MIXTURE_SHADES.map(m => m.id)] : [g.id])];
-  const PANEL_H = 190, GAP = 36, TOP = 96;
+  const PANEL_H = 190, GAP = 36, TOP = 72;
   const width = Math.max($("plot").clientWidth || 900, 44 * n + 110);
   const roundTag = (c) => `r${c.round}${c.provisional ? "*" : ""}${c.below_floor ? ", <90%" : ""}`;
   const tickText = cells.map(c => c.failed ? `${c.label} (INVALID: failed)`
@@ -930,7 +982,7 @@ function render() {
       showticklabels: p === panels.length - 1, tickangle: -90, fixedrange: true, linecolor: "#444",
       ticks: "outside", ticklen: 3, automargin: false };
     const heading = isRet ? retentionTitle(title, cells) : key === "h3" ? H3_TITLE : title;
-    annotations.push({ text: `<b>${heading}</b>`, xref: "paper", yref: "paper", x: 0, y: yaxis.domain[1], xanchor: "left",
+    annotations.push({ ...metricHeading(key, heading), xref: "paper", yref: "paper", x: 0, y: yaxis.domain[1], xanchor: "left",
                        yanchor: "bottom", yshift: 4, showarrow: false, font: { size: 12 } });
     cells.forEach((c, i) => {  // methods whose every run failed keep their column: grey band, a cross, "invalid"
       if (!c.failed) return;
@@ -964,7 +1016,7 @@ function render() {
       }
       traces.push({
         type: "bar", name: famLabel(fam), legendgroup: fam, legendrank: legendOrder.indexOf(fam),
-        showlegend: p === 0, xaxis: "x" + ax, yaxis: "y" + ax,
+        showlegend: false, xaxis: "x" + ax, yaxis: "y" + ax,
         x: pts.map(([, i]) => i), y, base: isRet ? base : undefined,
         marker: { color: colorOf(pts[0][0]), opacity: opac, line: { color: "#000", width: line } },
         error_y: { type: "data", symmetric: false, array: err, arrayminus: errMinus, color: "#222", thickness: 1.1, width: 3 },
@@ -1001,7 +1053,7 @@ function render() {
   traces.push({ type: "bar", x: [null], y: [null], name: "retention ≥ 100% (framed)", hoverinfo: "skip",
                 marker: { color: "#fff", line: { color: "#000", width: 1.3 } } });
   layout.annotations = annotations; layout.shapes = shapes;
-  Plotly.react("plot", traces, layout, plotConfig(`${state.data.name}_${ds.name}`));
+  Plotly.react("plot", traces, layout, plotConfig(`${state.data.name}_${ds.name}`)).then(bindMetricSort);
 }
 
 
@@ -1015,6 +1067,39 @@ function plotConfig(filename) {
   return { displaylogo: false, responsive: false,
     modeBarButtonsToRemove: ["zoom2d", "pan2d", "select2d", "lasso2d", "zoomIn2d", "zoomOut2d", "autoScale2d", "resetScale2d"],
     toImageButtonOptions: { format: "svg", filename } };
+}
+
+function sortMethods(methods, groupByRetention = false) {
+  if (!plotSort) return;
+  const { key, direction } = plotSort;
+  methods.sort((a, b) => {
+    if (groupByRetention && isValid(a) !== isValid(b)) return isValid(a) ? -1 : 1;
+    const av = a.metrics[key]?.mean, bv = b.metrics[key]?.mean;
+    if (!Number.isFinite(av)) return Number.isFinite(bv) ? 1 : 0;
+    if (!Number.isFinite(bv)) return -1;
+    return direction * (av - bv);
+  });
+}
+
+function setMetricSort(key) {
+  const metric = PANELS.find(([id]) => id === key);
+  const direction = plotSort?.key === key ? -plotSort.direction : metric?.[1].endsWith("↓") ? 1 : -1;
+  plotSort = metric ? { key, direction } : null;
+  render();
+}
+
+function metricHeading(key, title) {
+  const order = plotSort?.key === key ? (plotSort.direction === 1 ? " ▲" : " ▼") : "";
+  return { name: key, text: `<b>${title}${order}</b>`, captureevents: true };
+}
+
+function sortByAnnotation(event) {
+  if (event.annotation.captureevents && event.annotation.name) setMetricSort(event.annotation.name);
+}
+
+function bindMetricSort(plot) {
+  plot.removeListener("plotly_clickannotation", sortByAnnotation);
+  plot.on("plotly_clickannotation", sortByAnnotation);
 }
 
 // The panels ticked under Plots (in grid order with ``ordered``); with none, a note in place of the plot.
@@ -1063,7 +1148,8 @@ function drawGrid(panels, columns, o) {
       if (c === 0) {
         let name = SHORT_TITLES[key] || title;
         if (key === "acc_ret") name = retentionTitle(name, columns.flatMap(column => column.slots.map(slot => slot.m)));
-        annotations.push({ text: `<b>${name}</b>`, xref: "paper", yref: "y" + ax + " domain", x: 0, y: 1,
+        const heading = o.sortable ? metricHeading(key, name) : { text: `<b>${name}</b>` };
+        annotations.push({ ...heading, xref: "paper", yref: "y" + ax + " domain", x: 0, y: 1,
                            xanchor: "left", yanchor: "bottom", yshift: 4, showarrow: false, font: { size: 12 } });
       }
       const extra = o.line(col, key);
@@ -1087,7 +1173,8 @@ function drawGrid(panels, columns, o) {
     });
   });
   layout.annotations = annotations; layout.shapes = shapes;
-  Plotly.react("plot", traces, layout, plotConfig(o.filename));
+  const drawn = Plotly.react("plot", traces, layout, plotConfig(o.filename));
+  if (o.sortable) drawn.then(bindMetricSort);
 }
 
 const groupColorOf = (c) => {
@@ -1245,6 +1332,7 @@ const MAX_ROUND_COLUMNS = 6;
 function renderRoundView(ds, bbName) {
   $("weightTable").innerHTML = "";
   const all = ds.cells.filter(c => methodShown(c, ds) && c.by_round && Object.keys(c.by_round).length);
+  sortMethods(all);
   const methods = all.slice(0, MAX_ROUND_COLUMNS).map(c => ({ ...c, label: labelOf(c) }));
   $("hidden").textContent = all.length > MAX_ROUND_COLUMNS
     ? `Showing ${MAX_ROUND_COLUMNS} of ${all.length} ticked methods; untick some under "Methods (this dataset)".` : "";
@@ -1273,7 +1361,7 @@ function renderRoundView(ds, bbName) {
           `val. retention ${b.validation_retention.toFixed(1)}% · val. H3 ${b.validation_h3.toFixed(1)}` };
     }),
   }));
-  drawGrid(panels, columns, { panelH: 180, top: 70, bottom: 56, colPx: 260, headerShift: 22,
+  drawGrid(panels, columns, { panelH: 180, top: 70, bottom: 56, colPx: 260, headerShift: 22, sortable: true,
     filename: `${state.data.name}_${ds.name}_rounds`,
     line: (_col, key) => key === "time_s" && ds.reference_time_s != null
       ? { y: ds.reference_time_s, line: { color: "#111", width: 1.2 } } : null });
@@ -1345,13 +1433,16 @@ function syncSeeds() { for (const r of document.querySelectorAll('input[name="se
 for (const r of document.querySelectorAll('input[name="seeds"]')) {
   r.onchange = () => { state.seeds = r.value; store.set("seeds", r.value); fetchExperiment(true); };
 }
-$("refresh").onclick = async () => { await loadExperiments(); await selectExperiments(state.exps); };
+$("refresh").onclick = async () => { setStatus("Loading…"); await loadExperiments(); await selectExperiments(state.exps); };
+for (const [key, title] of PANELS) $("sortMetric").add(new Option(title, key));
+$("sortMetric").onchange = (event) => setMetricSort(event.target.value);
 $("snapshot").onclick = () => {
   const plot = $("plot");
-  const traces = plot.data?.filter(t => t.visible !== false && t.visible !== "legendonly");
+  const traces = plot.data?.filter(t => t.visible !== false && t.visible !== "legendonly")
+    .map(t => t.legendgroup && t.xaxis === "x" ? { ...t, showlegend: true } : t);
   if (!traces?.length) { setStatus("Open a plot with results before exporting", true); return; }
   const title = document.createElement("h1");
-  title.textContent = $("title").textContent;
+  title.textContent = `${$("title").textContent} · ${$("resultContext").textContent}`;
   const figure = JSON.stringify({ traces, layout: plot.layout }).replace(/</g, "\\u003c");
   const table = document.body.classList.contains("weights") ? $("weightTable").outerHTML : "";
   const noteId = correlationView() ? "correlationNote" : document.body.classList.contains("weights") ? "weightNote"
@@ -1390,6 +1481,7 @@ $("showAll").onchange = (ev) => {
 $("roundsAll").onclick = () => setRounds(ALL_ROUND_IDS);
 $("home").onclick = () => showLanding();
 $("reset").onclick = async () => {
+  plotSort = null;
   state.showAll = $("showAll").checked = false;
   state.backbone = "gcn";
   state.seeds = "finished";
@@ -1466,7 +1558,7 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
 (async function start() {
   if (published) {
     try {
-      const response = await fetch("./results.json");
+      const response = await fetch("./results.json", { cache: "no-cache" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       snapshot = await response.json();
       $("snapshotDate").textContent = `Results snapshot · ${snapshot.date}`;
