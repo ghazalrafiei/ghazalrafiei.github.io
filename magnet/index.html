@@ -5,6 +5,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAGNet results</title>
+<script>
+  const pageView = new URLSearchParams(location.search).get("view");
+  if (pageView === "datasets") {
+    document.documentElement.classList.add("dataset-view");
+    document.title = "Dataset statistics · MAGNet";
+  }
+  if (pageView === "structure") {
+    document.documentElement.classList.add("structure-view");
+    document.title = "Structure vs. features · MAGNet";
+  }
+</script>
 <style>
   :root { --side: 236px; --side-width: min(var(--side), 45vw); --ink: #1e293b; --muted: #596579; --line: #dce3ed; --accent: #356297; }
   * { box-sizing: border-box; }
@@ -40,15 +51,15 @@
   nav a.on { background: var(--accent); color: #fff; }
   nav a .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
   nav a.on .n { color: #dfe8f3; }
-  .fam { display: flex; align-items: center; gap: 7px; margin: 3px 0; cursor: pointer; }
-  .fam .sw { width: 12px; height: 12px; border-radius: 2px; flex: none; }
-  .fam.off { opacity: .35; }
-  .fam.off .sw { background: #ccc !important; }
+  .fam, .fam-sub { display: flex; align-items: flex-start; gap: 7px; margin: 3px 0; cursor: pointer; }
+  .fam .sw, .fam-sub .sw { width: 12px; height: 12px; border-radius: 2px; flex: none; margin-top: 3px; }
+  .fam-block.off .fam, .fam-block.off .fam-sub, .fam-sub.off { opacity: .35; }
+  .fam-block.off .sw, .fam-sub.off .sw { background: #ccc !important; }
+  .fam-sub { margin: 1px 0 1px 19px; font-size: 12px; line-height: 1.35; }
   .famtools { font-size: 12px; margin-top: 4px; }
   .famtools a { color: var(--accent); cursor: pointer; margin-right: 8px; }
-  .fam .sw.pick { cursor: pointer; outline: 1px solid #0002; }
-  .fam .sw.pick:hover { outline: 2px solid var(--accent); }
-  .fam .shades { display: flex; gap: 4px; margin-left: auto; }
+  .fam .sw.pick, .fam-sub .sw.pick { cursor: pointer; outline: 1px solid #0002; }
+  .fam .sw.pick:hover, .fam-sub .sw.pick:hover { outline: 2px solid var(--accent); }
   #picker { position: fixed; z-index: 20; background: #fff; border: 1px solid #ccd; border-radius: 6px; padding: 8px;
             box-shadow: 0 4px 14px #0002; font-size: 12px; width: 156px; }
   #picker input[type=color] { width: 100%; height: 28px; border: none; padding: 0; cursor: pointer; }
@@ -108,13 +119,52 @@
   #landing button.study b { font-size: 15px; font-weight: 600; }
   #landing button.study .rq { grid-column: 2; color: var(--ink); margin-top: 3px; }
   #landing button.study .what { grid-column: 2; color: var(--muted); font-size: 12px; margin-top: 4px; }
-  #landing button.study.all { grid-column: 1 / -1; background: #fafafa; border-style: dashed; }
-  #landing button.study.all .num { background: #ececf0; color: var(--muted); }
+  #landing button.study.all { grid-template-columns: 1fr; }
+  #landing button.study.all .rq { grid-column: 1; }
+  #landing .resources { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+  #landing .resources h2 { margin: 0 0 10px; font-size: 13px; color: var(--ink); }
+  #landing .resource-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+                             gap: 18px; max-width: 660px; }
+  #landing .resource-card { display: grid; align-content: center; min-height: 90px; padding: 14px 16px;
+                            border: 1px solid var(--line); border-radius: 10px; background: #fff;
+                            margin: 0; color: var(--ink); text-decoration: none; }
+  #landing .resource-card:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(76,120,168,.14); }
+  #landing .resource-card strong { font-size: 16px; font-weight: 650; }
+  #landing .resource-card span { margin-top: 4px; color: var(--muted); }
   @media (max-width: 1080px) { #landing .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 570px) { #landing .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 570px) { #landing :is(.grid, .resource-links) { grid-template-columns: 1fr; } }
+  #datasetStatus, #structureStudy { display: none; max-width: 1320px; margin: 36px auto 60px; }
+  .dataset-view #datasetStatus { display: block; }
+  .structure-view #structureStudy { display: block; }
+  :is(.dataset-view, .structure-view) :is(#landing, #pageTools) { display: none; }
+  :is(#datasetStatus, #structureStudy) h1 { font-size: 24px; margin-top: 16px; }
+  #structurePlot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+  .structure-panel { min-width: 0; padding: 12px 10px 4px; background: #fff; border: 1px solid var(--line);
+                     border-radius: 10px; }
+  .structure-panel header { display: flex; align-items: baseline; justify-content: space-between;
+                            flex-wrap: wrap; gap: 4px 12px; margin: 0 6px; }
+  .structure-panel h2 { margin: 0; font-size: 13px; color: var(--ink); }
+  #datasetStatus h2 { font-size: 15px; margin: 22px 0 6px; text-transform: none; letter-spacing: normal; color: var(--ink); }
+  .view-link { display: inline-block; margin-top: 12px; padding: 6px 12px; background: #fff;
+               border: 1px solid var(--line); border-radius: 7px; color: var(--ink); text-decoration: none; }
+  .view-link:hover { background: #eaf0f8; border-color: #b4c7de; }
+  #datasetStatus .table-scroll { overflow-x: auto; margin-top: 12px; background: #fff;
+                                 border: 1px solid var(--line); border-radius: 10px; }
+  #datasetStatus table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  #datasetStatus th, #datasetStatus td { border-bottom: 1px solid var(--line); padding: 8px 12px;
+                                        text-align: right; white-space: nowrap; }
+  #datasetStatus th:first-child { text-align: left; }
+  #datasetStatus thead { background: #eef2f8; }
+  #datasetStatus tbody tr:last-child > * { border-bottom: 0; }
+  #datasetStatus td[colspan] { text-align: left; color: var(--muted); }
+  #datasetStatus .setup-table :is(th, td) { text-align: left; }
+  #datasetStatus .setup-table :is(th, td):is(:nth-child(3), :nth-child(4)) { text-align: center; }
+  #datasetStatus .setup-table a { color: var(--accent); }
   #studyNote { background: #f3f6fa; border: 1px solid #dbe4ef; border-radius: 6px; padding: 6px 10px; margin: 6px 0;
                max-width: 1100px; }
   #studyNote:empty { display: none; }
+  #studyNote .study-views { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  #studyNote .study-views a[aria-current="page"] { background: var(--accent); color: #fff; }
   #methods { max-height: 300px; overflow-y: auto; }
   #methods label { display: flex; gap: 6px; align-items: baseline; margin: 1px 0; cursor: pointer; font-size: 12px; }
   #methods .exp { color: var(--muted); font-size: 11px; margin-left: auto; white-space: nowrap; }
@@ -144,6 +194,8 @@
   /* Selectable figure text: Plotly marks its SVG unselectable, and its axis drag areas sit over the tick labels. */
   #plot .main-svg, #plot .main-svg text, #plot .main-svg tspan { user-select: text !important; -webkit-user-select: text !important; }
   #plot .main-svg text { pointer-events: auto !important; cursor: text; }
+  /* Hover labels must pass pointer events through to the plot; Plotly 2.35 tries to rewrite their Event.target. */
+  #plot .main-svg .hoverlayer, #plot .main-svg .hoverlayer * { pointer-events: none !important; }
   #plot .main-svg .annotation .cursor-pointer text { cursor: pointer; }
   #plot .draglayer .xdrag, #plot .draglayer .ydrag, #plot .draglayer .nwdrag, #plot .draglayer .nedrag,
   #plot .draglayer .swdrag, #plot .draglayer .sedrag, #plot .draglayer .ewdrag, #plot .draglayer .wdrag,
@@ -212,7 +264,104 @@
     <p id="snapshotDate" class="meta"></p>
     <div class="note">Choose a study to open its plots. Use “Studies” to return here.</div>
     <div class="grid" id="studyButtons"></div>
+    <section class="resources" aria-labelledby="resourcesTitle">
+      <h2 id="resourcesTitle">Results and statistics</h2>
+      <nav class="resource-links" aria-labelledby="resourcesTitle">
+        <a class="resource-card" href="?view=datasets"><strong>Dataset statistics</strong>
+          <span>Graph statistics, GCN setups, and classifier results</span></a>
+        <a class="resource-card" href="?view=structure"><strong>Structure vs. features</strong>
+          <span>Compare the original classifiers in a bar chart</span></a>
+      </nav>
+    </section>
   </div>
+    <section id="datasetStatus" aria-labelledby="datasetStatusTitle">
+      <a class="view-link" href="?">Back to studies</a>
+      <h1 id="datasetStatusTitle">Dataset statistics</h1>
+      <p class="note" id="datasetStatsNote">Graph counts cover all splits of the configured datasets. Feature length counts
+        input values per node after standard GCN preprocessing. Edges are counted once per undirected pair, with self-loops
+        excluded. Feature homophily is the mean cosine similarity between connected nodes, averaged across graphs with edges.
+        ± shows the standard deviation across graphs. REDDIT-MULTI-12K is the full benchmark from
+        <a href="https://doi.org/10.1145/2783258.2783417">Yanardag and Vishwanathan (2015)</a>.
+        It has no node features and has no standard GCN configuration here.</p>
+      <div class="table-scroll" role="region" aria-labelledby="datasetStatusTitle" tabindex="0">
+        <table aria-describedby="datasetStatsNote">
+          <thead><tr>
+            <th scope="col">Dataset</th><th scope="col">Graphs</th><th scope="col">Classes</th>
+            <th scope="col">Node feature length</th><th scope="col">Nodes (mean ± SD)</th>
+            <th scope="col">Nodes (min–max)</th><th scope="col">Mean edges</th><th scope="col">Density (mean ± SD)</th>
+            <th scope="col">Feature homophily (mean ± SD)</th>
+          </tr></thead>
+          <tbody id="datasetStatsRows">
+            <!-- dataset statistics rows -->
+            <tr><th scope="row">ENZYMES</th><td>600</td><td>6</td><td>18</td><td>32.6 ± 15.3</td><td>2–126</td><td>62.1</td><td>0.160 ± 0.112</td><td>0.976 ± 0.024</td></tr>
+            <tr><th scope="row">IMDB-MULTI</th><td>321</td><td>3</td><td>59</td><td>22.4 ± 11.7</td><td>7–89</td><td>124.7</td><td>0.473 ± 0.201</td><td>0.497 ± 0.190</td></tr>
+            <tr><th scope="row">LETTER-LOW</th><td>2,250</td><td>15</td><td>2</td><td>4.7 ± 1.3</td><td>1–8</td><td>3.1</td><td>0.417 ± 0.194</td><td>0.817 ± 0.081</td></tr>
+            <tr><th scope="row">LETTER-MED</th><td>2,250</td><td>15</td><td>2</td><td>4.7 ± 1.3</td><td>1–9</td><td>3.2</td><td>0.425 ± 0.195</td><td>0.789 ± 0.126</td></tr>
+            <tr><th scope="row">LETTER-HIGH</th><td>2,250</td><td>15</td><td>2</td><td>4.7 ± 1.3</td><td>1–9</td><td>4.5</td><td>0.579 ± 0.226</td><td>0.797 ± 0.114</td></tr>
+            <tr><th scope="row">COIL-RAG</th><td>3,900</td><td>100</td><td>64</td><td>3.0 ± 0.8</td><td>1–11</td><td>3.0</td><td>0.924 ± 0.153</td><td>0.128 ± 0.125</td></tr>
+            <tr><th scope="row">COLLAB</th><td>5,000</td><td>3</td><td>492</td><td>74.5 ± 62.3</td><td>32–492</td><td>2457.2</td><td>0.509 ± 0.305</td><td>0.390 ± 0.331</td></tr>
+            <tr><th scope="row">MNIST superpixels</th><td>70,000</td><td>10</td><td>3</td><td>70.6 ± 6.8</td><td>40–75</td><td>342.2</td><td>0.141 ± 0.020</td><td>0.906 ± 0.019</td></tr>
+            <tr><th scope="row">REDDIT-MULTI-5K</th><td>4,995</td><td>5</td><td>13</td><td>508.4 ± 452.7</td><td>22–3,648</td><td>594.7</td><td>0.009 ± 0.008</td><td>0.737 ± 0.039</td></tr>
+            <tr><th scope="row">CIFAR-10 superpixels</th><td>60,000</td><td>10</td><td>5</td><td>117.6 ± 4.3</td><td>85–150</td><td>564.9</td><td>0.082 ± 0.003</td><td>0.969 ± 0.015</td></tr>
+            <tr><th scope="row">REDDIT-MULTI-12K</th><td>11,929</td><td>11</td><td>—</td><td>391.4 ± 428.7</td><td>2–3,782</td><td>456.9</td><td>0.018 ± 0.028</td><td>—</td></tr>
+            <!-- end dataset statistics rows -->
+          </tbody>
+        </table>
+      </div>
+      <h2 id="datasetSetupTitle">Standard GCN setup</h2>
+      <p class="note" id="datasetSetupNote">C counts graph convolution layers. L is the configured classifier depth.
+        IMDB-MULTI uses L = 0 for a single linear projection after pooling. The Letter datasets project to class
+        scores in the last convolution.</p>
+      <div class="table-scroll" role="region" aria-labelledby="datasetSetupTitle" tabindex="0">
+        <table class="setup-table" aria-describedby="datasetSetupNote">
+          <thead><tr>
+            <th scope="col">Dataset</th><th scope="col">Standard preprocessing</th><th scope="col">C</th>
+            <th scope="col">L</th><th scope="col">Classifier readout</th><th scope="col">Source paper</th>
+          </tr></thead>
+          <tbody>
+            <!-- standard GCN setup rows -->
+            <tr><th scope="row">ENZYMES</th><td>Node attributes</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a></td></tr>
+            <tr><th scope="row">IMDB-MULTI</th><td>One-hot degree (observed values)</td><td>4</td><td>0</td><td>Mean across conv levels, then concatenate</td><td><a href="https://arxiv.org/abs/1810.00826">Xu et al. (2019)</a></td></tr>
+            <tr><th scope="row">LETTER-LOW</th><td>Node coordinates</td><td>5</td><td>0</td><td>Sum of final conv class scores</td><td><a href="https://arxiv.org/abs/2312.08515">Maggs et al. (2024)</a></td></tr>
+            <tr><th scope="row">LETTER-MED</th><td>Node coordinates</td><td>5</td><td>0</td><td>Sum of final conv class scores</td><td><a href="https://arxiv.org/abs/2312.08515">Maggs et al. (2024)</a></td></tr>
+            <tr><th scope="row">LETTER-HIGH</th><td>Node coordinates</td><td>5</td><td>0</td><td>Sum of final conv class scores</td><td><a href="https://arxiv.org/abs/2312.08515">Maggs et al. (2024)</a></td></tr>
+            <tr><th scope="row">COIL-RAG</th><td>Node attributes</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a> (ENZYMES setup adapted to COIL-RAG)</td></tr>
+            <tr><th scope="row">COLLAB</th><td>One-hot degree (0 through maximum)</td><td>3</td><td>2</td><td>Mean</td><td><a href="https://arxiv.org/abs/2102.11533">Baek et al. (2021)</a></td></tr>
+            <tr><th scope="row">MNIST superpixels</th><td>Mean intensity + centroid / 28</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a></td></tr>
+            <tr><th scope="row">REDDIT-MULTI-5K</th><td>Constant + degree + one-hot degree capped at 10</td><td>3</td><td>1</td><td>Sum</td><td><a href="https://doi.org/10.1007/s11280-025-01343-1">Job et al. (2025)</a></td></tr>
+            <tr><th scope="row">CIFAR-10 superpixels</th><td>Mean RGB + centroid / 32</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a></td></tr>
+            <!-- end standard GCN setup rows -->
+          </tbody>
+        </table>
+      </div>
+      <h2 id="datasetStructureTitle">Original classifier comparison</h2>
+      <p id="datasetStructureNote" class="note">Test scores are averaged over seeds where all three classifiers finished.
+        ± shows the standard deviation across those seeds. <a href="?view=structure">Open the bar chart</a>.</p>
+      <label>Metric <select id="datasetStructureMetric"><option value="accuracy">Test accuracy</option>
+        <option value="balanced_accuracy">Balanced test accuracy</option></select></label>
+      <p id="datasetStructureStatus" class="meta" role="status">Loading classifier results…</p>
+      <div class="table-scroll" role="region" aria-labelledby="datasetStructureTitle" tabindex="0">
+        <table aria-describedby="datasetStructureNote">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Full</th><th scope="col">Feature-only</th>
+            <th scope="col">Structure-only</th><th scope="col">Full − feature-only (pp)</th>
+            <th scope="col">Matched seeds</th></tr></thead>
+          <tbody id="datasetStructureRows"></tbody>
+        </table>
+      </div>
+    </section>
+  <section id="structureStudy" aria-labelledby="structureTitle">
+    <a class="view-link" href="?">Back to studies</a>
+    <h1 id="structureTitle">Structure vs. features</h1>
+    <p class="note">Original GCN classifiers trained without modularization. Full uses the configured inputs and edges.
+      Feature-only keeps the node inputs and removes messages between nodes. Structure-only keeps the edges and gives
+      each node the same constant input. REDDIT-MULTI-12K uses the REDDIT-MULTI-5K GCN setup on the full 12K benchmark.</p>
+    <p class="note">Feature-only retains the inputs derived from node degree on IMDB-MULTI, COLLAB, and the two Reddit datasets.</p>
+    <label>Metric <select id="structureMetric"><option value="accuracy">Test accuracy</option>
+      <option value="balanced_accuracy">Balanced test accuracy</option></select></label>
+    <button id="structureRefresh">Refresh</button>
+    <p id="structureStatus" class="meta" role="status">Loading…</p>
+    <div id="structurePlot"></div>
+  </section>
   <div id="plotview">
   <header>
     <h1 id="title">Results</h1>
@@ -228,9 +377,9 @@
     validation retention; * = provisional). Bars show test metrics averaged over finished seeds. Methods with test
     retention ≤ 90% are faded and grouped on the right. "&lt;90%": no round reached 90% validation retention.</div>
   <div class="note footnote" id="roundNote">One column per method, one bar per round (r0–r4 halve α/β/γ from 1/1/0.3;
-    r5 = 1/1/1, r6 = 0.5/0.5/1). Framed: the kept round. Faded: test retention ≤ 90%.</div>
-  <div class="note footnote" id="weightNote">One column per pair x + y; horizontal axis = weight on x (0 and 1 are the
-    singles, framed). Dashed line: the better single by validation H3. Faded: test retention ≤ 90%. Table: each weight
+    r5 = 1/1/1, r6 = 0.5/0.5/1). Framed: the kept round. Faded on the right: test retention ≤ 90%.</div>
+  <div class="note footnote" id="weightNote">One column per pair x + y; labels show the weight on x (0 and 1 are the
+    singles, framed). Dashed line: the better single by validation H3. Faded on the right: test retention ≤ 90%. Table: each weight
     minus the better single, paired by seed (green = better on every seed, red = worse on every seed).</div>
   <div class="note footnote" id="correlationNote">Input correlations use paper-preprocessed node features before ReLU,
     pooled over graph–channel rows from the saved seed-41 GCN training split. H3 uses each single signature’s
@@ -242,12 +391,14 @@
 "use strict";
 const published = document.documentElement.hasAttribute("data-snapshot");
 const POLL_MS = 120000;  // two minutes; unchanged data costs one 304
+const FLOPS_KEY = "training_flops_ratio", FLOPS_TITLE = "Training FLOPs (reference training = 1.0×) ↓";
+const FLOPS_REFERENCE_LINE = { color: "#111", width: 1.5 };
 const PANELS = [  // key, title, percent axis (the PDF's panel order)
   ["time_s", "Train time (s) ↓", false],
   ["acc_ret", "Accuracy retention (%) ↑", true],
   ["compression", "Module Compression (module size) (%) ↑", true],
   ["model_compression", "Model Compression (%) ↑", true],
-  ["flops", "FLOPs reduction (%) ↑", true],  // composed model's FLOPs per graph vs the original's (new counter only)
+  [FLOPS_KEY, FLOPS_TITLE, false],
   ["overlap", "Overlap (%) ↓", true],
   ["h3", "H3 ↑", true],
 ];
@@ -261,14 +412,22 @@ const RETENTION_FLOOR = 70, FRAMED_RETENTION = 100;
 // Moran's I, then those with feature assortativity, then any other mixture (the family's own color).
 const MIXTURE_SHADES = [
   { id: "mixture:mean_residual", label: "Centrality minus mean", color: "#6750A4", test: (c) => c.residual_lambda != null },
-  { id: "mixture:red_green", label: "Mixtures: top red + top green", color: "#4B2E83", test: (c) => c.experiment === "comb_h3_red_green" },
   { id: "mixture:moran", label: "Mixtures with Moran's I", color: "#7A5BB5", test: (c) => (c.components || []).includes("moran") },
+  { id: "mixture:red_green", label: "Mixtures: top red + top green", color: "#4B2E83", test: (c) => c.experiment.startsWith("comb_h3_red_green") },
   { id: "mixture:assortativity", label: "Mixtures with feature assortativity", color: "#A68BD8",
     test: (c) => (c.components || []).includes("feature_assortativity") },
 ];
 const mixtureShade = (c) => c.group === "mixture" ? MIXTURE_SHADES.find(m => m.test(c)) || null : null;
 // Valid: mean test accuracy retention above the 90% floor; every other method (or round) is faded.
 const isValid = (m) => !!(m && m.metrics && m.metrics.acc_ret && m.metrics.acc_ret.mean > state.data.retention_floor);
+function retentionGroups(items, method) {
+  const faded = [], remaining = [];
+  for (const item of items) {
+    const result = method(item);
+    (result && !isValid(result) ? faded : remaining).push(item);
+  }
+  return [faded, remaining];
+}
 // Light fills get dark label text (relative luminance, so picked colors work too).
 const isLight = (hex) => {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -282,6 +441,51 @@ const ALL_ROUND_IDS = ROUND_WEIGHTS.map((_w, i) => i);
 // Studies: the experiments, methods, rounds and labels each research question is answered with.
 // ``allow(c, ds)`` picks the methods drawn by default; the left bar can change everything afterwards.
 const SINGLES = ["standard_singles", "standard_singles_reddit"];
+const STANDARD_SINGLE_GRIDS = [
+  ...SINGLES, "standard_singles_collab", "standard_singles_mnist", "standard_singles_cifar",
+];
+const CATEGORY_PAIRS = "comb_h3_group_pairs";
+const RETENTION_MIXTURES = "comb_h3_retention";
+const REDDIT_MORAN = "comb_h3_moran_top5";
+const RED_GREEN_MIXTURES = ["comb_h3_red_green", "comb_h3_red_green_collab", "comb_h3_red_green_mnist",
+                            "comb_h3_red_green_rest", "comb_h3_red_green_rest_s41"];
+const CATEGORY_LEAVES = "First-order summaries, higher-order summaries, extrema, node-centric descriptors, and connected-node variation.";
+const TAXONOMY_LEAVES = [
+  { id: "taxonomy:first_order", label: "First-order summaries", color: "#4C78A8", test: c => ["mean", "sum"].includes(c.method) },
+  { id: "taxonomy:higher_order", label: "Higher-order summaries", color: "#EAC43D",
+    test: c => ["std", "skewness", "kurtosis"].includes(c.method) },
+  { id: "taxonomy:extrema", label: "Extrema", color: "#8C8C8C", test: c => ["max", "min"].includes(c.method) },
+  { id: "taxonomy:node_centric", label: "Node-centric", color: "#E45756",
+    test: c => c.group === "centrality" || c.method.startsWith("graph_shift_") },
+  { id: "taxonomy:connected_variation", label: "Connected nodes variation", color: "#54A24B", test: c => c.group === "edge" },
+];
+const taxonomyLeaf = c => TAXONOMY_LEAVES.find(leaf => leaf.test(c));
+const CATEGORY_PAIR_REUSE = {
+  enzymes: ["bridge_weighted", "moran"],
+  imdbmulti: ["degree_weighted", "tv"],
+  letter_low: ["harmonic_weighted", "feature_assortativity"],
+  letter_med: ["harmonic_weighted", "feature_assortativity"],
+};
+const includesMoran = c => c.components?.includes("moran");
+const isRedGreenMixture = (c, ds) => RED_GREEN_MIXTURES.includes(c.experiment) &&
+  (c.experiment !== "comb_h3_red_green_rest_s41" || ds.name === "cifar");
+const isCategoryPair = (c, ds) => c.experiment === CATEGORY_PAIRS ||
+  ((c.experiment === RETENTION_MIXTURES || isRedGreenMixture(c, ds)) && c.components?.length === 2 &&
+    CATEGORY_PAIR_REUSE[ds.name]?.every(method => c.components.includes(method)));
+const isCategoryMoran = (c, ds) => {
+  if (!includesMoran(c)) return false;
+  if (c.experiment === CATEGORY_PAIRS || c.experiment === REDDIT_MORAN) return true;
+  if (c.experiment !== RETENTION_MIXTURES && !isRedGreenMixture(c, ds)) return false;
+  const candidates = [...ds.cells, ...ds.hidden].filter(m => m.experiment === CATEGORY_PAIRS);
+  return !candidates.length || candidates.some(m => m.components?.includes(c.components.find(method => method !== "moran")));
+};
+function mixturePreset(experiments, includes) {
+  return {
+    category: "Mixtures", exps: [...experiments, ...STANDARD_SINGLE_GRIDS], label: () => null, allow: () => true,
+    scope: (c, ds) => includes(c, ds) || (STANDARD_SINGLE_GRIDS.includes(c.experiment) &&
+      [...ds.cells, ...ds.hidden].some(m => includes(m, ds) && m.components?.includes(c.method))),
+  };
+}
 const STUDIES = [
   { id: "1", title: "Study 1 · MODA vs related works", category: "Related works",
     rq: "Do modularization methods built for CNNs/DNNs (MwT, NeMo, GradSplitter, INCITE) and MODA's own " +
@@ -308,15 +512,27 @@ const STUDIES = [
   { id: "3", title: "Study 3 · The taxonomy of structural signatures", category: "Structural signatures",
     rq: "Which structural information (node centrality, connected-node variation, graph filtering) gives the best " +
         "modules, and does a family consistently beat MODA's mean?",
-    what: "every single signature of standard_singles (+ reddit5k), colored by family",
-    exps: [...SINGLES], allow: () => true, label: (c) => c.method === "mean" ? "MODA (mean)" : null },
-  { id: "4", title: "Study 4 · Constant-weight mixtures", category: "Mixtures",
-    rq: "Do fixed-weight mixtures or centrality signatures corrected for mean activation improve modularization?",
-    what: "Additive mixtures and mean-subtracted centrality signatures, with single-signature controls",
-    exps: ["comb_h3_retention", "comb_h3_red_green", "comb_h3_moran_top5", "comb_h3_mean_residual", ...SINGLES],
-    allow: (c, ds) => !SINGLES.includes(c.experiment) ||
-      ds.cells.some(m => !SINGLES.includes(m.experiment) && (m.components || []).includes(c.method)),
-    label: () => null },
+    what: "All available standard standalone signatures, colored by the five taxonomy leaves",
+    note: "Higher-order summaries include standard deviation, skewness, and kurtosis. The saved standalone grids currently have results for standard deviation.",
+    taxonomy: true, scope: c => STANDARD_SINGLE_GRIDS.includes(c.experiment) && taxonomyLeaf(c),
+    exps: STANDARD_SINGLE_GRIDS, allow: () => true, label: (c) => c.method === "mean" ? "MODA (mean)" : null },
+  { id: "4", title: "Study 4 · Best of two categories",
+    rq: "Does combining the validation H3 winners from two of the five taxonomy leaves improve modularization?",
+    what: CATEGORY_LEAVES,
+    note: `${CATEGORY_LEAVES} The grid pairs one winner per leaf. Standard deviation is the available higher-order signature.`,
+    ...mixturePreset([CATEGORY_PAIRS, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES], isCategoryPair) },
+  { id: "category_moran", title: "Study 10 · Category winners + Moran’s I",
+    rq: "Does adding Moran’s I improve the strongest standalone signatures in each category?",
+    what: "Fixed-weight pairs and standalone components, including the REDDIT5K top-five selection",
+    note: `${CATEGORY_LEAVES} Coverage depends on the available runs. REDDIT5K uses its recorded top-five selection.`,
+    ...mixturePreset([CATEGORY_PAIRS, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN], isCategoryMoran) },
+  { id: "red_green", parent: "4", title: "Study 4 · Top centrality + variation",
+    rq: "How do the leading centrality and connected-node variation signatures work together?",
+    what: "Includes the additional green candidates and the COLLAB, MNIST, and CIFAR runs",
+    ...mixturePreset(RED_GREEN_MIXTURES, (c, ds) => isRedGreenMixture(c, ds) && !includesMoran(c)) },
+  { id: "h3_retention", title: "Study 12 · Best H3 + best retention",
+    rq: "Does mixing the validation H3 winner with the best available retention winner improve the trade-off?",
+    ...mixturePreset([RETENTION_MIXTURES], c => c.experiment === RETENTION_MIXTURES && !includesMoran(c)) },
   { id: "5", title: "Study 5 · MODA's best signatures inside MwT", category: "Related works",
     rq: "Does structural information help MwT the way it helps MODA? MwT's mask generator pools each layer with " +
         "the dataset's three best MODA signatures instead of the mean.",
@@ -327,24 +543,25 @@ const STUDIES = [
           [...ds.cells, ...ds.hidden].some(m => m.experiment === "mwt_best" && m.method === `mwt+${c.method}`))),
     label: (c) => c.experiment === "standard_singles" ? `MODA (${c.label})`
       : c.experiment === "related_works" && c.method === "mwt" ? "MwT (mean)" : null },
-  { id: "6", title: "Study 6 · Mixture weights", category: "Mixtures",
-    rq: "How does module quality change with the mixture weight or the amount of mean activation subtracted?",
+  { id: "6", title: "Study 6 · Mixture weights",
+    rq: "How does module quality change with the mixture weight?",
     what: "Weight sweeps and paired-seed differences from the single-signature controls",
-    exps: ["comb_h3_retention", "comb_h3_red_green", "comb_h3_moran_top5", "comb_h3_mean_residual", ...SINGLES], view: "weights",
-    allow: (c, ds) => !SINGLES.includes(c.experiment) ||
-      ds.cells.some(m => !SINGLES.includes(m.experiment) && (m.components || []).includes(c.method)),
-    label: () => null },
+    view: "weights",
+    ...mixturePreset([CATEGORY_PAIRS, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN],
+      (c, ds) => isRedGreenMixture(c, ds) || [CATEGORY_PAIRS, RETENTION_MIXTURES, REDDIT_MORAN].includes(c.experiment)) },
   { id: "7", title: "Study 7 · Rounds (α/β/γ) of a method", category: "Structural signatures",
     rq: "How does each round of the halving grid (and the extra rounds r5, r6) change a method's modules?",
-    what: "standard_singles (+ reddit5k): the selected methods at every round, r0–r6, with the kept round framed",
-    exps: [...SINGLES], view: "rounds",
+    what: "Standard single signatures at every round, r0–r6, with the kept round framed",
+    exps: STANDARD_SINGLE_GRIDS, view: "rounds",
     allow: (c, ds) => {
-      const best = ds.cells.filter(m => SINGLES.includes(m.experiment) && isValid(m) && m.backbone === c.backbone)
+      const best = ds.cells.filter(m => STANDARD_SINGLE_GRIDS.includes(m.experiment) && isValid(m) && m.backbone === c.backbone)
         .sort((a, b) => b.validation_h3 - a.validation_h3)[0];
-      return SINGLES.includes(c.experiment) && (c.method === "mean" || (best && c.method === best.method));
+      return STANDARD_SINGLE_GRIDS.includes(c.experiment) && (c.method === "mean" || (best && c.method === best.method));
     },
     label: () => null },
-  { id: "correlation", title: "Study 8 · Correlation matrix", category: "Correlation",
+  { id: "all", title: "All experiments", category: "Overview", rq: "Browse every standard-model experiment and method.",
+    exps: null, allow: () => true, label: () => null },
+  { id: "correlation", title: "Study 8 · Correlation matrix", category: "Overview",
     rq: "Do signatures with similar inputs produce similar test H3?",
     what: "Absolute input correlations and absolute test H3 differences for single signatures, by dataset",
     exps: [...SINGLES], view: "correlation" },
@@ -357,10 +574,8 @@ const STUDIES = [
       (c.experiment === "mwt_best" && ds.cells.some(m =>
         m.experiment === "existing_pooling" && c.method === `mwt+${m.method}`)),
     label: (c) => ({ mwt: "MwT (mean)", nemo: "NeMo (mean)" })[c.method] },
-  { id: "all", title: "All experiments", rq: "Every standard-model experiment, every method.",
-    what: "no preset filter", exps: null, allow: () => true, label: () => null },
 ];
-const studyById = (id) => STUDIES.find(st => st.id === id) || null;
+const studyById = (id) => STUDIES.find(st => st.id === (id === "reddit_moran" ? "category_moran" : id)) || null;
 const correlationView = () => state.study?.view === "correlation";
 const experimentLabel = (name) => state.study?.experimentLabels?.[name] || name;
 
@@ -371,7 +586,9 @@ const store = {
 const state = { experiments: [], exps: [], showAll: store.get("showAll", false), study: null,
                 methodOn: new Set(), methodOff: new Set(), /* left-bar overrides of the study's method choice */ backbone: store.get("backbone", "gcn"), dataset: null, seeds: "finished", data: null, etag: null, etagUrl: null,
                 rounds: store.get("rounds", ALL_ROUND_IDS),
-                hiddenGroups: new Set(), hiddenPanels: new Set(store.get("hiddenPanels", [])),
+                hiddenGroups: new Set(),
+                hiddenPanels: new Set(store.get("hiddenPanels", [])
+                  .map(key => ["flops", "flops_per_graph", "flops_ratio"].includes(key) ? FLOPS_KEY : key)),
                 fetchedAt: null,
                 colors: {} /* family id ("mean", group or mixture shade) -> picked color; from /colors.json */,
                 recentColors: [] };
@@ -393,6 +610,112 @@ function loadPlotly() {
     }).catch(error => { plotlyReady = null; throw error; });
   }
   return plotlyReady;
+}
+
+async function loadStructureStudy({ table = false } = {}) {
+  const status = $(table ? "datasetStructureStatus" : "structureStatus");
+  const picker = $(table ? "datasetStructureMetric" : "structureMetric");
+  const plot = $("structurePlot");
+  const variants = [["full", "Full", "#356297"], ["feature_only", "Feature-only", "#d98237"],
+                    ["structure_only", "Structure-only", "#41947d"]];
+  const names = { imdbmulti: "IMDB-MULTI", coilrag: "COIL-RAG", cifar: "CIFAR-10",
+                  reddit5k: "REDDIT-MULTI-5K", reddit12k: "REDDIT-MULTI-12K" };
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const summarize = values => {
+    if (!values.length) return { mean: null, sd: null };
+    const average = mean(values);
+    const sd = values.length > 1
+      ? Math.sqrt(values.reduce((sum, value) => sum + (value - average) ** 2, 0) / (values.length - 1)) : null;
+    return { mean: average, sd };
+  };
+  try {
+    const response = await fetch(published ? "./results.json" : "/api/structure-ablation", { cache: "no-cache" });
+    if (response.status === 404 && !published) throw new Error("restart the live monitor to enable this study");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const payload = await response.json();
+    const rows = published ? (payload.structure_ablation || []) : payload;
+    if (!table) $("structureRefresh").hidden = published;
+    if (!table && !rows.length) {
+      status.textContent = "No original-model comparisons have been recorded yet.";
+      return;
+    }
+    if (!table) await loadPlotly();
+    const classCounts = new Map([...$("datasetStatsRows").rows].map(row => [
+      row.cells[0].textContent.toUpperCase(), Number(row.cells[2]?.textContent),
+    ]));
+    const draw = () => {
+      const metric = picker.value;
+      const datasets = rows.map(row => {
+        const runs = row.runs.filter(run => variants.every(([key]) => Number.isFinite(run.variants[key]?.[metric])));
+        return { dataset: row.dataset, name: names[row.dataset] || row.dataset.replaceAll("_", "-").toUpperCase(), runs,
+          classes: row.runs[0]?.classes,
+          scores: Object.fromEntries(variants.map(([key]) => [key, summarize(runs.map(run => run.variants[key][metric]))])),
+          gap: summarize(runs.map(run => run.variants.full[metric] - run.variants.feature_only[metric])) };
+      });
+      const count = datasets.filter(row => row.runs.length).length;
+      status.textContent = rows.length ? `${count} of ${rows.length} datasets have results on matched seeds.`
+        : "No original-model comparisons are available in this snapshot.";
+      if (table) {
+        const formatted = (score, unit) => {
+          if (score.mean === null) return "—";
+          return `${score.mean.toFixed(2)}${score.sd === null ? "" : ` ± ${score.sd.toFixed(2)}`}${unit}`;
+        };
+        $("datasetStructureRows").replaceChildren(...datasets.map(row => {
+          const tr = document.createElement("tr");
+          const th = document.createElement("th");
+          th.scope = "row";
+          th.textContent = row.name;
+          tr.append(th);
+          for (const value of [...variants.map(([key]) => formatted(row.scores[key], "%")),
+                               formatted(row.gap, ""), row.runs.map(run => run.seed).join(", ") || "—"]) {
+            tr.insertCell().textContent = value;
+          }
+          return tr;
+        }));
+        return;
+      }
+      status.textContent += " Bars show mean ± seed SD. The dashed lines show uniform-guess chance (1 / class count).";
+      const labels = variants.map(([, name]) => name);
+      for (const row of datasets) {
+        const classes = row.classes || classCounts.get(row.name) || classCounts.get(`${row.name} SUPERPIXELS`);
+        const chance = classes > 0 ? 100 / classes : null;
+        let panel = $(`structure-panel-${row.dataset}`);
+        if (!panel) {
+          panel = document.createElement("article");
+          panel.id = `structure-panel-${row.dataset}`;
+          panel.className = "structure-panel";
+          panel.innerHTML = '<header><h2></h2><span class="meta"></span></header><div></div>';
+          panel.querySelector("h2").textContent = row.name;
+          plot.append(panel);
+          const chart = panel.lastElementChild;
+          new ResizeObserver(() => {
+            if (chart.layout && chart.layout.width !== chart.clientWidth) {
+              Plotly.relayout(chart, { width: chart.clientWidth });
+            }
+          }).observe(chart);
+        }
+        const chart = panel.lastElementChild;
+        panel.querySelector(".meta").textContent = chance === null ? "" : `Chance ${chance.toFixed(1)}%`;
+        const trace = { type: "bar", x: labels, y: variants.map(([key]) => row.scores[key].mean),
+          marker: { color: variants.map(([, , color]) => color) },
+          error_y: { array: variants.map(([key]) => row.scores[key].sd ?? 0) },
+          customdata: [row.gap.mean === null ? "" : `<br>Full − feature-only: ${row.gap.mean.toFixed(2)} pp`, "", ""],
+          hovertemplate: `%{x}<br>%{y:.2f}%<br>Seeds ${row.runs.map(run => run.seed).join(", ")}%{customdata}<extra></extra>` };
+        const shapes = chance === null ? [] : [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: chance, y1: chance,
+          line: { color: "#344054", width: 1.5, dash: "dash" } }];
+        const annotations = row.runs.length ? [] : [{ xref: "paper", yref: "paper", x: .5, y: .68,
+          text: "Waiting for matched seeds", showarrow: false, font: { color: "#596579" } }];
+        Plotly.react(chart, [trace], { width: chart.clientWidth, height: 240, margin: { t: 12, r: 8, b: 42, l: 42 },
+          xaxis: { type: "category", categoryorder: "array", categoryarray: labels, tickangle: 0, fixedrange: true },
+          yaxis: { range: [0, 100], ticksuffix: "%", dtick: 25, fixedrange: true }, shapes, annotations },
+          { displayModeBar: false });
+      }
+    };
+    picker.onchange = draw;
+    draw();
+  } catch (error) {
+    status.textContent = `Study results unavailable (${error.message}).`;
+  }
 }
 
 // ---- picked colors ---------------------------------------------------------------------------
@@ -471,9 +794,35 @@ function applyHashFilters(hash) {
   state.methodOff = new Set(hash?.methodOff);
 }
 const allRounds = () => ALL_ROUND_IDS.every(r => state.rounds.includes(r));
+// Links stay short: a study's own experiment list is left out, and "name*" stands for an experiment and all
+// its shards (name_s41a, name_s41a0, ...) when every one of them is ticked.
+const shardBase = (name) => name.replace(/_s\d+[a-z]?\d*$/, "");
+const inGroup = (name, base) => name === base || name.startsWith(base + "_");
+const studyDefault = (st) => { const names = listed().map(e => e.name); return (st.exps || names).filter(n => names.includes(n)); };
+function packExps(names) {
+  const chosen = new Set(names), available = state.experiments.map(e => e.name), out = [], done = new Set();
+  for (const name of names) {
+    const base = shardBase(name);
+    const group = available.filter(n => inGroup(n, base));
+    if (group.length > 1 && group.every(n => chosen.has(n))) {
+      if (!done.has(base)) { out.push(base + "*"); done.add(base); }
+    } else out.push(name);
+  }
+  // Drop entries a wider "name*" already covers (standard_singles* covers standard_singles_cifar*).
+  const stars = out.filter(item => item.endsWith("*")).map(item => item.slice(0, -1));
+  return out.filter(item => !stars.some(base => base !== item.replace(/\*$/, "") &&
+                                                inGroup(item.replace(/\*$/, ""), base))).join(",");
+}
+function unpackExps(text) {
+  const available = state.experiments.map(e => e.name);
+  return [...new Set(String(text || "").split(",").filter(Boolean).flatMap(item =>
+    item.endsWith("*") ? available.filter(n => inGroup(n, item.slice(0, -1))) : [item]))];
+}
+const sameSet = (a, b) => a.length === b.length && a.every(n => b.includes(n));
 function hashFor(ds) {
+  const exp = state.study && !correlationView() && sameSet(state.exps, studyDefault(state.study)) ? null : packExps(state.exps);
   const params = new URLSearchParams({
-    ...(state.study ? { study: state.study.id } : {}), exp: state.exps.join(","), ds: ds || "",
+    ...(state.study ? { study: state.study.id } : {}), ...(exp === null ? {} : { exp }), ds: ds || "",
     bb: correlationView() ? "gcn" : state.backbone, seeds: state.seeds,
   });
   if (!allRounds() || state.study?.rounds) params.set("rounds", state.rounds.join(","));
@@ -569,15 +918,20 @@ function snapshotExperiment(names, seeds, rounds) {
   return { ...parts[0], name: names.join(" + "), datasets: ordered, rounds: totals };
 }
 
-function scopeResults(data, scope) {
+function scopeResults(data, study) {
+  const scope = study?.scope;
   if (!scope) return data;
   const families = new Set();
+  const scoped = (items, ds) => {
+    const selected = items.filter(c => scope(c, ds));
+    return study.taxonomy ? selected.map(c => ({ ...c, group: taxonomyLeaf(c).id })) : selected;
+  };
   const datasets = data.datasets.map(ds => {
-    const cells = ds.cells.filter(scope), hidden = ds.hidden.filter(scope);
+    const cells = scoped(ds.cells, ds), hidden = scoped(ds.hidden, ds);
     for (const cell of [...cells, ...hidden]) families.add(cell.group);
     return { ...ds, cells, hidden };
   }).filter(ds => ds.cells.length || ds.hidden.length);
-  return { ...data, datasets, groups: data.groups.filter(group => families.has(group.id)) };
+  return { ...data, datasets, groups: study.taxonomy ? TAXONOMY_LEAVES : data.groups.filter(group => families.has(group.id)) };
 }
 
 async function fetchExperiment(force) {
@@ -607,7 +961,7 @@ async function fetchExperiment(force) {
       if (!Object.hasOwn(snapshot.results[state.exps[0]][state.seeds], state.rounds.join(","))) {
         state.rounds = state.study?.rounds || ALL_ROUND_IDS;
       }
-      state.data = scopeResults(snapshotExperiment(state.exps, state.seeds, state.rounds), state.study?.scope);
+      state.data = scopeResults(snapshotExperiment(state.exps, state.seeds, state.rounds), state.study);
       render();
       return;
     }
@@ -620,7 +974,7 @@ async function fetchExperiment(force) {
     state.fetchedAt = new Date();
     if (response.status === 304) { setStatus(); return; }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = scopeResults(await response.json(), state.study?.scope);
+    const data = scopeResults(await response.json(), state.study);
     if (request !== resultsRequest) return;
     const previous = state.data?.datasets.find(d => d.name === state.dataset);
     const current = data.datasets.find(d => d.name === state.dataset);
@@ -659,32 +1013,32 @@ function renderSidebar() {
     a.href = hashFor(d.name);
     a.className = d.name === state.dataset ? "on" : "";
     const drawn = d.cells.filter(c => methodShown(c, d)).length;
-    const total = drawn + d.hidden.filter(c => methodShown(c, d)).length;
+    const total = d.cells.filter(c => methodInScope(c, d)).length + d.hidden.filter(c => methodInScope(c, d)).length;
     a.innerHTML = `<span>${d.title}</span><span class="n">${drawn}/${total}</span>`;
-    a.title = `${drawn} of ${total} selected ${(correlationView() ? "gcn" : state.backbone).toUpperCase()} methods have plot entries`;
+    a.title = `Showing ${drawn} of ${total} ${(correlationView() ? "gcn" : state.backbone).toUpperCase()} methods in this study`;
     a.onclick = (ev) => { ev.preventDefault(); state.dataset = d.name; writeHash(); render(); };
     nav.appendChild(a);
   }
   const fam = $("families"); fam.innerHTML = "";
   for (const g of state.data.groups) {
+    const block = document.createElement("div");
+    block.className = "fam-block" + (state.hiddenGroups.has(g.id) ? " off" : "");
     const div = document.createElement("div");
-    div.className = "fam" + (state.hiddenGroups.has(g.id) ? " off" : "");
+    div.className = "fam";
     div.dataset.g = g.id;
-    // Each swatch opens the color picker; the row itself toggles the family.
+    // A right click on a swatch opens the color picker; a left click anywhere on the row toggles the family.
     const swatch = (id, title, color) => {
       const sw = document.createElement("span");
-      sw.className = "sw pick"; sw.style.background = color; sw.title = `${title}: click to change the color`;
-      sw.onclick = (ev) => openPicker(ev, id, title, color);
+      sw.className = "sw pick"; sw.style.background = color;
+      sw.title = `${title}: click to show or hide, right-click to change the color`;
+      sw.onclick = (ev) => { ev.stopPropagation(); if (ev.detail <= 1) toggleGroup(id); };
+      sw.oncontextmenu = (ev) => { ev.preventDefault(); openPicker(ev, id, title, color); };
       return sw;
     };
     div.appendChild(swatch(g.id, g.label, groupColor(g)));
-    div.appendChild(document.createTextNode(g.label));
-    const extra = g.id === "basics" ? [swatch("mean", "Mean alone", meanColor())]
-      : g.id === "mixture" ? MIXTURE_SHADES.map(m => swatch(m.id, m.label, shadeColor(m))) : [];
-    if (extra.length) {
-      const shades = document.createElement("span");
-      shades.className = "shades"; extra.forEach(sw => shades.appendChild(sw)); div.appendChild(shades);
-    }
+    const name = document.createElement("span");
+    name.textContent = g.label;
+    div.appendChild(name);
     // A plain click toggles; a double/triple click or a drag selects the text instead.
     let pending = null;
     div.onclick = (ev) => {
@@ -693,7 +1047,22 @@ function renderSidebar() {
       if (ev.detail > 1 || (!sel.isCollapsed && div.contains(sel.anchorNode))) return;
       pending = setTimeout(() => toggleGroup(g.id), 250);
     };
-    fam.appendChild(div);
+    block.appendChild(div);
+    const shades = g.id === "basics" ? [{ id: "mean", label: "Mean alone", color: meanColor() }]
+      : g.id === "mixture" ? MIXTURE_SHADES.filter(m =>
+        state.study?.category !== "Mixtures" || m.id !== "mixture:mean_residual")
+        .map(m => ({ id: m.id, label: m.label, color: shadeColor(m) })) : [];
+    for (const shade of shades) {
+      const sub = document.createElement("div");
+      sub.className = "fam-sub" + (state.hiddenGroups.has(shade.id) ? " off" : "");
+      sub.appendChild(swatch(shade.id, shade.label, shade.color));
+      const label = document.createElement("span");
+      label.textContent = shade.label;
+      sub.appendChild(label);
+      sub.oncontextmenu = (ev) => { ev.preventDefault(); openPicker(ev, shade.id, shade.label, shade.color); };
+      block.appendChild(sub);
+    }
+    fam.appendChild(block);
   }
 }
 function renderRounds() {
@@ -737,13 +1106,12 @@ function toggleGroup(id) {
 
 // ---- studies ------------------------------------------------------------------------------
 const methodKey = (c) => `${c.experiment}|${c.method}`;
-function methodVisible(c, ds) {
-  const key = methodKey(c);
-  if (state.methodOff.has(key)) return false;
-  return state.methodOn.has(key) || !state.study || state.study.allow(c, ds);
-}
-const methodShown = (c, ds) => onBackbone(c) &&
-  (correlationView() || (!state.hiddenGroups.has(c.group) && methodVisible(c, ds)));
+const methodSelected = (c, ds) => state.methodOn.has(methodKey(c)) || !state.study || state.study.allow(c, ds);
+const methodVisible = (c, ds) => !state.methodOff.has(methodKey(c)) && methodSelected(c, ds);
+const methodInScope = (c, ds) => onBackbone(c) && (correlationView() || methodSelected(c, ds));
+const colorFamily = (c) => c.mean_only && !state.study?.taxonomy ? "mean" : mixtureShade(c)?.id || c.group;
+const familyVisible = (c) => !state.hiddenGroups.has(c.group) && !state.hiddenGroups.has(colorFamily(c));
+const methodShown = (c, ds) => onBackbone(c) && (correlationView() || (familyVisible(c) && methodVisible(c, ds)));
 function labelOf(c) { return (state.study && state.study.label(c)) || c.label; }
 function renderMethods(ds) {
   const box = $("methods"); box.innerHTML = "";
@@ -766,11 +1134,12 @@ function renderLanding() {
   const grid = $("studyButtons"); grid.replaceChildren();
   const columns = new Map();
   for (const st of STUDIES) {
+    if (st.parent) continue;
     const b = document.createElement("button");
     const [, number, title] = st.title.match(/^Study (\d+) · (.*)$/) || [null, "∗", st.title];
     b.className = "study" + (st.id === "all" ? " all" : "");
-    b.innerHTML = `<span class="num" aria-hidden="true">${number}</span><b>${title}</b>` +
-      `<span class="rq">${st.rq}</span><span class="what">${st.what}</span>`;
+    b.innerHTML = (st.id === "all" ? "" : `<span class="num" aria-hidden="true">${number}</span>`) +
+      `<b>${title}</b><span class="rq">${st.rq}</span>` + (st.what ? `<span class="what">${st.what}</span>` : "");
     b.onclick = () => openStudy(st.id);
     if (!st.category) { grid.appendChild(b); continue; }
     if (!columns.has(st.category)) {
@@ -797,9 +1166,7 @@ async function openStudy(id, fromHash) {
   applyHashFilters(fromHash);
   document.body.classList.remove("landing");
   if (!fromHash || !fromHash.rounds) { state.rounds = st.rounds ? [...st.rounds] : [...ALL_ROUND_IDS]; renderRounds(); }
-  const available = listed().map(e => e.name);
-  const exps = !correlationView() && fromHash && fromHash.exp ? fromHash.exp.split(",").filter(Boolean)
-    : (st.exps || available).filter(n => available.includes(n));
+  const exps = !correlationView() && fromHash && fromHash.exp ? unpackExps(fromHash.exp) : studyDefault(st);
   await selectExperiments(exps.length ? exps : defaultExperiments());
 }
 
@@ -810,7 +1177,7 @@ function retentionY(v) {  // piecewise-linear retention axis (position in tick s
   if (v >= t[last]) return last + (v - t[last]) / RETENTION_STEP_ABOVE_100;
   for (let i = 1; i <= last; i++) if (v <= t[i]) return i - 1 + (v - t[i - 1]) / (t[i] - t[i - 1]);
 }
-const fmt = (s) => `${s.mean.toFixed(1)}±${s.sd.toFixed(1)}`;
+const barNumber = (value, key) => value.toFixed(key === FLOPS_KEY ? 2 : 1);
 // 95% two-sided Student t quantiles by degrees of freedom (n - 1).
 const T975 = [NaN, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160,
               2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086];
@@ -823,7 +1190,6 @@ const confidence = (s, n) => {  // 95% interval of the mean, or null below MIN_C
 };
 // The error bar spans the lowest to highest seed.
 const spanOf = (s) => ({ lo: s.min, hi: s.max });
-const spanLabel = (s) => fmt(s);
 const ciText = (s, n) => { const ci = confidence(s, n);
   return ci ? `95% CI [${ci.lo.toFixed(2)}, ${ci.hi.toFixed(2)}]` : `95% CI: needs ≥ ${MIN_CI_SEEDS} seeds`; };
 
@@ -851,10 +1217,23 @@ function render() {
   document.title = `${ds.title} · ${plotTitle} — MAGNet live`;
   setStatus();
   const groups = Object.fromEntries(state.data.groups.map(g => [g.id, g]));
-  // Methods whose mean test retention is not above 90% go to the right, faded; each side stays sorted by H3.
+  // Keep faded methods to the right, including when sorting by a different metric.
   const below = (c) => !isValid(c);
   $("studyNote").innerHTML = state.study && state.study.id !== "all"
-    ? `<b>${state.study.title}.</b> ${state.study.rq}` : "";
+    ? `<b>${state.study.title}.</b> ${state.study.rq}${state.study.note ? `<br>${state.study.note}` : ""}` : "";
+  if (state.study?.id === "4" || state.study?.parent === "4") {
+    const views = document.createElement("nav");
+    views.className = "study-views";
+    views.setAttribute("aria-label", "Study 4 comparisons");
+    for (const [id, label] of [["4", "Best of two categories"], ["red_green", "Top centrality + variation"]]) {
+      const link = document.createElement("a");
+      link.textContent = label;
+      link.href = "#" + new URLSearchParams({ study: id, ds: ds.name, bb: state.backbone, seeds: state.seeds });
+      if (state.study.id === id) link.setAttribute("aria-current", "page");
+      views.appendChild(link);
+    }
+    $("studyNote").appendChild(views);
+  }
   document.body.classList.toggle("correlation", correlationView());
   const weightsView = !!(state.study && state.study.view === "weights");
   document.body.classList.toggle("weights", weightsView);
@@ -875,21 +1254,24 @@ function render() {
   const nameOf = (method) => (ds.cells.find(m => m.method === method && !m.weights) || {}).label || method;
   const weightText = (c) => c.components.map(name => c.weights[name]).join("/");
   const pairOf = (c) => c.weights && c.components ? `${c.experiment}|${c.components.join("+")}` : null;
-  const cells = [];
-  for (const c of [...shown.filter(c => !below(c)), ...shown.filter(below)]) {
-    const last = cells[cells.length - 1];
-    if (last && pairOf(c) && pairOf(c) === pairOf(last) && below(c) === below(last)) last.merged.push(c);
-    else cells.push({ ...c, merged: [c] });
-  }
-  sortMethods(cells, true);
-  const firstBelow = cells.findIndex(below);
+  const groupsByRetention = retentionGroups(shown, c => c).map(group => {
+    const merged = [];
+    for (const c of group) {
+      const last = merged[merged.length - 1], pair = pairOf(c);
+      if (last && pair && pair === pairOf(last)) last.merged.push(c);
+      else merged.push({ ...c, merged: [c] });
+    }
+    sortMethods(merged);
+    return merged;
+  });
+  const [fadedCells, passingCells] = groupsByRetention;
+  const cells = [...passingCells, ...fadedCells];
+  const firstFaded = passingCells.length;
   const hiddenNotes = ds.hidden.filter(c => methodShown(c, ds)).map(c => `${c.label} (${c.reason}` +
     `${c.partial_note && !String(c.reason).includes(c.partial_note) ? "; " + c.partial_note : ""})`);
-  if (!state.hiddenPanels.has("flops")) {
-    const noFlops = shown.filter(c => !c.failed && c.metrics.flops == null);
-    if (noFlops.length) hiddenNotes.push(`no FLOPs reduction for ${noFlops.length} method(s): decomposed before the ` +
-      "25 Nov FLOP counter (it missed message passing, so those counts are not shown) or a related work not yet " +
-      "counted (python -m related_works.flops RUN)");
+  if (!state.hiddenPanels.has(FLOPS_KEY)) {
+    const noFlops = shown.filter(c => !c.failed && c.metrics[FLOPS_KEY] == null);
+    if (noFlops.length) hiddenNotes.push(`No measured training FLOPs ratio for ${noFlops.length} method(s)`);
   }
   const invalid = shown.filter(c => c.failed).map(c => `${c.label} [${c.experiment}]: ${c.error}`);
   $("hidden").textContent = [hiddenNotes.length ? "Not drawn: " + hiddenNotes.join("; ") + "." : "",
@@ -908,11 +1290,15 @@ function render() {
   const panels = tickedPanels(false);
   if (!panels.length) return;
   const n = cells.length;
-  const colorOf = (c) => c.mean_only ? meanColor() : mixtureShade(c) ? shadeColor(mixtureShade(c)) : groupColor(groups[c.group]);
-  const famOf = (c) => c.mean_only ? "mean" : (mixtureShade(c) || {}).id || c.group;
+  const colorOf = groupColorOf;
   const famLabel = (f) => f === "mean" ? "Mean alone"
     : (MIXTURE_SHADES.find(m => m.id === f) || {}).label || groups[f].label;
-  const fams = [...new Set(cells.map(famOf))];
+  const pointsByFamily = new Map();
+  cells.forEach((c, i) => {
+    const family = colorFamily(c);
+    if (!pointsByFamily.has(family)) pointsByFamily.set(family, []);
+    pointsByFamily.get(family).push([c, i]);
+  });
   const legendOrder = ["mean", ...state.data.groups.flatMap(g =>
     g.id === "mixture" ? [g.id, ...MIXTURE_SHADES.map(m => m.id)] : [g.id])];
   const PANEL_H = 190, GAP = 36, TOP = 72;
@@ -967,14 +1353,15 @@ function render() {
     } else if (percent) {
       Object.assign(yaxis, { range: [0, Math.max(100, 5 * Math.ceil(peak / 5))], dtick: 10 });
     } else {
-      const ref = key === "time_s" ? ds.reference_time_s : null;
+      const ref = key === FLOPS_KEY ? 1 : key === "time_s" ? ds.reference_time_s : null;
       const top = Math.max(peak || 1, ref || 0) * 1.45;
       Object.assign(yaxis, { range: [0, top] });
       if (ref != null) {
         shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, yref: "y" + ax, y0: ref, y1: ref,
-                      line: { color: "#111", width: 1.5, dash: "solid" } });
+                      line: key === FLOPS_KEY ? FLOPS_REFERENCE_LINE : { color: "#111", width: 1.5, dash: "solid" } });
       }
     }
+    if (key === FLOPS_KEY) yaxis.ticksuffix = "×";
     layout["yaxis" + ax] = yaxis;
     // Each panel draws its own method axis line (labels only under the bottom panel).
     layout["xaxis" + ax] = { anchor: "y" + ax, matches: p ? "x" : undefined, range: [-0.6, n - 0.4],
@@ -992,8 +1379,8 @@ function render() {
                          y: (yaxis.domain[0] + yaxis.domain[1]) / 2, showarrow: false, textangle: p === 0 ? -90 : 0,
                          font: { size: p === 0 ? 11 : 14, color: "#b00020" }, hovertext: `${c.label}: ${c.error}` });
     });
-    for (const fam of fams) {
-      const pts = cells.map((c, i) => [c, i]).filter(([c]) => famOf(c) === fam && c.metrics[key]);
+    for (const [fam, points] of pointsByFamily) {
+      const pts = points.filter(([c]) => c.metrics[key]);
       if (!pts.length) continue;
       const y = [], err = [], errMinus = [], line = [], hover = [], opac = [];
       for (const [c] of pts) {
@@ -1029,17 +1416,17 @@ function render() {
         const inside = percent && barPx >= 62;
         const dark = isLight(colorOf(c)) || below(c);
         annotations.push({
-          text: spanLabel(s), x: i, xref: "x" + ax, yref: "y" + ax, textangle: -90, showarrow: false,
+          text: `${barNumber(s.mean, key)}±${barNumber(s.sd, key)}`, x: i, xref: "x" + ax, yref: "y" + ax, textangle: -90, showarrow: false,
           y: inside ? base : tr(span.hi), yanchor: "bottom", yshift: 3, xanchor: "center",
           font: { size: 9, color: inside && !dark ? "#fff" : "#111" },
         });
       }
     }
   });
-  if (firstBelow > 0) {  // divider before the methods under 90% test retention
-    shapes.push({ type: "line", xref: "x", yref: "paper", x0: firstBelow - 0.5, x1: firstBelow - 0.5, y0: 0, y1: 1,
+  if (firstFaded > 0 && firstFaded < cells.length) {
+    shapes.push({ type: "line", xref: "x", yref: "paper", x0: firstFaded - 0.5, x1: firstFaded - 0.5, y0: 0, y1: 1,
                   line: { color: "#888", width: 1, dash: "dot" } });
-    annotations.push({ text: "test retention < 90% →", xref: "x", yref: "paper", x: firstBelow - 0.5, y: 1,
+    annotations.push({ text: "test retention ≤ 90% →", xref: "x", yref: "paper", x: firstFaded - 0.5, y: 1,
                        xanchor: "left", yanchor: "bottom", xshift: 4, showarrow: false, font: { size: 11, color: "#666" } });
   }
   // Legend-only entries for the guide lines and the frame.
@@ -1058,9 +1445,9 @@ function render() {
 
 
 // ---- shared by studies 6 and 7: a grid of small bar panels, one row per metric, one column per item --------
-const GRID_ORDER = ["h3", "acc_ret", "compression", "overlap", "model_compression", "flops", "time_s"];  // H3 first
+const GRID_ORDER = ["h3", "acc_ret", "compression", "overlap", "model_compression", FLOPS_KEY, "time_s"];  // H3 first
 const SHORT_TITLES = { time_s: "Train time (s) ↓", acc_ret: "Test retention (%) ↑", compression: "Module compression (%) ↑",
-                       model_compression: "Model compression (%) ↑", flops: "FLOPs reduction (%) ↑", overlap: "Overlap (%) ↓",
+                       model_compression: "Model compression (%) ↑", overlap: "Overlap (%) ↓",
                        h3: "H3 ↑ (harmonic mean of retention, compression, 100 − overlap)" };
 
 function plotConfig(filename) {
@@ -1069,11 +1456,10 @@ function plotConfig(filename) {
     toImageButtonOptions: { format: "svg", filename } };
 }
 
-function sortMethods(methods, groupByRetention = false) {
+function sortMethods(methods) {
   if (!plotSort) return;
   const { key, direction } = plotSort;
   methods.sort((a, b) => {
-    if (groupByRetention && isValid(a) !== isValid(b)) return isValid(a) ? -1 : 1;
     const av = a.metrics[key]?.mean, bv = b.metrics[key]?.mean;
     if (!Number.isFinite(av)) return Number.isFinite(bv) ? 1 : 0;
     if (!Number.isFinite(bv)) return -1;
@@ -1113,6 +1499,11 @@ function tickedPanels(ordered) {
 // ``columns``: [{ header, color, slots: [{ m (has metrics and seeds, or null), tick, bottomTick, color, opacity,
 // frame (outline width), hover(key, title) }] }]. ``o.line(column, key)``: an extra { y, line } per panel, or null.
 function drawGrid(panels, columns, o) {
+  columns = columns.map(col => {
+    const [faded, remaining] = retentionGroups(col.slots, slot => slot.m);
+    const divider = faded.length && remaining.some(slot => slot.m) ? remaining.length - 0.5 : null;
+    return { ...col, slots: [...remaining, ...faded], divider };
+  });
   const GAP = 46, COL_GAP = 0.04, nr = panels.length, nc = columns.length;
   const height = o.top + o.bottom + nr * o.panelH + (nr - 1) * GAP, inner = height - o.top - o.bottom;
   const width = Math.max($("plot").clientWidth || 900, o.colPx * nc + 60);
@@ -1135,7 +1526,8 @@ function drawGrid(panels, columns, o) {
     if (!vals.length) return;
     let lo = Math.min(...vals), hi = Math.max(...vals);
     if (key === "acc_ret") { lo = Math.min(lo, state.data.retention_floor); hi = Math.max(hi, 100); }
-    const pad = Math.max((hi - lo) * 0.15, percent ? 1 : 5);
+    if (key === FLOPS_KEY) { lo = 0; hi = Math.max(hi, 1); }
+    const pad = Math.max((hi - lo) * 0.15, key === FLOPS_KEY ? 0.05 : percent ? 1 : 5);
     // Retention keeps one fixed range on every dataset; other metrics fit their data, with headroom for labels.
     const yRange = key === "acc_ret" ? [...RETENTION_AXIS] : [Math.max(0, lo - pad), hi + pad * 1.6];
     columns.forEach((col, c) => {
@@ -1145,6 +1537,15 @@ function drawGrid(panels, columns, o) {
         tickfont: { size: 10 }, fixedrange: true, linecolor: "#444", ticks: "outside", ticklen: 3, zeroline: false };
       layout["yaxis" + ax] = { domain: [Math.max(0, bottom), Math.min(1, top)], anchor: "x" + ax, range: yRange,
         gridcolor: "#ececec", zeroline: false, linecolor: "#444", ticks: "outside", ticklen: 3, fixedrange: true, automargin: true };
+      if (key === FLOPS_KEY) {
+        layout["yaxis" + ax].ticksuffix = "×";
+        hline(ax, 1, FLOPS_REFERENCE_LINE);
+      }
+      if (col.divider !== null) {
+        shapes.push({ type: "line", xref: "x" + ax, yref: "y" + ax + " domain",
+                      x0: col.divider, x1: col.divider, y0: 0, y1: 1,
+                      line: { color: "#888", width: 1, dash: "dot" } });
+      }
       if (c === 0) {
         let name = SHORT_TITLES[key] || title;
         if (key === "acc_ret") name = retentionTitle(name, columns.flatMap(column => column.slots.map(slot => slot.m)));
@@ -1168,7 +1569,7 @@ function drawGrid(panels, columns, o) {
         hovertext: pts.map(s => s.hover(key, title)), hoverinfo: "text",
       });
       pts.forEach((s, k) => annotations.push({
-        text: mean(s).toFixed(1) + (spans[k].few ? "<sup>n<3</sup>" : ""), x: s.i, xref: "x" + ax, yref: "y" + ax,
+        text: barNumber(mean(s), key) + (spans[k].few ? "<sup>n<3</sup>" : ""), x: s.i, xref: "x" + ax, yref: "y" + ax,
         y: spans[k].hi, yanchor: "bottom", yshift: 2, showarrow: false, font: { size: 9, color: "#111" } }));
     });
   });
@@ -1178,7 +1579,7 @@ function drawGrid(panels, columns, o) {
 }
 
 const groupColorOf = (c) => {
-  if (c.mean_only) return meanColor();
+  if (colorFamily(c) === "mean") return meanColor();
   if (mixtureShade(c)) return shadeColor(mixtureShade(c));
   const g = state.data.groups.find(g => g.id === c.group);
   return g ? groupColor(g) : "#888";
@@ -1218,7 +1619,7 @@ function weightPairs(ds) {
   }
   for (const c of ds.hidden) {
     const info = pairInfo(c);
-    if (!info || !onBackbone(c) || state.hiddenGroups.has(c.group)) continue;
+    if (!info || !onBackbone(c) || !familyVisible(c)) continue;
     const pair = pairs.get(info.key);
     if (pair) pair.pending.push(info.w);
     else waitingPairs.add(`${info.title} (${c.experiment})`);
@@ -1526,7 +1927,7 @@ window.addEventListener("hashchange", () => {
   document.body.classList.remove("landing");
   applyHashFilters(h);
   state.dataset = h.ds;
-  if (h.exp !== null && h.exp !== state.exps.join(",")) selectExperiments(h.exp.split(",").filter(Boolean));
+  if (h.exp !== null && !sameSet(unpackExps(h.exp), state.exps)) selectExperiments(unpackExps(h.exp));
   else if (viewChanged || seedChanged || roundsChanged) fetchExperiment(true);
   else render();
 });
@@ -1556,6 +1957,14 @@ let resizeTimer;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 200); });
 
 (async function start() {
+  const datasetView = document.documentElement.classList.contains("dataset-view");
+  if (datasetView || document.documentElement.classList.contains("structure-view")) {
+    const refresh = () => loadStructureStudy({ table: datasetView });
+    if (!datasetView) $("structureRefresh").onclick = refresh;
+    await refresh();
+    if (!published) setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
+    return;
+  }
   if (published) {
     try {
       const response = await fetch("./results.json", { cache: "no-cache" });
@@ -1587,7 +1996,7 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
   renderLanding();
   if (h.study) await openStudy(h.study, h);
   else if (h.exp !== null) { document.body.classList.remove("landing"); state.dataset = h.ds; applyHashFilters(h);
-                    await selectExperiments(defaultExperiments(h.exp.split(","))); }
+                    await selectExperiments(defaultExperiments(unpackExps(h.exp))); }
   else showLanding();
   if (!published) setInterval(() => {
     if (!document.hidden && !document.body.classList.contains("landing")) fetchExperiment(false);
