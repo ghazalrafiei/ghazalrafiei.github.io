@@ -105,7 +105,7 @@
   #landing { max-width: 1320px; margin: 36px auto 60px; }
   #landing h1 { font-size: 24px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 6px; }
   #landing .note { margin: 0; }
-  #landing .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+  #landing .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
   #landing .study-column { display: flex; flex-direction: column; gap: 10px; }
   #landing .study-column h2 { margin: 0 0 2px; font-size: 13px; color: var(--ink); }
   #landing button.study { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; align-items: start;
@@ -163,8 +163,6 @@
   #studyNote { background: #f3f6fa; border: 1px solid #dbe4ef; border-radius: 6px; padding: 6px 10px; margin: 6px 0;
                max-width: 1100px; }
   #studyNote:empty { display: none; }
-  #studyNote .study-views { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  #studyNote .study-views a[aria-current="page"] { background: var(--accent); color: #fff; }
   #methods { max-height: 300px; overflow-y: auto; }
   #methods label { display: flex; gap: 6px; align-items: baseline; margin: 1px 0; cursor: pointer; font-size: 12px; }
   #methods .exp { color: var(--muted); font-size: 11px; margin-left: auto; white-space: nowrap; }
@@ -182,6 +180,7 @@
   #running .phase-decomposing .bar span { background: #54A24B; }
   body.weights #barNote, body:not(.weights) #weightNote, body:not(.weights) #weightTable { display: none; }
   body.roundsview #barNote, body:not(.roundsview) #roundNote { display: none; }
+  body.subtasksview #barNote { display: none; }
   body.correlation #barNote, body.correlation .other-study-controls, body:not(.correlation) #correlationNote { display: none; }
   #weightTable table { border-collapse: collapse; margin: 6px 0 18px; font-variant-numeric: tabular-nums; }
   #weightTable caption { text-align: left; font-weight: 700; padding: 4px 0; }
@@ -242,14 +241,11 @@
 <div id="resizer" title="Drag to resize; double-click to reset"></div>
 <main>
   <div id="pageTools">
-    <button id="home" title="Back to the study list">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
-        <rect x="1.5" y="1.5" width="5" height="5" rx="1"/>
-        <rect x="9.5" y="1.5" width="5" height="5" rx="1"/>
-        <rect x="1.5" y="9.5" width="5" height="5" rx="1"/>
-        <rect x="9.5" y="9.5" width="5" height="5" rx="1"/>
+    <button id="home" title="Back to the monitor home">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.5 9 10 2.8 17.5 9M4.5 7.5v8a1 1 0 0 0 1 1h3v-5h3v5h3a1 1 0 0 0 1-1v-8"/>
       </svg>
-      Studies
+      Home
     </button>
     <button id="refresh" title="Fetch now">Refresh</button>
     <button id="snapshot" title="Download the displayed plot as interactive HTML">Export HTML</button>
@@ -262,7 +258,7 @@
   <div id="landing">
     <h1>MAGNet results</h1>
     <p id="snapshotDate" class="meta"></p>
-    <div class="note">Choose a study to open its plots. Use “Studies” to return here.</div>
+    <div class="note">Choose a study to open its plots. Use “Home” to return here.</div>
     <div class="grid" id="studyButtons"></div>
     <section class="resources" aria-labelledby="resourcesTitle">
       <h2 id="resourcesTitle">Results and statistics</h2>
@@ -442,7 +438,8 @@ const ALL_ROUND_IDS = ROUND_WEIGHTS.map((_w, i) => i);
 // ``allow(c, ds)`` picks the methods drawn by default; the left bar can change everything afterwards.
 const SINGLES = ["standard_singles", "standard_singles_reddit"];
 const STANDARD_SINGLE_GRIDS = [
-  ...SINGLES, "standard_singles_collab", "standard_singles_mnist", "standard_singles_cifar",
+  ...SINGLES, "moment_singles", "standard_singles_collab", "standard_singles_mnist", "standard_singles_cifar",
+  "taxonomy_fill_reddit", "taxonomy_fill_collab", "taxonomy_fill_mnist", "taxonomy_fill_cifar",
 ];
 const CATEGORY_PAIRS = "comb_h3_group_pairs";
 const RETENTION_MIXTURES = "comb_h3_retention";
@@ -479,11 +476,12 @@ const isCategoryMoran = (c, ds) => {
   const candidates = [...ds.cells, ...ds.hidden].filter(m => m.experiment === CATEGORY_PAIRS);
   return !candidates.length || candidates.some(m => m.components?.includes(c.components.find(method => method !== "moran")));
 };
-function mixturePreset(experiments, includes) {
+function mixturePreset(experiments, includes, baselines = []) {
   return {
     category: "Mixtures", exps: [...experiments, ...STANDARD_SINGLE_GRIDS], label: () => null, allow: () => true,
     scope: (c, ds) => includes(c, ds) || (STANDARD_SINGLE_GRIDS.includes(c.experiment) &&
-      [...ds.cells, ...ds.hidden].some(m => includes(m, ds) && m.components?.includes(c.method))),
+      [...ds.cells, ...ds.hidden].some(m => includes(m, ds) &&
+        (baselines.includes(c.method) || m.components?.includes(c.method)))),
   };
 }
 const STUDIES = [
@@ -513,23 +511,20 @@ const STUDIES = [
     rq: "Which structural information (node centrality, connected-node variation, graph filtering) gives the best " +
         "modules, and does a family consistently beat MODA's mean?",
     what: "All available standard standalone signatures, colored by the five taxonomy leaves",
-    note: "Higher-order summaries include standard deviation, skewness, and kurtosis. The saved standalone grids currently have results for standard deviation.",
+    note: "Higher-order summaries include standard deviation, skewness, and kurtosis.",
     taxonomy: true, scope: c => STANDARD_SINGLE_GRIDS.includes(c.experiment) && taxonomyLeaf(c),
     exps: STANDARD_SINGLE_GRIDS, allow: () => true, label: (c) => c.method === "mean" ? "MODA (mean)" : null },
   { id: "4", title: "Study 4 · Best of two categories",
     rq: "Does combining the validation H3 winners from two of the five taxonomy leaves improve modularization?",
     what: CATEGORY_LEAVES,
-    note: `${CATEGORY_LEAVES} The grid pairs one winner per leaf. Standard deviation is the available higher-order signature.`,
-    ...mixturePreset([CATEGORY_PAIRS, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES], isCategoryPair) },
+    note: `${CATEGORY_LEAVES} The grid pairs one winner per leaf and includes the additional top centrality and variation mixtures. Mean and minimum are standalone baselines.`,
+    ...mixturePreset([CATEGORY_PAIRS, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES],
+      (c, ds) => isCategoryPair(c, ds) || (isRedGreenMixture(c, ds) && !includesMoran(c)), ["mean", "min"]) },
   { id: "category_moran", title: "Study 10 · Category winners + Moran’s I",
     rq: "Does adding Moran’s I improve the strongest standalone signatures in each category?",
     what: "Fixed-weight pairs and standalone components, including the REDDIT5K top-five selection",
     note: `${CATEGORY_LEAVES} Coverage depends on the available runs. REDDIT5K uses its recorded top-five selection.`,
     ...mixturePreset([CATEGORY_PAIRS, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN], isCategoryMoran) },
-  { id: "red_green", parent: "4", title: "Study 4 · Top centrality + variation",
-    rq: "How do the leading centrality and connected-node variation signatures work together?",
-    what: "Includes the additional green candidates and the COLLAB, MNIST, and CIFAR runs",
-    ...mixturePreset(RED_GREEN_MIXTURES, (c, ds) => isRedGreenMixture(c, ds) && !includesMoran(c)) },
   { id: "h3_retention", title: "Study 12 · Best H3 + best retention",
     rq: "Does mixing the validation H3 winner with the best available retention winner improve the trade-off?",
     ...mixturePreset([RETENTION_MIXTURES], c => c.experiment === RETENTION_MIXTURES && !includesMoran(c)) },
@@ -574,8 +569,24 @@ const STUDIES = [
       (c.experiment === "mwt_best" && ds.cells.some(m =>
         m.experiment === "existing_pooling" && c.method === `mwt+${m.method}`)),
     label: (c) => ({ mwt: "MwT (mean)", nemo: "NeMo (mean)" })[c.method] },
+  // Subtask studies: serve.py ranks the methods (rank_subtask_cells) and scripts/subtask_compositions.py composes
+  // MODA's top five; related works already have their subtasks.
+  { id: "subtasks_top5", title: "Study 13 · Top five on subtasks", category: "Subtasks",
+    rq: "How do the five best MODA methods across all studies (by test H3) do when their modules are reused for " +
+        "k-class subtasks?",
+    what: "Ranked live by test H3 (≥ 90% retention first; a mixture pair once, at its best weight). Every plot of " +
+      "the other studies, per k-class subtask",
+    view: "subtasks", exps: null, allow: (c) => c.subtask_family === "MODA" && c.subtask_rank < 5,
+    label: () => null },
+  { id: "subtasks_related", title: "Study 14 · MODA vs related works on subtasks", category: "Subtasks",
+    rq: "On k-class subtasks, how does MODA's best method compare with the best method of each related work?",
+    what: "The test-H3 winner of MODA (all studies), GradSplitter, INCITE, MwT and NeMo, ranked live. Every plot " +
+      "of the other studies, per k-class subtask",
+    view: "subtasks", exps: null, allow: (c) => c.subtask_rank === 0,
+    label: (c) => c.subtask_family === "MODA" ? `MODA (${c.label})` : c.label },
 ];
-const studyById = (id) => STUDIES.find(st => st.id === (id === "reddit_moran" ? "category_moran" : id)) || null;
+const STUDY_ALIASES = new Map([["reddit_moran", "category_moran"], ["red_green", "4"]]);
+const studyById = (id) => STUDIES.find(st => st.id === (STUDY_ALIASES.get(id) || id)) || null;
 const correlationView = () => state.study?.view === "correlation";
 const experimentLabel = (name) => state.study?.experimentLabels?.[name] || name;
 
@@ -967,7 +978,8 @@ async function fetchExperiment(force) {
     }
     const url = `/api/experiment?name=${encodeURIComponent(state.exps.join(","))}&seeds=${state.seeds}` +
       (allRounds() ? "" : `&rounds=${state.rounds.join(",")}`) +
-      (state.study?.view === "rounds" ? "&by_round=1" : "");
+      (state.study?.view === "rounds" ? "&by_round=1" : "") +
+      (state.study?.view === "subtasks" ? "&subtasks=1" : "");
     const headers = (!force && state.etag && state.etagUrl === url) ? { "If-None-Match": state.etag } : {};
     const [response] = await Promise.all([fetch(url, { headers, cache: "no-cache" }), loadPlotly()]);
     if (request !== resultsRequest) return;
@@ -1134,7 +1146,6 @@ function renderLanding() {
   const grid = $("studyButtons"); grid.replaceChildren();
   const columns = new Map();
   for (const st of STUDIES) {
-    if (st.parent) continue;
     const b = document.createElement("button");
     const [, number, title] = st.title.match(/^Study (\d+) · (.*)$/) || [null, "∗", st.title];
     b.className = "study" + (st.id === "all" ? " all" : "");
@@ -1221,25 +1232,14 @@ function render() {
   const below = (c) => !isValid(c);
   $("studyNote").innerHTML = state.study && state.study.id !== "all"
     ? `<b>${state.study.title}.</b> ${state.study.rq}${state.study.note ? `<br>${state.study.note}` : ""}` : "";
-  if (state.study?.id === "4" || state.study?.parent === "4") {
-    const views = document.createElement("nav");
-    views.className = "study-views";
-    views.setAttribute("aria-label", "Study 4 comparisons");
-    for (const [id, label] of [["4", "Best of two categories"], ["red_green", "Top centrality + variation"]]) {
-      const link = document.createElement("a");
-      link.textContent = label;
-      link.href = "#" + new URLSearchParams({ study: id, ds: ds.name, bb: state.backbone, seeds: state.seeds });
-      if (state.study.id === id) link.setAttribute("aria-current", "page");
-      views.appendChild(link);
-    }
-    $("studyNote").appendChild(views);
-  }
   document.body.classList.toggle("correlation", correlationView());
   const weightsView = !!(state.study && state.study.view === "weights");
   document.body.classList.toggle("weights", weightsView);
   const roundView = !!(state.study && state.study.view === "rounds");
   document.body.classList.toggle("roundsview", roundView);
-  $("sortControl").hidden = weightsView || correlationView();
+  const subtaskView = state.study?.view === "subtasks";
+  document.body.classList.toggle("subtasksview", subtaskView);
+  $("sortControl").hidden = weightsView || subtaskView || correlationView();
   $("sortMetric").value = plotSort?.key || "";
   if (correlationView()) return correlationStudy?.renderCorrelation(ds, {
     data: correlationStudy.data, plot: $("plot"), notice: $("hidden"), config: plotConfig(`correlation_${ds.name}_gcn`),
@@ -1247,6 +1247,7 @@ function render() {
   renderMethods(ds);
   if (weightsView) return renderWeights(ds, bbName);
   if (roundView) return renderRoundView(ds, bbName);
+  if (subtaskView) return renderSubtasks(ds, bbName);
   const shown = ds.cells.filter(c => methodShown(c, ds))
     .map(c => ({ ...c, label: labelOf(c) }));
   // Fixed-weight mixtures of one pair that end up next to each other are drawn as one bar: the first (highest H3)
@@ -1766,6 +1767,134 @@ function renderRoundView(ds, bbName) {
     filename: `${state.data.name}_${ds.name}_rounds`,
     line: (_col, key) => key === "time_s" && ds.reference_time_s != null
       ? { y: ds.reference_time_s, line: { color: "#111", width: 1.2 } } : null });
+}
+
+// ---- subtask studies: modules reused for k-class subtasks (laid out like MODA's reuse figures) -------------------
+const SUBTASK_FAMILIES = ["GradSplitter", "INCITE", "MwT", "NeMo", "MODA"];
+// Methods keep their family's color (groupColorOf); methods sharing one (e.g. the related works) differ by hatching.
+const SUBTASK_PATTERNS = ["", "/", "x", ".", "\\", "+", "-", "|"];
+const SIZE_TICKS = [1, 2.5, 5, 10, 20, 40, 80, 160, 320, 640, 1280, 2560, 5120, 10240];
+const darker = (hex, f = 0.62) => "#" + [1, 3, 5].map(i =>
+  Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
+// A fixed-weight mixture as "x + y (w1/w2)" with its components' labels, like the H3 plot's merged pairs.
+function subtaskLabel(c, ds) {
+  if (!c.weights || !c.components) return labelOf(c);
+  const name = (method) => [...ds.cells, ...ds.hidden].find(m => m.method === method && !m.weights)?.label || method;
+  return `${c.components.map(name).join(" + ")} (${c.components.map(m => c.weights[m]).join("/")})`;
+}
+const barMarker = (c) => ({ color: c.color, line: { color: "#555", width: 0.6 },
+  pattern: { shape: c.pattern, fillmode: "overlay", fgcolor: isLight(c.color) ? "#333" : "#fff", size: 6, solidity: 0.3 } });
+function renderSubtasks(ds, bbName) {
+  $("weightTable").innerHTML = "";
+  const related = state.study.id === "subtasks_related";
+  const order = (c) => related ? SUBTASK_FAMILIES.indexOf(c.subtask_family) * 1000 + (c.subtask_rank ?? 999)
+    : (c.subtask_family === "MODA" ? 0 : 1000) + (c.subtask_rank ?? 999);
+  const shown = ds.cells.filter(c => methodShown(c, ds)).sort((a, b) => order(a) - order(b));
+  const used = new Map();  // color -> methods drawn with it so far
+  const methods = shown.filter(c => c.subtasks?.length).map(c => {
+    const color = groupColorOf(c), n = used.get(color) || 0;
+    used.set(color, n + 1);
+    return { ...c, label: subtaskLabel(c, ds), color, pattern: SUBTASK_PATTERNS[n % SUBTASK_PATTERNS.length] };
+  });
+  const missing = shown.filter(c => !c.subtasks?.length).map(labelOf);
+  const notes = [];
+  if (missing.length) notes.push(`No subtask results yet for ${missing.join(", ")}: run ` +
+    "scripts/subtask_compositions.py (restart live_plots/serve.py if the server predates the subtask studies).");
+  if (methods.some(c => c.subtask_family !== "MODA"))
+    notes.push("Related works record no FLOPs per subtask, so only MODA methods have FLOPs curves.");
+  if (methods.some(c => c.subtasks.some(s => !s.acc_ret)))
+    notes.push("Subtasks composed before the reference was scored per subtask have no retention or H3: rerun them.");
+  $("hidden").textContent = notes.join("  ");
+  if (!methods.length) {
+    Plotly.purge("plot");
+    $("plot").innerHTML = `<p class="note">No ticked ${bbName} method has subtask results on this dataset yet.</p>`;
+    return;
+  }
+  if ($("plot").querySelector("p.note")) $("plot").innerHTML = "";
+  const ks = [...new Set(methods.flatMap(c => c.subtasks.map(s => s.k)))].sort((a, b) => a - b);
+  const kText = ks.map(k => `${k}-class`);
+  const perK = (c, k, key) => c.subtasks.find(s => s.k === k)?.[key] || null;
+  // Rows: reuse accuracy with the original model (MODA's figure a), then every ticked plot of the other studies.
+  // Train time, training FLOPs, module compression and overlap do not depend on k: every subtask shows the run's value.
+  const SAME = "  ·  the same for every subtask";
+  const rows = [{ key: "acc", title: "Reuse accuracy (%) ↑", value: (c, k) => perK(c, k, "acc") },
+    ...tickedPanels(false).map(([key, title]) => ({
+      key, title: key === "model_compression" ? "Composed model size (bars) and FLOPs (curves), % of the original ↓  ·  log scale"
+        : ["time_s", FLOPS_KEY, "compression", "overlap"].includes(key) ? title + SAME : key === "h3" ? H3_TITLE : title,
+      value: ["acc_ret", "h3"].includes(key) ? (c, k) => perK(c, k, key)
+        : key === "model_compression" ? (c, k) => perK(c, k, "size") : (c) => c.metrics[key] || null }))];
+  const PANEL_H = 190, GAP = 52, TOP = 96, BOTTOM = 70;
+  const height = TOP + BOTTOM + rows.length * PANEL_H + (rows.length - 1) * GAP, inner = height - TOP - BOTTOM;
+  const traces = [], annotations = [], shapes = [];
+  const layout = { height, width: Math.max($("plot").clientWidth || 900, 120 * ks.length + 140), barmode: "group",
+    bargap: 0.22, bargroupgap: 0.04, margin: { l: 64, r: 16, t: TOP, b: BOTTOM }, plot_bgcolor: "#fff",
+    hovermode: "closest", font: { family: "Helvetica, Arial, sans-serif", size: 11 },
+    // Above the first row's title.
+    legend: { orientation: "h", x: 0, y: 1 + 30 / (height - TOP - BOTTOM), yanchor: "bottom", font: { size: 11 } } };
+  const seedsAt = (c, k) => c.subtasks.find(s => s.k === k)?.n;
+  rows.forEach((row, r) => {
+    const ax = r === 0 ? "" : String(r + 1), top = 1 - (r * (PANEL_H + GAP)) / inner, bottom = top - PANEL_H / inner;
+    const log = row.key === "model_compression";
+    const values = methods.flatMap(c => ks.flatMap(k => { const v = row.value(c, k); return v ? [v.min, v.max] : []; }));
+    if (log) values.push(...methods.flatMap(c => ks.map(k => perK(c, k, "flops")?.mean)).filter(v => v > 0));
+    let lo = Math.min(...values), hi = Math.max(...values);
+    if (row.key === "acc_ret") { lo = Math.min(lo, state.data.retention_floor); hi = Math.max(hi, 100); }
+    if (row.key === FLOPS_KEY) { lo = 0; hi = Math.max(hi, 1); }
+    const percent = row.key !== "time_s" && row.key !== FLOPS_KEY;
+    const pad = Math.max((hi - lo) * 0.12, percent ? 1 : 0.05);
+    const yaxis = { domain: [Math.max(0, bottom), Math.min(1, top)], anchor: "x" + ax, gridcolor: "#ececec", zeroline: false,
+      linecolor: "#444", ticks: "outside", ticklen: 3, fixedrange: true, automargin: true };
+    if (log) {
+      const floor = Math.min(...values.filter(v => v > 0)) / 1.6, ceil = hi * 1.6;
+      let tickvals = SIZE_TICKS.filter(v => v >= floor && v <= ceil);
+      // A narrow range (every size near 100%) gets every 10% instead of MODA's doubling ticks.
+      if (tickvals.length < 3) tickvals = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 150, 200].filter(v => v >= floor && v <= ceil);
+      Object.assign(yaxis, { type: "log", range: [Math.log10(floor), Math.log10(ceil)], tickvals });
+    } else {
+      yaxis.range = [row.key === "acc" ? 0 : Math.max(0, lo - pad), row.key === "acc" ? 100 : hi + pad];
+    }
+    layout["yaxis" + ax] = yaxis;
+    layout["xaxis" + ax] = { domain: [0, 1], anchor: "y" + ax, linecolor: "#444", ticks: "outside", ticklen: 3,
+      fixedrange: true, tickfont: { size: 10 }, type: "category",
+      ...(r === rows.length - 1 ? { title: { text: "<b>Sub-task type</b>", standoff: 6 } } : {}) };
+    annotations.push({ text: `<b>${row.title}</b>`, xref: "paper", yref: "y" + ax + " domain", x: 0, y: 1,
+      xanchor: "left", yanchor: "bottom", yshift: 4, showarrow: false, font: { size: 12 } });
+    const hline = (y, line) => shapes.push({ type: "line", xref: "x" + ax + " domain", x0: 0, x1: 1, yref: "y" + ax,
+                                             y0: y, y1: y, line });
+    if (row.key === "acc_ret") hline(state.data.retention_floor, { color: "#b00020", width: 1, dash: "dot" });
+    if (row.key === FLOPS_KEY) hline(1, FLOPS_REFERENCE_LINE);
+    for (const c of methods) {
+      const stats = ks.map(k => row.value(c, k)), base = log ? 0 : yaxis.range[0];
+      traces.push({ type: "bar", name: c.label, legendgroup: c.label, showlegend: r === 0, xaxis: "x" + ax, yaxis: "y" + ax,
+        x: kText, y: stats.map(s => s ? (log ? s.mean : s.mean - base) : null), ...(log ? {} : { base }),
+        marker: barMarker(c), hoverinfo: "text",
+        hovertext: stats.map((s, i) => s ? `<b>${c.label}</b> · ${kText[i]} (r${c.round})<br>` +
+          statsText(row.title.split("  ·")[0], s, seedsAt(c, ks[i]) || c.seeds.length) : ""),
+        error_y: { type: "data", symmetric: false, color: "#222", thickness: 1, width: 2,
+          array: stats.map(s => s ? s.max - s.mean : 0), arrayminus: stats.map(s => s ? s.mean - Math.max(s.min, base) : 0) } });
+    }
+    if (row.key === "acc") {
+      // The original model on the same subtasks: the related works' shared original model, else the standard
+      // reference the first MODA method's retention divides by.
+      const source = methods.find(c => c.subtask_family !== "MODA") || methods[0];
+      const name = source.subtask_family !== "MODA" ? "Original model" : "Reference model";
+      traces.push({ type: "scatter", mode: "lines+markers", name, x: kText, xaxis: "x" + ax, yaxis: "y" + ax,
+        y: ks.map(k => perK(source, k, "ref_acc")?.mean ?? null), hoverinfo: "text",
+        hovertext: ks.map((k, i) => { const s = perK(source, k, "ref_acc");
+          return s ? `<b>${name}</b> · ${kText[i]}<br>${statsText("Accuracy", s, seedsAt(source, k))}` : ""; }),
+        line: { color: "#444", dash: "dash", width: 1.4 }, marker: { symbol: "diamond", size: 9, color: "#444" } });
+    }
+    if (log) for (const c of methods) {
+      if (!ks.some(k => perK(c, k, "flops"))) continue;
+      traces.push({ type: "scatter", mode: "lines+markers", name: `${c.label} FLOPs`, legendgroup: c.label, showlegend: false,
+        x: kText, xaxis: "x" + ax, yaxis: "y" + ax, y: ks.map(k => perK(c, k, "flops")?.mean ?? null), hoverinfo: "text",
+        hovertext: ks.map((k, i) => { const s = perK(c, k, "flops");
+          return s ? `<b>${c.label}</b> · ${kText[i]}<br>${statsText("Composed FLOPs (%)", s, seedsAt(c, k))}` : ""; }),
+        line: { color: darker(c.color), dash: "dash", width: 1.4 }, marker: { symbol: "circle", size: 6, color: darker(c.color) } });
+    }
+  });
+  layout.annotations = annotations; layout.shapes = shapes;
+  Plotly.react("plot", traces, layout, plotConfig(`${state.study.id}_${ds.name}_${state.backbone}`));
 }
 
 // ---- jobs running now ----------------------------------------------------------------------
