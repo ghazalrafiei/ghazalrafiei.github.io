@@ -123,15 +123,18 @@
   #landing button.study.all .rq { grid-column: 1; }
   #landing .resources { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
   #landing .resources h2 { margin: 0 0 10px; font-size: 13px; color: var(--ink); }
-  #landing .resource-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-                             gap: 18px; max-width: 660px; }
+  #landing .resource-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+                             gap: 18px; max-width: 990px; }
   #landing .resource-card { display: grid; align-content: center; min-height: 90px; padding: 14px 16px;
                             border: 1px solid var(--line); border-radius: 10px; background: #fff;
                             margin: 0; color: var(--ink); text-decoration: none; }
   #landing .resource-card:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(76,120,168,.14); }
   #landing .resource-card strong { font-size: 16px; font-weight: 650; }
   #landing .resource-card span { margin-top: 4px; color: var(--muted); }
-  @media (max-width: 1080px) { #landing .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1080px) {
+    #landing .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #landing .resource-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 570px) { #landing :is(.grid, .resource-links) { grid-template-columns: 1fr; } }
   #datasetStatus, #structureStudy { display: none; max-width: 1320px; margin: 36px auto 60px; }
   .dataset-view #datasetStatus { display: block; }
@@ -261,12 +264,14 @@
     <div class="note">Choose a study to open its plots. Use “Home” to return here.</div>
     <div class="grid" id="studyButtons"></div>
     <section class="resources" aria-labelledby="resourcesTitle">
-      <h2 id="resourcesTitle">Results and statistics</h2>
+      <h2 id="resourcesTitle">Results and analysis</h2>
       <nav class="resource-links" aria-labelledby="resourcesTitle">
         <a class="resource-card" href="?view=datasets"><strong>Dataset statistics</strong>
           <span>Graph statistics, GCN setups, and classifier results</span></a>
         <a class="resource-card" href="?view=structure"><strong>Structure vs. features</strong>
           <span>Compare the original classifiers in a bar chart</span></a>
+        <a class="resource-card" href="#study=correlation"><strong>Correlation matrix</strong>
+          <span>Input correlations and test H3 differences for single signatures</span></a>
       </nav>
     </section>
   </div>
@@ -369,8 +374,8 @@
   </div>
   <div id="weightTable"></div>
   <div class="note" id="hidden"></div>
-  <div class="note footnote" id="barNote">Each method at its kept round rN (highest mean validation H3 with ≥ 90%
-    validation retention; * = provisional). Bars show test metrics averaged over finished seeds. Methods with test
+  <div class="note footnote" id="barNote">Each method at its kept round (highest mean validation H3 with ≥ 90%
+    validation retention; the round, its α/β/γ and a mixture's weights are in the hover box; * = provisional). Bars show test metrics averaged over finished seeds. Methods with test
     retention ≤ 90% are faded and grouped on the right. "&lt;90%": no round reached 90% validation retention.</div>
   <div class="note footnote" id="roundNote">One column per method, one bar per round (r0–r4 halve α/β/γ from 1/1/0.3;
     r5 = 1/1/1, r6 = 0.5/0.5/1). Framed: the kept round. Faded on the right: test retention ≤ 90%.</div>
@@ -438,14 +443,20 @@ const ALL_ROUND_IDS = ROUND_WEIGHTS.map((_w, i) => i);
 // ``allow(c, ds)`` picks the methods drawn by default; the left bar can change everything afterwards.
 const SINGLES = ["standard_singles", "standard_singles_reddit"];
 const STANDARD_SINGLE_GRIDS = [
-  ...SINGLES, "moment_singles", "standard_singles_collab", "standard_singles_mnist", "standard_singles_cifar",
+  ...SINGLES, "moment_singles", "moment_singles_coilrag", "standard_singles_collab", "standard_singles_mnist", "standard_singles_cifar",
   "taxonomy_fill_reddit", "taxonomy_fill_collab", "taxonomy_fill_mnist", "taxonomy_fill_cifar",
 ];
 const CATEGORY_PAIRS = "comb_h3_group_pairs";
+const CATEGORY_PAIRS_REDDIT = "comb_h3_group_pairs_reddit";
+const CATEGORY_PAIRS_LARGE = ["comb_h3_group_pairs_collab", "comb_h3_group_pairs_mnist",
+                              "comb_h3_group_pairs_cifar"];
+const CATEGORY_COMPLETION = "comb_h3_category_completion";
 const RETENTION_MIXTURES = "comb_h3_retention";
 const REDDIT_MORAN = "comb_h3_moran_top5";
 const RED_GREEN_MIXTURES = ["comb_h3_red_green", "comb_h3_red_green_collab", "comb_h3_red_green_mnist",
                             "comb_h3_red_green_rest", "comb_h3_red_green_rest_s41"];
+const ALL_MIXTURES = [CATEGORY_PAIRS, CATEGORY_PAIRS_REDDIT, CATEGORY_COMPLETION, ...CATEGORY_PAIRS_LARGE,
+                      ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN, "comb_h3_mean_residual"];
 const CATEGORY_LEAVES = "First-order summaries, higher-order summaries, extrema, node-centric descriptors, and connected-node variation.";
 const TAXONOMY_LEAVES = [
   { id: "taxonomy:first_order", label: "First-order summaries", color: "#4C78A8", test: c => ["mean", "sum"].includes(c.method) },
@@ -457,23 +468,45 @@ const TAXONOMY_LEAVES = [
   { id: "taxonomy:connected_variation", label: "Connected nodes variation", color: "#54A24B", test: c => c.group === "edge" },
 ];
 const taxonomyLeaf = c => TAXONOMY_LEAVES.find(leaf => leaf.test(c));
+const categoryWinner = (c, ds) => {
+  if (!STANDARD_SINGLE_GRIDS.includes(c.experiment) || c.backbone !== "gcn") return false;
+  const leaf = taxonomyLeaf(c);
+  if (!leaf) return false;
+  const eligible = [...ds.cells, ...ds.hidden].filter(m =>
+    STANDARD_SINGLE_GRIDS.includes(m.experiment) && m.backbone === "gcn" &&
+    taxonomyLeaf(m)?.id === leaf.id && !m.below_floor && !m.provisional &&
+    m.seeds?.length === 3 && Number.isFinite(m.validation_h3));
+  eligible.sort((a, b) => b.validation_h3 - a.validation_h3 || a.method.localeCompare(b.method));
+  return eligible[0] === c;
+};
+// Category-winner pairs reused from red/green or retention mixtures. Large datasets use the
+// red-green grid's non-Moran pair (node-centric + connected variation); Reddit5K uses the
+// full leaf-winner grid in comb_h3_group_pairs_reddit.
 const CATEGORY_PAIR_REUSE = {
   enzymes: ["bridge_weighted", "moran"],
   imdbmulti: ["degree_weighted", "tv"],
   letter_low: ["harmonic_weighted", "feature_assortativity"],
   letter_med: ["harmonic_weighted", "feature_assortativity"],
+  letter_high: ["harmonic_weighted", "feature_assortativity"],
+  collab: ["closeness_weighted", "tv"],
+  mnist: ["harmonic_weighted", "tv"],
+  cifar: ["pagerank_weighted", "tv"],
+  coilrag: ["closeness_weighted", "p_laplacian"],
 };
 const includesMoran = c => c.components?.includes("moran");
+const isGroupPairs = c => c.experiment === CATEGORY_PAIRS || c.experiment === CATEGORY_PAIRS_REDDIT ||
+  c.experiment === CATEGORY_COMPLETION || c.experiment.startsWith("comb_h3_group_pairs_") ||
+  c.experiment.startsWith("comb_h3_category_completion_");
 const isRedGreenMixture = (c, ds) => RED_GREEN_MIXTURES.includes(c.experiment) &&
   (c.experiment !== "comb_h3_red_green_rest_s41" || ds.name === "cifar");
-const isCategoryPair = (c, ds) => c.experiment === CATEGORY_PAIRS ||
+const isCategoryPair = (c, ds) => isGroupPairs(c) ||
   ((c.experiment === RETENTION_MIXTURES || isRedGreenMixture(c, ds)) && c.components?.length === 2 &&
     CATEGORY_PAIR_REUSE[ds.name]?.every(method => c.components.includes(method)));
 const isCategoryMoran = (c, ds) => {
   if (!includesMoran(c)) return false;
-  if (c.experiment === CATEGORY_PAIRS || c.experiment === REDDIT_MORAN) return true;
+  if (isGroupPairs(c) || c.experiment === REDDIT_MORAN) return true;
   if (c.experiment !== RETENTION_MIXTURES && !isRedGreenMixture(c, ds)) return false;
-  const candidates = [...ds.cells, ...ds.hidden].filter(m => m.experiment === CATEGORY_PAIRS);
+  const candidates = [...ds.cells, ...ds.hidden].filter(m => isGroupPairs(m));
   return !candidates.length || candidates.some(m => m.components?.includes(c.components.find(method => method !== "moran")));
 };
 function mixturePreset(experiments, includes, baselines = []) {
@@ -517,17 +550,14 @@ const STUDIES = [
   { id: "4", title: "Study 4 · Best of two categories",
     rq: "Does combining the validation H3 winners from two of the five taxonomy leaves improve modularization?",
     what: CATEGORY_LEAVES,
-    note: `${CATEGORY_LEAVES} The grid pairs one winner per leaf and includes the additional top centrality and variation mixtures. Mean and minimum are standalone baselines.`,
-    ...mixturePreset([CATEGORY_PAIRS, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES],
-      (c, ds) => isCategoryPair(c, ds) || (isRedGreenMixture(c, ds) && !includesMoran(c)), ["mean", "min"]) },
+    note: `${CATEGORY_LEAVES} The grid pairs one winner per leaf. Mean and minimum are standalone baselines.`,
+    ...mixturePreset([CATEGORY_PAIRS, CATEGORY_PAIRS_REDDIT, CATEGORY_COMPLETION, ...CATEGORY_PAIRS_LARGE, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES],
+      isCategoryPair, ["mean", "min"]) },
   { id: "category_moran", title: "Study 10 · Category winners + Moran’s I",
     rq: "Does adding Moran’s I improve the strongest standalone signatures in each category?",
     what: "Fixed-weight pairs and standalone components, including the REDDIT5K top-five selection",
     note: `${CATEGORY_LEAVES} Coverage depends on the available runs. REDDIT5K uses its recorded top-five selection.`,
-    ...mixturePreset([CATEGORY_PAIRS, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN], isCategoryMoran) },
-  { id: "h3_retention", title: "Study 12 · Best H3 + best retention",
-    rq: "Does mixing the validation H3 winner with the best available retention winner improve the trade-off?",
-    ...mixturePreset([RETENTION_MIXTURES], c => c.experiment === RETENTION_MIXTURES && !includesMoran(c)) },
+    ...mixturePreset([CATEGORY_PAIRS, CATEGORY_PAIRS_REDDIT, CATEGORY_COMPLETION, ...CATEGORY_PAIRS_LARGE, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN], isCategoryMoran) },
   { id: "5", title: "Study 5 · MODA's best signatures inside MwT", category: "Related works",
     rq: "Does structural information help MwT the way it helps MODA? MwT's mask generator pools each layer with " +
         "the dataset's three best MODA signatures instead of the mean.",
@@ -542,8 +572,17 @@ const STUDIES = [
     rq: "How does module quality change with the mixture weight?",
     what: "Weight sweeps and paired-seed differences from the single-signature controls",
     view: "weights",
-    ...mixturePreset([CATEGORY_PAIRS, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN],
-      (c, ds) => isRedGreenMixture(c, ds) || [CATEGORY_PAIRS, RETENTION_MIXTURES, REDDIT_MORAN].includes(c.experiment)) },
+    ...mixturePreset([CATEGORY_PAIRS, CATEGORY_PAIRS_REDDIT, CATEGORY_COMPLETION, ...CATEGORY_PAIRS_LARGE, ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN],
+      (c, ds) => isRedGreenMixture(c, ds) || isGroupPairs(c) ||
+        [RETENTION_MIXTURES, REDDIT_MORAN].includes(c.experiment)) },
+  { id: "all_mixtures", title: "Study 15 · All mixtures",
+    rq: "How do all recorded fixed-weight mixtures compare across datasets?",
+    what: "Every fixed-weight mixture and its available standalone components",
+    ...mixturePreset(ALL_MIXTURES, c => c.group === "mixture") },
+  { id: "learning_weights", title: "Study 17 · Learning signature weights", category: "Learning weights",
+    rq: "How do learned signed weights for a structural signature, mean, and Moran’s I affect modularization?",
+    what: "SWS and its non-negative, no straight-through gradient, and per-channel ablations across five datasets",
+    exps: ["signed_weighted_signature"], allow: () => true, label: () => null },
   { id: "7", title: "Study 7 · Rounds (α/β/γ) of a method", category: "Structural signatures",
     rq: "How does each round of the halving grid (and the extra rounds r5, r6) change a method's modules?",
     what: "Standard single signatures at every round, r0–r6, with the kept round framed",
@@ -556,7 +595,8 @@ const STUDIES = [
     label: () => null },
   { id: "all", title: "All experiments", category: "Overview", rq: "Browse every standard-model experiment and method.",
     exps: null, allow: () => true, label: () => null },
-  { id: "correlation", title: "Study 8 · Correlation matrix", category: "Overview",
+  // Opened from Results and analysis on the landing page, not listed with the numbered studies.
+  { id: "correlation", title: "Correlation matrix", landing: false,
     rq: "Do signatures with similar inputs produce similar test H3?",
     what: "Absolute input correlations and absolute test H3 differences for single signatures, by dataset",
     exps: [...SINGLES], view: "correlation" },
@@ -569,23 +609,34 @@ const STUDIES = [
       (c.experiment === "mwt_best" && ds.cells.some(m =>
         m.experiment === "existing_pooling" && c.method === `mwt+${m.method}`)),
     label: (c) => ({ mwt: "MwT (mean)", nemo: "NeMo (mean)" })[c.method] },
-  // Subtask studies: serve.py ranks the methods (rank_subtask_cells) and scripts/subtask_compositions.py composes
-  // MODA's top five; related works already have their subtasks.
-  { id: "subtasks_top5", title: "Study 13 · Top five on subtasks", category: "Subtasks",
-    rq: "How do the five best MODA methods across all studies (by test H3) do when their modules are reused for " +
+  // Subtask studies keep methods even before their subtasks/ results exist (note in the plot).
+  // Load only the grids that can contribute category winners / MODA ranks / related-work ranks —
+  // not every experiment (unknown arms used to crash the results API).
+  { id: "subtasks_categories", title: "Study 13 · Top of each category on subtasks", category: "Subtasks",
+    rq: "How does the validation winner of each taxonomy category do when its modules are reused for " +
         "k-class subtasks?",
-    what: "Ranked live by test H3 (≥ 90% retention first; a mixture pair once, at its best weight). Every plot of " +
-      "the other studies, per k-class subtask",
-    view: "subtasks", exps: null, allow: (c) => c.subtask_family === "MODA" && c.subtask_rank < 5,
+    what: "One standalone signature per taxonomy category, selected by mean validation H3 with at least 90% " +
+      "mean validation retention across three seeds; ordered by final full-composition H3",
+    view: "subtasks", exps: STANDARD_SINGLE_GRIDS, scope: categoryWinner, taxonomy: true, allow: () => true,
     label: () => null },
-  { id: "subtasks_related", title: "Study 14 · MODA vs related works on subtasks", category: "Subtasks",
+  { id: "subtasks_top5", title: "Study 14 · Top five on subtasks", category: "Subtasks",
+    rq: "How do MODA's five best methods do when their modules are reused for k-class subtasks?",
+    what: "MODA's five best methods across all studies, ranked by mean test H3 among methods with at least 90% " +
+      "mean test retention, per k-class subtask",
+    view: "subtasks", exps: [...STANDARD_SINGLE_GRIDS, ...ALL_MIXTURES],
+    allow: (c) => c.subtask_family === "MODA" && c.subtask_rank != null && c.subtask_rank < 5,
+    label: () => null },
+  { id: "subtasks_related", title: "Study 16 · MODA vs related works on subtasks", category: "Subtasks",
     rq: "On k-class subtasks, how does MODA's best method compare with the best method of each related work?",
     what: "The test-H3 winner of MODA (all studies), GradSplitter, INCITE, MwT and NeMo, ranked live. Every plot " +
       "of the other studies, per k-class subtask",
-    view: "subtasks", exps: null, allow: (c) => c.subtask_rank === 0,
+    view: "subtasks",
+    exps: [...STANDARD_SINGLE_GRIDS, ...ALL_MIXTURES, "related_works", "related_works_reddit"],
+    allow: (c) => c.subtask_rank === 0,
     label: (c) => c.subtask_family === "MODA" ? `MODA (${c.label})` : c.label },
 ];
-const STUDY_ALIASES = new Map([["reddit_moran", "category_moran"], ["red_green", "4"]]);
+const STUDY_ALIASES = new Map([["reddit_moran", "category_moran"], ["red_green", "4"],
+  ["subtasks_category", "subtasks_categories"]]);
 const studyById = (id) => STUDIES.find(st => st.id === (STUDY_ALIASES.get(id) || id)) || null;
 const correlationView = () => state.study?.view === "correlation";
 const experimentLabel = (name) => state.study?.experimentLabels?.[name] || name;
@@ -945,6 +996,97 @@ function scopeResults(data, study) {
   return { ...data, datasets, groups: study.taxonomy ? TAXONOMY_LEAVES : data.groups.filter(group => families.has(group.id)) };
 }
 
+// Bar views draw one weight per fixed-weight pair: the runner's rule, highest validation H3 among weights with at
+// least 90% validation retention (highest validation H3 overall when none pass). Views built on seeds, rounds,
+// weights or subtasks keep every weight and get no average.
+const VIEWS_WITH_EVERY_WEIGHT = new Set(["weights", "rounds", "subtasks", "correlation"]);
+// A fixed-weight pair is named after its components' single-signature labels, "x + y"; its weights and round are in
+// the hover box.
+function labelPairsByComponents(data) {
+  const labels = new Map(data.datasets.flatMap(ds => [...ds.cells, ...ds.hidden]
+    .filter(c => !c.weights).map(c => [c.method, c.label])));
+  const relabel = c => c.weights && c.components ? { ...c, label: c.components.map(m => labels.get(m) || m).join(" + ") } : c;
+  return { ...data, datasets: data.datasets.map(ds => ({ ...ds, cells: ds.cells.map(relabel), hidden: ds.hidden.map(relabel) })) };
+}
+const pairKey = c => c.weights && c.components && !c.failed ? `${c.backbone}|${[...c.components].sort().join("+")}` : null;
+const ranksAbove = (a, b) => { const i = a.findIndex((v, k) => v !== b[k]); return i >= 0 && a[i] > b[i]; };
+function keepBestWeights(data, study) {
+  if (VIEWS_WITH_EVERY_WEIGHT.has(study?.view)) return data;
+  const score = c => [c.validation_retention >= data.retention_floor, c.validation_h3 ?? -Infinity];
+  const datasets = data.datasets.map(ds => {
+    const best = new Map(), tried = new Map();
+    for (const c of ds.cells.filter(pairKey)) {
+      const key = pairKey(c);
+      tried.set(key, (tried.get(key) || 0) + 1);
+      if (!best.has(key) || ranksAbove(score(c), score(best.get(key)))) best.set(key, c);
+    }
+    const cells = ds.cells.filter(c => !pairKey(c) || best.get(pairKey(c)) === c)
+      .map(c => pairKey(c) ? { ...c, weights_tried: tried.get(pairKey(c)) } : c);
+    return { ...ds, cells };
+  });
+  return { ...data, datasets };
+}
+
+// "All datasets (avg)": each method's metrics averaged over the datasets the study shows it on, one entry per
+// dataset (all seeds finished first, then most seeds, then highest validation H3). A fixed-weight pair counts with
+// its best weight on each dataset (keepBestWeights runs first). Error bars span the lowest to highest dataset.
+const AVERAGE_DATASET = "all_ds_avg";
+function withDatasetAverage(data, study) {
+  if (VIEWS_WITH_EVERY_WEIGHT.has(study?.view)) return data;
+  const datasets = data.datasets.filter(ds => ds.cells.length);
+  const preference = c => [!c.provisional, c.seeds.length, c.validation_h3 ?? -Infinity];
+  const entries = new Map();  // method or pair -> [{ ds, cell, label }], one per dataset
+  for (const ds of datasets) {
+    const picked = new Map();
+    for (const cell of ds.cells.filter(c => !c.failed)) {
+      const names = pairKey(cell) ? [{ method: pairKey(cell), label: cell.label }] : cell.methods || [{ method: cell.method, label: cell.label }];
+      for (const { method, label } of names) {
+        if (!picked.has(method) || ranksAbove(preference(cell), preference(picked.get(method).cell))) {
+          picked.set(method, { ds, cell, label });
+        }
+      }
+    }
+    for (const [method, entry] of picked) entries.set(method, [...(entries.get(method) || []), entry]);
+  }
+  const summary = values => {
+    values = values.filter(Number.isFinite);
+    if (!values.length) return null;
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    const sd = values.length > 1 ? Math.sqrt(values.reduce((a, v) => a + (v - mean) ** 2, 0) / (values.length - 1)) : 0;
+    return { mean, sd, min: Math.min(...values), max: Math.max(...values) };
+  };
+  const cells = [...entries].map(([method, list]) => {
+    const keys = [...new Set(list.flatMap(e => Object.keys(e.cell.metrics)))];
+    const covered = new Set(list.map(e => e.ds.name));
+    return {
+      ...list[0].cell, method, label: list[0].label, methods: undefined, weights: undefined, weights_tried: undefined, dataset: AVERAGE_DATASET,
+      metrics: Object.fromEntries(keys.map(k => [k, summary(list.map(e => e.cell.metrics[k]?.mean))]).filter(([, s]) => s)),
+      per_seed: undefined, seeds: [], round: null, below_floor: false,
+      provisional: list.some(e => e.cell.provisional),
+      averaged: {
+        of: datasets.length,
+        missing: datasets.filter(ds => !covered.has(ds.name)).map(ds => ds.title),
+        below_floor: list.filter(e => !(e.cell.metrics.acc_ret?.mean > data.retention_floor)).length,
+        datasets: list.map(({ ds, cell }) => ({
+          title: ds.title, round: cell.round, h3: cell.metrics.h3?.mean, seeds: cell.seeds.length,
+          weight: cell.weights ? cell.components.map(m => cell.weights[m]).join("/") : null,
+          weights_tried: cell.weights_tried,
+        })),
+      },
+      validation_h3: summary(list.map(e => e.cell.validation_h3))?.mean,
+      validation_retention: summary(list.map(e => e.cell.validation_retention))?.mean,
+    };
+  }).sort((a, b) => (b.metrics.h3?.mean ?? -1) - (a.metrics.h3?.mean ?? -1));
+  if (!cells.length) return data;
+  const average = { name: AVERAGE_DATASET, title: "All datasets (avg)", cells, hidden: [], counts: {}, reference_time_s: null };
+  return { ...data, datasets: [...data.datasets, average] };
+}
+// One line per averaged dataset for the hover: weight (pairs), kept round with its α/β/γ, H3, seeds.
+const averagedText = (a) => a.datasets.map(d => `${d.title}: ` +
+  (d.weight ? `weight ${d.weight} (best of ${d.weights_tried}) · ` : "") +
+  `r${d.round} (α/β/γ ${ROUND_WEIGHTS[d.round]}) · H3 ${d.h3?.toFixed(1)} · ${d.seeds} seed${d.seeds === 1 ? "" : "s"}`).join("<br>") +
+  `<br>not run on: ${a.missing.length ? a.missing.join(", ") : "none"}`;
+
 async function fetchExperiment(force) {
   const request = ++resultsRequest;
   let source = "Results";
@@ -972,7 +1114,8 @@ async function fetchExperiment(force) {
       if (!Object.hasOwn(snapshot.results[state.exps[0]][state.seeds], state.rounds.join(","))) {
         state.rounds = state.study?.rounds || ALL_ROUND_IDS;
       }
-      state.data = scopeResults(snapshotExperiment(state.exps, state.seeds, state.rounds), state.study);
+      state.data = withDatasetAverage(keepBestWeights(scopeResults(labelPairsByComponents(
+        snapshotExperiment(state.exps, state.seeds, state.rounds)), state.study), state.study), state.study);
       render();
       return;
     }
@@ -986,7 +1129,8 @@ async function fetchExperiment(force) {
     state.fetchedAt = new Date();
     if (response.status === 304) { setStatus(); return; }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = scopeResults(await response.json(), state.study);
+    const data = withDatasetAverage(keepBestWeights(scopeResults(labelPairsByComponents(await response.json()),
+                                                                 state.study), state.study), state.study);
     if (request !== resultsRequest) return;
     const previous = state.data?.datasets.find(d => d.name === state.dataset);
     const current = data.datasets.find(d => d.name === state.dataset);
@@ -1146,6 +1290,7 @@ function renderLanding() {
   const grid = $("studyButtons"); grid.replaceChildren();
   const columns = new Map();
   for (const st of STUDIES) {
+    if (st.landing === false) continue;
     const b = document.createElement("button");
     const [, number, title] = st.title.match(/^Study (\d+) · (.*)$/) || [null, "∗", st.title];
     b.className = "study" + (st.id === "all" ? " all" : "");
@@ -1304,11 +1449,12 @@ function render() {
     g.id === "mixture" ? [g.id, ...MIXTURE_SHADES.map(m => m.id)] : [g.id])];
   const PANEL_H = 190, GAP = 36, TOP = 72;
   const width = Math.max($("plot").clientWidth || 900, 44 * n + 110);
-  const roundTag = (c) => `r${c.round}${c.provisional ? "*" : ""}${c.below_floor ? ", <90%" : ""}`;
+  const coverageTag = (c) => `${c.averaged.datasets.length}/${c.averaged.of} datasets${c.provisional ? "*" : ""}` +
+    (c.averaged.below_floor ? `, ${c.averaged.below_floor} <90%` : "");
+  // Names only; the round, its α/β/γ and a mixture's weights are in the hover box.
   const tickText = cells.map(c => c.failed ? `${c.label} (INVALID: failed)`
-    : !pairOf(c) ? `${c.label} (${roundTag(c)})`
-    : `${c.components.map(nameOf).join(" + ")}<br>(` +
-      (c.merged.length === 1 ? `${weightText(c)}, ${roundTag(c)}` : c.merged.map(weightText).join(", ")) + ")");
+    : c.averaged ? `${c.label} (${coverageTag(c)})`
+    : `${c.label}${c.provisional ? "*" : ""}${c.below_floor ? " (<90%)" : ""}`);
   // Vertical labels need room below the axis for the longest line.
   const longest = Math.max(...tickText.flatMap(t => t.split("<br>").map(line => line.length)));
   const BOTTOM = Math.max(200, Math.ceil(longest * 6.3 * Math.SQRT1_2) + 40);
@@ -1392,12 +1538,20 @@ function render() {
                 const ret = c.metrics.acc_ret;
         opac.push(below(c) ? 0.3 : 1);
         line.push(ret && ret.mean >= FRAMED_RETENTION ? 1.3 : 0);
-        hover.push(`<b>${c.label}</b> · ${c.failed ? "invalid" : `round ${c.round}`}${c.provisional ? " (provisional)" : ""}` +
+        hover.push(`<b>${c.label}</b> · ${c.failed ? "invalid" : c.averaged ? "mean over datasets"
+                     : `round ${c.round} (α/β/γ ${ROUND_WEIGHTS[c.round]})`}` +
+                   `${c.provisional ? " (provisional)" : ""}` +
+                   (c.weights && c.components
+                     ? `<br>weights ${c.components.map(m => `${nameOf(m)} ${c.weights[m]}`).join(" · ")}` : "") +
                    `${c.below_floor ? " · no round reached 90% validation retention; best round shown" : ""}<br>` +
           `${title.slice(0, -2)}: ${s.mean.toFixed(2)} ± ${s.sd.toFixed(2)} (min ${s.min.toFixed(2)}, max ${s.max.toFixed(2)})<br>` +
-          `${ciText(s, c.seeds.length)}<br>` +
+          (c.averaged ? `${averagedText(c.averaged)}` +
+                        `${c.averaged.below_floor ? `<br>${c.averaged.below_floor} below 90% test retention` : ""}<br>`
+            : `${ciText(s, c.seeds.length)}<br>`) +
           (c.failed ? `every run failed: ${c.error}`  // failed runs keep only their train time
-            : `seeds ${c.seeds.join(", ")} · val. retention ${c.validation_retention.toFixed(1)}% · val. H3 ${c.validation_h3.toFixed(1)}`) +
+            : `${c.averaged ? "mean of the datasets'" : `seeds ${c.seeds.join(", ")} ·`} val. retention ` +
+              `${c.validation_retention?.toFixed(1)}% · val. H3 ${c.validation_h3?.toFixed(1)}`) +
+          (c.weights_tried > 1 ? `<br>best of ${c.weights_tried} weights by validation H3 (≥ 90% val. retention)` : "") +
           (c.backbone !== "gcn" ? `<br>GNN model ${c.backbone}` : "") + `<br>experiment ${c.experiment}` +
           (c.merged.length > 1 ? "<br>merged weights (bar = the first): " + c.merged.map(m =>
             `${weightText(m)} r${m.round} ${title.slice(0, -2)} ${(m.metrics[key] || { mean: NaN }).mean.toFixed(1)}`).join(" · ") : ""));
@@ -1787,8 +1941,10 @@ const barMarker = (c) => ({ color: c.color, line: { color: "#555", width: 0.6 },
 function renderSubtasks(ds, bbName) {
   $("weightTable").innerHTML = "";
   const related = state.study.id === "subtasks_related";
+  const categories = state.study.id === "subtasks_categories";
   const order = (c) => related ? SUBTASK_FAMILIES.indexOf(c.subtask_family) * 1000 + (c.subtask_rank ?? 999)
-    : (c.subtask_family === "MODA" ? 0 : 1000) + (c.subtask_rank ?? 999);
+    : categories ? -(c.metrics.h3?.mean ?? -1)
+    : (c.subtask_rank ?? 999);
   const shown = ds.cells.filter(c => methodShown(c, ds)).sort((a, b) => order(a) - order(b));
   const used = new Map();  // color -> methods drawn with it so far
   const methods = shown.filter(c => c.subtasks?.length).map(c => {
@@ -1798,8 +1954,7 @@ function renderSubtasks(ds, bbName) {
   });
   const missing = shown.filter(c => !c.subtasks?.length).map(labelOf);
   const notes = [];
-  if (missing.length) notes.push(`No subtask results yet for ${missing.join(", ")}: run ` +
-    "scripts/subtask_compositions.py (restart live_plots/serve.py if the server predates the subtask studies).");
+  if (missing.length) notes.push(`No subtask results yet for ${missing.join(", ")}.`);
   if (methods.some(c => c.subtask_family !== "MODA"))
     notes.push("Related works record no FLOPs per subtask, so only MODA methods have FLOPs curves.");
   if (methods.some(c => c.subtasks.some(s => !s.acc_ret)))
@@ -1837,6 +1992,7 @@ function renderSubtasks(ds, bbName) {
     const log = row.key === "model_compression";
     const values = methods.flatMap(c => ks.flatMap(k => { const v = row.value(c, k); return v ? [v.min, v.max] : []; }));
     if (log) values.push(...methods.flatMap(c => ks.map(k => perK(c, k, "flops")?.mean)).filter(v => v > 0));
+    if (row.key === "acc_ret") values.push(...ks.map(k => 100 / k));
     let lo = Math.min(...values), hi = Math.max(...values);
     if (row.key === "acc_ret") { lo = Math.min(lo, state.data.retention_floor); hi = Math.max(hi, 100); }
     if (row.key === FLOPS_KEY) { lo = 0; hi = Math.max(hi, 1); }
@@ -1872,6 +2028,13 @@ function renderSubtasks(ds, bbName) {
           statsText(row.title.split("  ·")[0], s, seedsAt(c, ks[i]) || c.seeds.length) : ""),
         error_y: { type: "data", symmetric: false, color: "#222", thickness: 1, width: 2,
           array: stats.map(s => s ? s.max - s.mean : 0), arrayminus: stats.map(s => s ? s.mean - Math.max(s.min, base) : 0) } });
+    }
+    if (row.key === "acc_ret") {
+      traces.push({ type: "scatter", mode: "lines+markers", name: "Chance accuracy (100/k)", xaxis: "x" + ax,
+        yaxis: "y" + ax, x: kText, y: ks.map(k => 100 / k), hoverinfo: "text",
+        hovertext: ks.map(k => `${k}-class uniform-guess chance: ${(100 / k).toFixed(1)}%`),
+        line: { color: "#333", dash: "dash", width: 1.5 },
+        marker: { symbol: "circle", size: 7, color: "#333", line: { color: "#fff", width: 1 } } });
     }
     if (row.key === "acc") {
       // The original model on the same subtasks: the related works' shared original model, else the standard
