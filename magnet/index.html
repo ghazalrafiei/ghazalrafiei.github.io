@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MAGNet results</title>
+<title>MagNet Studies</title>
 <script>
   const pageView = new URLSearchParams(location.search).get("view");
   if (pageView === "datasets") {
@@ -17,18 +17,23 @@
   }
 </script>
 <style>
-  :root { --side: 236px; --side-width: min(var(--side), 45vw); --ink: #1e293b; --muted: #596579; --line: #dce3ed; --accent: #356297; }
+  :root { --side: 236px; --side-width: min(var(--side), 45vw); --ink: #1e293b; --muted: #596579; --line: #e8d9c8; --accent: #356297;
+          /* warm backgrounds (light skin tones), lightest to darkest */
+          --surface: #fffaf5; --page: #fbf3eb; --side-bg: #f8ede2; --tint: #f4e5d6; --hover: #f1dfcd; --hover-line: #d9bc9f; }
+  /* Inside a study the same warm tones, nearer to white, so the plots stay the focus. */
+  body:not(.landing) { --surface: #fffdfa; --page: #fdf8f3; --side-bg: #fbf5ee; --tint: #f8eee5; --hover: #f5e8dc;
+                       --line: #efe4d8; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 13px/1.5 system-ui, sans-serif; color: var(--ink); background: #f5f7fb; }
+  body { margin: 0; font: 13px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--page); }
   aside { position: fixed; z-index: 2; inset: 0 auto 0 0; width: var(--side-width); overflow-y: auto;
-          padding: 18px 14px 24px; border-right: 1px solid var(--line); background: #f8fafd; }
+          padding: 18px 14px 24px; border-right: 1px solid var(--line); background: var(--side-bg); }
   #resizer { position: fixed; top: 0; bottom: 0; left: calc(var(--side-width) - 3px); width: 7px; cursor: col-resize; z-index: 10; }
   #resizer:hover, #resizer.drag { background: rgba(76, 120, 168, .25); }
   body.resizing { cursor: col-resize; user-select: none; }
   main { margin-left: var(--side-width); padding: 16px clamp(12px, 2vw, 28px) 30px; min-width: 0; }
   h1 { font-size: 16px; margin: 0 0 12px; }
   h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 16px 0 6px; }
-  .box { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 5px 8px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 5px 8px; }
   aside input { margin-inline: 0 3px; accent-color: var(--accent); }
   #exps { max-height: 260px; overflow-y: auto; }
   #backbones label { display: flex; gap: 6px; align-items: baseline; margin: 2px 0; cursor: pointer; }
@@ -47,7 +52,7 @@
   .bbn { color: var(--muted); font-size: 11px; }
   nav a { display: flex; justify-content: space-between; gap: 6px; padding: 5px 8px; margin: 1px 0; border-radius: 6px;
           color: var(--ink); text-decoration: none; }
-  nav a:hover { background: #ececf0; }
+  nav a:hover { background: var(--hover); }
   nav a.on { background: var(--accent); color: #fff; }
   nav a .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
   nav a.on .n { color: #dfe8f3; }
@@ -60,7 +65,7 @@
   .famtools a { color: var(--accent); cursor: pointer; margin-right: 8px; }
   .fam .sw.pick, .fam-sub .sw.pick { cursor: pointer; outline: 1px solid #0002; }
   .fam .sw.pick:hover, .fam-sub .sw.pick:hover { outline: 2px solid var(--accent); }
-  #picker { position: fixed; z-index: 20; background: #fff; border: 1px solid #ccd; border-radius: 6px; padding: 8px;
+  #picker { position: fixed; z-index: 20; background: var(--surface); border: 1px solid #ccd; border-radius: 6px; padding: 8px;
             box-shadow: 0 4px 14px #0002; font-size: 12px; width: 156px; }
   #picker input[type=color] { width: 100%; height: 28px; border: none; padding: 0; cursor: pointer; }
   #picker .recent { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
@@ -72,20 +77,23 @@
   #resultContext { margin: 4px 0 0; overflow-wrap: anywhere; }
   button { font: inherit; padding: 2px 10px; cursor: pointer; }
   #pageTools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  #pageTools button { min-height: 34px; padding: 5px 11px; color: var(--ink); background: #fff;
+  #pageTools button { min-height: 34px; padding: 5px 11px; color: var(--ink); background: var(--surface);
                       border: 1px solid var(--line); border-radius: 7px; }
-  #pageTools button:hover { background: #eaf0f8; border-color: #b4c7de; }
+  #pageTools button:hover { background: var(--hover); border-color: var(--hover-line); }
   #sortControl { display: inline-flex; align-items: center; gap: 6px; }
-  #sortMetric { min-height: 34px; max-width: 190px; font: inherit; color: var(--ink); background: #fff;
+  #sortMetric { min-height: 34px; max-width: 190px; font: inherit; color: var(--ink); background: var(--surface);
                 border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; }
   #sortControl[hidden] { display: none; }
   #pageTools #reset { margin-left: auto; }
   #status { font-size: 12px; }
   #home svg { width: 1em; height: 1em; vertical-align: -.13em; margin-right: 3px; }
-  #chartCard { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  #chartCard { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
   #plotViewport, #weightTable { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
   #plotViewport { border-radius: inherit; }
   #plot { width: 100%; }
+  /* Plotly stacks several svg layers; only the bottom one carries the paper color, and .bg is the plot area. */
+  .js-plotly-plot .main-svg:first-child { background: var(--surface) !important; }
+  .js-plotly-plot .bg { fill: var(--surface) !important; }
   #plot > .note { padding-inline: 14px; }
   @media (max-width: 660px) {
     aside { position: static; width: 100%; max-height: 38vh; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -105,16 +113,16 @@
   #landing { max-width: 1320px; margin: 36px auto 60px; }
   #landing h1 { font-size: 24px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 6px; }
   #landing .note { margin: 0; }
-  #landing .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+  #landing .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
   #landing .study-column { display: flex; flex-direction: column; gap: 10px; }
   #landing .study-column h2 { margin: 0 0 2px; font-size: 13px; color: var(--ink); }
   #landing button.study { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; align-items: start;
                           text-align: left; padding: 12px; border: 1px solid var(--line); border-radius: 10px;
-                          background: #fff; cursor: pointer; font: inherit; width: 100%;
+                          background: var(--surface); cursor: pointer; font: inherit; width: 100%;
                           transition: border-color .12s, box-shadow .12s, transform .12s; }
   #landing button.study:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(76,120,168,.14);
                                 transform: translateY(-1px); }
-  #landing .num { grid-row: span 3; width: 26px; height: 26px; border-radius: 50%; background: #eef2f8;
+  #landing .num { grid-row: span 3; width: 26px; height: 26px; border-radius: 50%; background: var(--tint);
                   color: var(--accent); font-weight: 650; display: flex; align-items: center; justify-content: center; }
   #landing button.study b { font-size: 15px; font-weight: 600; }
   #landing button.study .rq { grid-column: 2; color: var(--ink); margin-top: 3px; }
@@ -126,11 +134,52 @@
   #landing .resource-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
                              gap: 18px; max-width: 990px; }
   #landing .resource-card { display: grid; align-content: center; min-height: 90px; padding: 14px 16px;
-                            border: 1px solid var(--line); border-radius: 10px; background: #fff;
+                            border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
                             margin: 0; color: var(--ink); text-decoration: none; }
   #landing .resource-card:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(76,120,168,.14); }
   #landing .resource-card strong { font-size: 16px; font-weight: 650; }
   #landing .resource-card span { margin-top: 4px; color: var(--muted); }
+  /* Home layout switch: boxes (category columns of cards) or a titled list (one row per study). */
+  #landing .landing-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  #landing .layout-toggle { margin-left: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  #landing .layout-toggle button { border: 0; background: transparent; padding: 5px 14px; font: inherit; font-size: 13px;
+                                   color: var(--muted); cursor: pointer; }
+  #landing .layout-toggle button + button { border-left: 1px solid var(--line); }
+  #landing .layout-toggle button[aria-pressed="true"] { background: var(--tint); color: var(--accent); font-weight: 600; }
+  #landing .grid.list { display: block; max-width: 1080px; }
+  #landing .grid.list .study-column { gap: 0; margin-bottom: 22px; }
+  #landing .grid.list .study-column h2 { padding-bottom: 6px; border-bottom: 1px solid var(--ink); margin: 0; }
+  #landing .grid.list button.study { grid-template-columns: 26px minmax(180px, 280px) minmax(0, 1fr); column-gap: 14px;
+                                     padding: 10px 6px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+                                     background: transparent; }
+  #landing .grid.list button.study:hover { background: var(--surface); box-shadow: none; transform: none; }
+  #landing .grid.list .num { grid-row: span 2; }
+  #landing .grid.list button.study b { grid-column: 2; grid-row: 1 / span 2; }
+  #landing .grid.list button.study .rq { grid-column: 3; margin-top: 0; }
+  #landing .grid.list button.study .what { grid-column: 3; }
+  #landing .grid.list button.study.all { grid-template-columns: 26px minmax(180px, 280px) minmax(0, 1fr); }
+  #landing .grid.list button.study.all .rq { grid-column: 3; }
+  /* The study or link opened last from the home page (restoreLandingSpot). */
+  #landing :is(button.study, .resource-card).last-opened { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+  #landing.list .resources { margin-top: 0; padding-top: 0; border-top: 0; max-width: 1080px; }
+  #landing.list .resources h2 { padding-bottom: 6px; border-bottom: 1px solid var(--ink); margin: 0; }
+  #landing.list :is(.study-column, .resources) h2 { font-size: 16px; letter-spacing: .04em; }
+  #landing.list :is(button.study b, .resource-card strong) { font-size: 16px; }
+  #landing.list .resource-links { display: block; max-width: none; }
+  #landing.list .resource-card { grid-template-columns: 26px minmax(180px, 280px) minmax(0, 1fr); column-gap: 14px;
+                                 align-items: start; min-height: 0; padding: 10px 6px; border: 0;
+                                 border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+  #landing.list .resource-card:hover { background: var(--surface); box-shadow: none; }
+  #landing.list .resource-card strong { grid-column: 2; font-size: 15px; font-weight: 600; }
+  #landing.list .resource-card span { grid-column: 3; margin-top: 0; color: var(--ink); }
+  @media (max-width: 760px) {
+    #landing.list .resource-card { grid-template-columns: 26px minmax(0, 1fr); }
+    #landing.list .resource-card span { grid-column: 2; }
+    #landing .grid.list button.study, #landing .grid.list button.study.all { grid-template-columns: 26px minmax(0, 1fr); }
+    #landing .grid.list button.study b { grid-row: auto; }
+    #landing .grid.list button.study :is(.rq, .what) { grid-column: 2; }
+    #landing .grid.list .num { grid-row: span 3; }
+  }
   @media (max-width: 1080px) {
     #landing .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #landing .resource-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -142,28 +191,28 @@
   :is(.dataset-view, .structure-view) :is(#landing, #pageTools) { display: none; }
   :is(#datasetStatus, #structureStudy) h1 { font-size: 24px; margin-top: 16px; }
   #structurePlot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
-  .structure-panel { min-width: 0; padding: 12px 10px 4px; background: #fff; border: 1px solid var(--line);
+  .structure-panel { min-width: 0; padding: 12px 10px 4px; background: var(--surface); border: 1px solid var(--line);
                      border-radius: 10px; }
   .structure-panel header { display: flex; align-items: baseline; justify-content: space-between;
                             flex-wrap: wrap; gap: 4px 12px; margin: 0 6px; }
   .structure-panel h2 { margin: 0; font-size: 13px; color: var(--ink); }
   #datasetStatus h2 { font-size: 15px; margin: 22px 0 6px; text-transform: none; letter-spacing: normal; color: var(--ink); }
-  .view-link { display: inline-block; margin-top: 12px; padding: 6px 12px; background: #fff;
+  .view-link { display: inline-block; margin-top: 12px; padding: 6px 12px; background: var(--surface);
                border: 1px solid var(--line); border-radius: 7px; color: var(--ink); text-decoration: none; }
-  .view-link:hover { background: #eaf0f8; border-color: #b4c7de; }
-  #datasetStatus .table-scroll { overflow-x: auto; margin-top: 12px; background: #fff;
+  .view-link:hover { background: var(--hover); border-color: var(--hover-line); }
+  #datasetStatus .table-scroll { overflow-x: auto; margin-top: 12px; background: var(--surface);
                                  border: 1px solid var(--line); border-radius: 10px; }
   #datasetStatus table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   #datasetStatus th, #datasetStatus td { border-bottom: 1px solid var(--line); padding: 8px 12px;
                                         text-align: right; white-space: nowrap; }
   #datasetStatus th:first-child { text-align: left; }
-  #datasetStatus thead { background: #eef2f8; }
+  #datasetStatus thead { background: var(--tint); }
   #datasetStatus tbody tr:last-child > * { border-bottom: 0; }
   #datasetStatus td[colspan] { text-align: left; color: var(--muted); }
   #datasetStatus .setup-table :is(th, td) { text-align: left; }
   #datasetStatus .setup-table :is(th, td):is(:nth-child(3), :nth-child(4)) { text-align: center; }
   #datasetStatus .setup-table a { color: var(--accent); }
-  #studyNote { background: #f3f6fa; border: 1px solid #dbe4ef; border-radius: 6px; padding: 6px 10px; margin: 6px 0;
+  #studyNote { background: var(--tint); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; margin: 6px 0;
                max-width: 1100px; }
   #studyNote:empty { display: none; }
   #methods { max-height: 300px; overflow-y: auto; }
@@ -177,7 +226,7 @@
   #running table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 12px; margin: 2px 0 6px; }
   #running th, #running td { border-bottom: 1px solid var(--line); padding: 2px 8px; text-align: left; white-space: nowrap; }
   #running th { color: var(--muted); font-weight: 600; }
-  #running .bar { display: inline-block; width: 90px; height: 7px; background: #eceef1; border-radius: 4px;
+  #running .bar { display: inline-block; width: 90px; height: 7px; background: var(--tint); border-radius: 4px;
                   vertical-align: middle; margin-right: 6px; overflow: hidden; }
   #running .bar span { display: block; height: 100%; background: var(--accent); }
   #running .phase-decomposing .bar span { background: #54A24B; }
@@ -259,9 +308,13 @@
   <p id="pageError" class="error" role="alert" hidden></p>
   <!-- <details id="running"><summary>Running now <span class="meta">checking…</span></summary><div></div></details> -->
   <div id="landing">
-    <h1>MAGNet results</h1>
+    <h1>MagNet Studies</h1>
     <p id="snapshotDate" class="meta"></p>
-    <div class="note">Choose a study to open its plots. Use “Home” to return here.</div>
+    <div class="landing-head">
+      <div class="layout-toggle" role="group" aria-label="Study layout">
+        <button type="button" data-layout="boxes">Boxes</button><button type="button" data-layout="list">List</button>
+      </div>
+    </div>
     <div class="grid" id="studyButtons"></div>
     <section class="resources" aria-labelledby="resourcesTitle">
       <h2 id="resourcesTitle">Results and analysis</h2>
@@ -412,7 +465,6 @@ const RETENTION_FLOOR = 70, FRAMED_RETENTION = 100;
 // Fixed-weight mixtures in one purple hue (~262°), darkest to lightest by study: comb_h3_red_green, then comb_h3_* pairs with
 // Moran's I, then those with feature assortativity, then any other mixture (the family's own color).
 const MIXTURE_SHADES = [
-  { id: "mixture:mean_residual", label: "Centrality minus mean", color: "#6750A4", test: (c) => c.residual_lambda != null },
   { id: "mixture:moran", label: "Mixtures with Moran's I", color: "#7A5BB5", test: (c) => (c.components || []).includes("moran") },
   { id: "mixture:red_green", label: "Mixtures: top red + top green", color: "#4B2E83", test: (c) => c.experiment.startsWith("comb_h3_red_green") },
   { id: "mixture:assortativity", label: "Mixtures with feature assortativity", color: "#A68BD8",
@@ -456,7 +508,9 @@ const REDDIT_MORAN = "comb_h3_moran_top5";
 const RED_GREEN_MIXTURES = ["comb_h3_red_green", "comb_h3_red_green_collab", "comb_h3_red_green_mnist",
                             "comb_h3_red_green_rest", "comb_h3_red_green_rest_s41"];
 const ALL_MIXTURES = [CATEGORY_PAIRS, CATEGORY_PAIRS_REDDIT, CATEGORY_COMPLETION, ...CATEGORY_PAIRS_LARGE,
-                      ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN, "comb_h3_mean_residual"];
+                      ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN];
+// Centrality-minus-mean (comb_h3_mean_residual) stays out of colors and results for now.
+const isMeanResidual = c => c.residual_lambda != null || c.experiment === "comb_h3_mean_residual";
 const CATEGORY_LEAVES = "First-order summaries, higher-order summaries, extrema, node-centric descriptors, and connected-node variation.";
 const TAXONOMY_LEAVES = [
   { id: "taxonomy:first_order", label: "First-order summaries", color: "#4C78A8", test: c => ["mean", "sum"].includes(c.method) },
@@ -981,6 +1035,14 @@ function snapshotExperiment(names, seeds, rounds) {
 }
 
 function scopeResults(data, study) {
+  data = {
+    ...data,
+    datasets: data.datasets.map(ds => ({
+      ...ds,
+      cells: ds.cells.filter(c => !isMeanResidual(c)),
+      hidden: (ds.hidden || []).filter(c => !isMeanResidual(c)),
+    })),
+  };
   const scope = study?.scope;
   if (!scope) return data;
   const families = new Set();
@@ -1122,7 +1184,9 @@ async function fetchExperiment(force) {
     const url = `/api/experiment?name=${encodeURIComponent(state.exps.join(","))}&seeds=${state.seeds}` +
       (allRounds() ? "" : `&rounds=${state.rounds.join(",")}`) +
       (state.study?.view === "rounds" ? "&by_round=1" : "") +
-      (state.study?.view === "subtasks" ? "&subtasks=1" : "");
+      (state.study?.view === "subtasks" ? "&subtasks=1" : "") +
+      (state.fresh ? "&fresh=1" : "");  // Refresh: the server rebuilds now instead of answering its stored copy
+    state.fresh = false;
     const headers = (!force && state.etag && state.etagUrl === url) ? { "If-None-Match": state.etag } : {};
     const [response] = await Promise.all([fetch(url, { headers, cache: "no-cache" }), loadPlotly()]);
     if (request !== resultsRequest) return;
@@ -1205,9 +1269,7 @@ function renderSidebar() {
     };
     block.appendChild(div);
     const shades = g.id === "basics" ? [{ id: "mean", label: "Mean alone", color: meanColor() }]
-      : g.id === "mixture" ? MIXTURE_SHADES.filter(m =>
-        state.study?.category !== "Mixtures" || m.id !== "mixture:mean_residual")
-        .map(m => ({ id: m.id, label: m.label, color: shadeColor(m) })) : [];
+      : g.id === "mixture" ? MIXTURE_SHADES.map(m => ({ id: m.id, label: m.label, color: shadeColor(m) })) : [];
     for (const shade of shades) {
       const sub = document.createElement("div");
       sub.className = "fam-sub" + (state.hiddenGroups.has(shade.id) ? " off" : "");
@@ -1286,8 +1348,29 @@ function renderMethods(ds) {
   }
   if (!all.length) box.innerHTML = `<span class="bbn">No finished method here yet.</span>`;
 }
+// The home page remembers, per browser tab, how far it was scrolled and what was opened from it, so "Home" (or a
+// link back from the dataset and structure pages) returns to the same spot with that study marked.
+const LANDING_SPOT = "liveplots.landingSpot";
+function rememberLandingSpot(id) {
+  try { sessionStorage.setItem(LANDING_SPOT, JSON.stringify({ scroll: window.scrollY, id })); } catch (e) { /* storage off */ }
+}
+function restoreLandingSpot(scroll) {
+  let spot = null;
+  try { spot = JSON.parse(sessionStorage.getItem(LANDING_SPOT)); } catch (e) { /* storage off */ }
+  for (const item of document.querySelectorAll("#landing .last-opened")) item.classList.remove("last-opened");
+  if (!spot) return;
+  document.querySelector(`#landing [data-spot="${CSS.escape(String(spot.id))}"]`)?.classList.add("last-opened");
+  if (scroll) requestAnimationFrame(() => window.scrollTo(0, spot.scroll || 0));
+}
 function renderLanding() {
   const grid = $("studyButtons"); grid.replaceChildren();
+  const layout = store.get("landingLayout", "boxes");
+  grid.classList.toggle("list", layout === "list");
+  $("landing").classList.toggle("list", layout === "list");
+  for (const button of document.querySelectorAll("#landing .layout-toggle button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.layout === layout));
+    button.onclick = () => { store.set("landingLayout", button.dataset.layout); renderLanding(); };
+  }
   const columns = new Map();
   for (const st of STUDIES) {
     if (st.landing === false) continue;
@@ -1296,25 +1379,35 @@ function renderLanding() {
     b.className = "study" + (st.id === "all" ? " all" : "");
     b.innerHTML = (st.id === "all" ? "" : `<span class="num" aria-hidden="true">${number}</span>`) +
       `<b>${title}</b><span class="rq">${st.rq}</span>` + (st.what ? `<span class="what">${st.what}</span>` : "");
-    b.onclick = () => openStudy(st.id);
-    if (!st.category) { grid.appendChild(b); continue; }
-    if (!columns.has(st.category)) {
+    b.dataset.spot = st.id;
+    b.onclick = () => { rememberLandingSpot(st.id); openStudy(st.id); };
+    // The list gives every study a titled section; boxes keep uncategorized studies as cards of their own.
+    const category = st.category || (layout === "list" ? "Other studies" : null);
+    if (!category) { grid.appendChild(b); continue; }
+    if (!columns.has(category)) {
       const column = document.createElement("section");
       column.className = "study-column";
       const heading = document.createElement("h2");
-      heading.textContent = st.category;
+      heading.textContent = category;
       column.appendChild(heading);
       grid.appendChild(column);
-      columns.set(st.category, column);
+      columns.set(category, column);
     }
-    columns.get(st.category).appendChild(b);
+    columns.get(category).appendChild(b);
   }
+  if (columns.has("Other studies")) grid.appendChild(columns.get("Other studies"));  // last, after the named sections
+  for (const link of document.querySelectorAll("#landing .resource-card")) {
+    link.dataset.spot = link.getAttribute("href");
+    link.onclick = () => rememberLandingSpot(link.dataset.spot);  // the link still navigates
+  }
+  restoreLandingSpot(false);
 }
 function showLanding() {
   ++resultsRequest;
   state.study = null; document.body.classList.add("landing");
   if ($("status").hasAttribute("data-loading")) setStatus();
-  history.replaceState(null, "", location.pathname); document.title = "MAGNet results";
+  history.replaceState(null, "", location.pathname); document.title = "MagNet Studies";
+  restoreLandingSpot(true);
 }
 async function openStudy(id, fromHash) {
   const st = studyById(id) || studyById("all");
@@ -1469,7 +1562,7 @@ function render() {
     height, width, margin: { l: marginLeft, r: 16, t: TOP, b: BOTTOM }, bargap: n < 8 ? 0.65 : 0.28,
     legend: { orientation: "h", x: 0, xanchor: "left", y: 1 + 30 / inner, yanchor: "bottom", font: { size: 11 },
               itemclick: false, itemdoubleclick: false },
-    font: { family: "Helvetica, Arial, sans-serif", size: 11 }, plot_bgcolor: "#fff",
+    font: { family: "Helvetica, Arial, sans-serif", size: 11 }, plot_bgcolor: "#fffaf5", paper_bgcolor: "#fffaf5",
   };
   panels.forEach(([key, title, percent], p) => {
     const ax = p === 0 ? "" : String(p + 1);
@@ -1664,7 +1757,7 @@ function drawGrid(panels, columns, o) {
   const width = Math.max($("plot").clientWidth || 900, o.colPx * nc + 60);
   const colW = (1 - COL_GAP * (nc - 1)) / nc;
   const traces = [], annotations = [], shapes = [];
-  const layout = { height, width, margin: { l: 44, r: 16, t: o.top, b: o.bottom }, showlegend: false, plot_bgcolor: "#fff",
+  const layout = { height, width, margin: { l: 44, r: 16, t: o.top, b: o.bottom }, showlegend: false, plot_bgcolor: "#fffaf5", paper_bgcolor: "#fffaf5",
                    font: { family: "Helvetica, Arial, sans-serif", size: 11 }, hovermode: "closest", bargap: 0.25 };
   const hline = (ax, y, line) => shapes.push({ type: "line", xref: "x" + ax + " domain", x0: 0, x1: 1, yref: "y" + ax,
                                                y0: y, y1: y, line });
@@ -1982,7 +2075,7 @@ function renderSubtasks(ds, bbName) {
   const height = TOP + BOTTOM + rows.length * PANEL_H + (rows.length - 1) * GAP, inner = height - TOP - BOTTOM;
   const traces = [], annotations = [], shapes = [];
   const layout = { height, width: Math.max($("plot").clientWidth || 900, 120 * ks.length + 140), barmode: "group",
-    bargap: 0.22, bargroupgap: 0.04, margin: { l: 64, r: 16, t: TOP, b: BOTTOM }, plot_bgcolor: "#fff",
+    bargap: 0.22, bargroupgap: 0.04, margin: { l: 64, r: 16, t: TOP, b: BOTTOM }, plot_bgcolor: "#fffaf5", paper_bgcolor: "#fffaf5",
     hovermode: "closest", font: { family: "Helvetica, Arial, sans-serif", size: 11 },
     // Above the first row's title.
     legend: { orientation: "h", x: 0, y: 1 + 30 / (height - TOP - BOTTOM), yanchor: "bottom", font: { size: 11 } } };
@@ -2126,7 +2219,9 @@ function syncSeeds() { for (const r of document.querySelectorAll('input[name="se
 for (const r of document.querySelectorAll('input[name="seeds"]')) {
   r.onchange = () => { state.seeds = r.value; store.set("seeds", r.value); fetchExperiment(true); };
 }
-$("refresh").onclick = async () => { setStatus("Loading…"); await loadExperiments(); await selectExperiments(state.exps); };
+$("refresh").onclick = async () => {
+  setStatus("Loading…"); state.fresh = true; await loadExperiments(); await selectExperiments(state.exps);
+};
 for (const [key, title] of PANELS) $("sortMetric").add(new Option(title, key));
 $("sortMetric").onchange = (event) => setMetricSort(event.target.value);
 $("snapshot").onclick = () => {
