@@ -109,7 +109,6 @@
   body.landing #pageTools > :not(#reset):not(#status[data-loading]) { display: none; }
   body.landing main { margin-left: 0; }
   body:not(.landing) #landing { display: none; }
-  body.landing #running { max-width: 1320px; margin: 28px auto 0; }
   #landing { max-width: 1320px; margin: 36px auto 60px; }
   #landing h1 { font-size: 24px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 6px; }
   #landing .note { margin: 0; }
@@ -220,16 +219,6 @@
   #methods .exp { color: var(--muted); font-size: 11px; margin-left: auto; white-space: nowrap; }
   .note { color: var(--muted); margin: 8px 0; max-width: 1100px; }
   .footnote { font-size: 12px; border-top: 1px solid #ddd; padding-top: 6px; margin-top: 14px; }
-  #running { margin: 0 0 10px; max-width: 1100px; }
-  #running summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
-  #running summary .meta { font-weight: 400; color: var(--muted); margin-left: 8px; }
-  #running table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 12px; margin: 2px 0 6px; }
-  #running th, #running td { border-bottom: 1px solid var(--line); padding: 2px 8px; text-align: left; white-space: nowrap; }
-  #running th { color: var(--muted); font-weight: 600; }
-  #running .bar { display: inline-block; width: 90px; height: 7px; background: var(--tint); border-radius: 4px;
-                  vertical-align: middle; margin-right: 6px; overflow: hidden; }
-  #running .bar span { display: block; height: 100%; background: var(--accent); }
-  #running .phase-decomposing .bar span { background: #54A24B; }
   body.weights #barNote, body:not(.weights) #weightNote, body:not(.weights) #weightTable { display: none; }
   body.roundsview #barNote, body:not(.roundsview) #roundNote { display: none; }
   body.subtasksview #barNote { display: none; }
@@ -306,7 +295,6 @@
     <button id="reset">Reset filters</button>
   </div>
   <p id="pageError" class="error" role="alert" hidden></p>
-  <!-- <details id="running"><summary>Running now <span class="meta">checking…</span></summary><div></div></details> -->
   <div id="landing">
     <h1>MagNet Studies</h1>
     <p id="snapshotDate" class="meta"></p>
@@ -506,7 +494,11 @@ const ALL_ROUND_IDS = ROUND_WEIGHTS.map((_w, i) => i);
 const SINGLES = ["standard_singles", "standard_singles_reddit"];
 const STANDARD_SINGLE_GRIDS = [
   ...SINGLES, "standard_singles_reddit12k", "moment_singles", "moment_singles_coilrag",
-  "standard_singles_collab", "standard_singles_mnist", "standard_singles_cifar",
+  "standard_singles_collab", "standard_singles_mnist", "standard_singles_cifar", "standard_singles_new4",
+  // new4's slices (scripts/halving_experiments.py): their cells keep the slice's name.
+  "standard_singles_new4_mean", "standard_singles_new4_coildel", "standard_singles_new4_msrc_9",
+  "standard_singles_new4_msrc_21", "standard_singles_new4_synthie", "standard_singles_new4_msrc_9_r4",
+  "standard_singles_new4_msrc_21_r4", "standard_singles_new4_synthie_r4",
   "taxonomy_fill_reddit", "taxonomy_fill_collab", "taxonomy_fill_mnist", "taxonomy_fill_cifar",
 ];
 const CATEGORY_PAIRS = "comb_h3_group_pairs";
@@ -519,9 +511,14 @@ const REDDIT_MORAN = "comb_h3_moran_top5";
 const RED_GREEN_MIXTURES = ["comb_h3_red_green", "comb_h3_red_green_collab", "comb_h3_red_green_mnist",
                             "comb_h3_red_green_rest", "comb_h3_red_green_rest_s41"];
 const ALL_MIXTURES = [CATEGORY_PAIRS, CATEGORY_PAIRS_REDDIT, CATEGORY_COMPLETION, ...CATEGORY_PAIRS_LARGE,
-                      ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN];
+                      "comb_h3_group_pairs_new4", ...RED_GREEN_MIXTURES, RETENTION_MIXTURES, REDDIT_MORAN,
+                      "comb_h3_rule_fill_coilrag", "comb_h3_rule_fill_large"];
 // Centrality-minus-mean (comb_h3_mean_residual) stays out of colors and results for now.
 const isMeanResidual = c => c.residual_lambda != null || c.experiment === "comb_h3_mean_residual";
+// Related works (the brown "related" family) are shown only on the small datasets that run on CPU.
+const SMALL_CPU_DATASETS = new Set(["enzymes", "imdbmulti", "letter_low", "letter_med", "letter_high", "coilrag",
+  "coildel", "msrc_9", "msrc_21", "synthie"]);
+const drawnHere = (c, ds) => !isMeanResidual(c) && (c.group !== "related" || SMALL_CPU_DATASETS.has(ds.name));
 const CATEGORY_LEAVES = "First-order summaries, higher-order summaries, extrema, node-centric descriptors, and connected-node variation.";
 const TAXONOMY_LEAVES = [
   { id: "taxonomy:first_order", label: "First-order summaries", color: "#4C78A8", test: c => ["mean", "sum"].includes(c.method) },
@@ -532,7 +529,10 @@ const TAXONOMY_LEAVES = [
     test: c => c.group === "centrality" || c.method.startsWith("graph_shift_") },
   { id: "taxonomy:connected_variation", label: "Connected nodes variation", color: "#54A24B", test: c => c.group === "edge" },
 ];
-const taxonomyLeaf = c => TAXONOMY_LEAVES.find(leaf => leaf.test(c));
+// A single signature's leaf; scopeResults already sets every single's group to its leaf id.
+const taxonomyLeaf = c => TAXONOMY_LEAVES.find(leaf => leaf.id === c.group || leaf.test(c));
+// The server's "basics" family (feature-only summaries) is these three leaves.
+const FEATURE_ONLY_LEAVES = ["taxonomy:first_order", "taxonomy:higher_order", "taxonomy:extrema"];
 const categoryWinner = (c, ds) => {
   if (!STANDARD_SINGLE_GRIDS.includes(c.experiment) || c.backbone !== "gcn") return false;
   const leaf = taxonomyLeaf(c);
@@ -614,7 +614,7 @@ const STUDIES = [
     plotTitle: "MODA basics + pairwise graph comparisons",
     experimentLabels: { standard_singles: "MODA basics", pairwise_std: "Pairwise graph comparisons" },
     exps: ["standard_singles", "pairwise_std"], rounds: [0],
-    scope: (c) => (c.experiment === "standard_singles" && c.group === "basics") ||
+    scope: (c) => (c.experiment === "standard_singles" && FEATURE_ONLY_LEAVES.includes(c.group)) ||
       (c.experiment === "pairwise_std" && c.group === "moda_direct"),
     allow: () => true,
     label: (c) => c.method === "mean" ? "MODA (mean)" : null },
@@ -657,16 +657,16 @@ const STUDIES = [
     rq: "How do all recorded fixed-weight mixtures compare across datasets?",
     what: "Every fixed-weight mixture and its available standalone components",
     ...mixturePreset(ALL_MIXTURES, c => c.group === "mixture") },
-  { id: "learning_weights", title: "Study 17 · Learning signature weights", category: "Learning weights",
-    rq: "How do learned signed weights for a structural signature, mean, and Moran’s I affect modularization?",
-    what: "SWS and its non-negative, no straight-through gradient, and per-channel ablations across five datasets",
-    exps: [...LEARNED_WEIGHTS], allow: () => true, label: () => null },
-  { id: "learned_vs_fixed", title: "Study 18 · Learned vs fixed combinations", category: "Learning weights",
-    rq: "Do learned combinations (signed weights, attention) beat fixed-weight mixtures and their own components?",
-    what: "SWS (with the anchor-gated arm), softmax and differential attention over the same descriptors, " +
-      "fixed-weight mixtures of exactly those descriptors, the descriptors alone, and the mean",
-    exps: [...LEARNED_WEIGHTS, LEARNED_ATTENTION, ...RED_GREEN_MIXTURES, ...STANDARD_SINGLE_GRIDS],
-    allow: () => true, label: () => null, scope: isLearnedComparison },
+  // { id: "learning_weights", title: "Study 17 · Learning signature weights", category: "Learning weights",
+  //   rq: "How do learned signed weights for a structural signature, mean, and Moran’s I affect modularization?",
+  //   what: "SWS and its non-negative, no straight-through gradient, and per-channel ablations across five datasets",
+  //   exps: [...LEARNED_WEIGHTS], allow: () => true, label: () => null },
+  // { id: "learned_vs_fixed", title: "Study 18 · Learned vs fixed combinations", category: "Learning weights",
+  //   rq: "Do learned combinations (signed weights, attention) beat fixed-weight mixtures and their own components?",
+  //   what: "SWS (with the anchor-gated arm), softmax and differential attention over the same descriptors, " +
+  //     "fixed-weight mixtures of exactly those descriptors, the descriptors alone, and the mean",
+  //   exps: [...LEARNED_WEIGHTS, LEARNED_ATTENTION, ...RED_GREEN_MIXTURES, ...STANDARD_SINGLE_GRIDS],
+  //   allow: () => true, label: () => null, scope: isLearnedComparison },
   { id: "7", title: "Study 7 · Rounds (α/β/γ) of a method", category: "Structural signatures",
     rq: "How does each round of the halving grid (and the extra rounds r5, r6) change a method's modules?",
     what: "Standard single signatures at every round, r0–r6, with the kept round framed",
@@ -701,7 +701,7 @@ const STUDIES = [
         "k-class subtasks?",
     what: "One standalone signature per taxonomy category, selected by mean validation H3 with at least 90% " +
       "mean validation retention across three seeds; ordered by final full-composition H3",
-    view: "subtasks", exps: STANDARD_SINGLE_GRIDS, scope: categoryWinner, taxonomy: true, allow: () => true,
+    view: "subtasks", exps: STANDARD_SINGLE_GRIDS, scope: categoryWinner, taxonomy: true, allow: () => true, sortByH3: true,
     label: () => null },
   { id: "subtasks_top5", title: "Study 14 · Top five on subtasks", category: "Subtasks",
     rq: "How do MODA's five best methods do when their modules are reused for k-class subtasks?",
@@ -718,6 +718,14 @@ const STUDIES = [
     exps: [...STANDARD_SINGLE_GRIDS, ...ALL_MIXTURES, "related_works", "related_works_reddit"],
     allow: (c) => c.subtask_rank === 0,
     label: (c) => c.subtask_family === "MODA" ? `MODA (${c.label})` : c.label },
+  { id: "subtasks_all", title: "Study 19 · Everything on subtasks", category: "Subtasks",
+    rq: "How do all methods whose modules have been reused for k-class subtasks so far compare on each dataset?",
+    what: "Every MODA and related-work method with subtask results on the dataset, ordered by full-composition " +
+      "test H3 (highest first), per k-class subtask",
+    view: "subtasks",
+    exps: [...STANDARD_SINGLE_GRIDS, ...ALL_MIXTURES, ...LEARNED_WEIGHTS, "signed_weighted_signature_bounded",
+           LEARNED_ATTENTION, "related_works", "related_works_reddit", "mwt_best"],
+    allow: (c) => c.subtasks?.length > 0, label: () => null, sortByH3: true },
 ];
 const STUDY_ALIASES = new Map([["reddit_moran", "category_moran"], ["red_green", "4"],
   ["subtasks_category", "subtasks_categories"]]);
@@ -1065,21 +1073,19 @@ function snapshotExperiment(names, seeds, rounds) {
 }
 
 function scopeResults(data, study) {
-  data = {
-    ...data,
-    datasets: data.datasets.map(ds => ({
-      ...ds,
-      cells: ds.cells.filter(c => !isMeanResidual(c)),
-      hidden: (ds.hidden || []).filter(c => !isMeanResidual(c)),
-    })),
-  };
+  // Every study colors a single signature by its taxonomy leaf; every other family keeps the server's group.
+  const asLeaf = c => STANDARD_SINGLE_GRIDS.includes(c.experiment) && taxonomyLeaf(c) ? { ...c, group: taxonomyLeaf(c).id } : c;
+  const drawn = data.datasets.map(ds => ({
+    ...ds,
+    cells: ds.cells.filter(c => drawnHere(c, ds)).map(asLeaf),
+    hidden: (ds.hidden || []).filter(c => drawnHere(c, ds)).map(asLeaf),
+  }));
+  const used = new Set(drawn.flatMap(ds => [...ds.cells, ...ds.hidden].map(c => c.group)));
+  data = { ...data, datasets: drawn, groups: [...TAXONOMY_LEAVES, ...data.groups].filter(group => used.has(group.id)) };
   const scope = study?.scope;
   if (!scope) return data;
   const families = new Set();
-  const scoped = (items, ds) => {
-    const selected = items.filter(c => scope(c, ds));
-    return study.taxonomy ? selected.map(c => ({ ...c, group: taxonomyLeaf(c).id })) : selected;
-  };
+  const scoped = (items, ds) => items.filter(c => scope(c, ds));
   const datasets = data.datasets.map(ds => {
     const cells = scoped(ds.cells, ds), hidden = scoped(ds.hidden, ds);
     for (const cell of [...cells, ...hidden]) families.add(cell.group);
@@ -1259,7 +1265,9 @@ window.addEventListener("unhandledrejection", event => {
 // MNIST and CIFAR superpixels sit together. all_ds_avg stays last. A refresh uses this
 // even before the server process reloads DATASET_ORDER.
 const DATASET_LIST_ORDER = ["enzymes", "imdbmulti", "letter_low", "letter_med", "letter_high", "coilrag",
-  "proteins", "mutag", "dd", "nci1", "collab", "reddit5k", "reddit12k","mnist", "cifar", "all_ds_avg"];
+  "proteins", "mutag", "dd", "nci1", "collab", "reddit5k", "reddit12k", "mnist", "cifar",
+  "coildel", "msrc_9", "msrc_21", "synthie", "all_ds_avg"];
+const DATASET_LIST_TITLES = { coildel: "COIL-DEL", msrc_9: "MSRC_9", msrc_21: "MSRC_21", synthie: "Synthie" };
 const datasetListRank = (name) => {
   const index = DATASET_LIST_ORDER.indexOf(name);
   return index < 0 ? DATASET_LIST_ORDER.length : index;
@@ -1274,7 +1282,7 @@ function renderSidebar() {
     a.className = d.name === state.dataset ? "on" : "";
     const drawn = d.cells.filter(c => methodShown(c, d)).length;
     const total = d.cells.filter(c => methodInScope(c, d)).length + d.hidden.filter(c => methodInScope(c, d)).length;
-    a.innerHTML = `<span>${d.title}</span><span class="n">${drawn}/${total}</span>`;
+    a.innerHTML = `<span>${DATASET_LIST_TITLES[d.name] || d.title}</span><span class="n">${drawn}/${total}</span>`;
     a.title = `Showing ${drawn} of ${total} ${(correlationView() ? "gcn" : state.backbone).toUpperCase()} methods in this study`;
     a.onclick = (ev) => { ev.preventDefault(); state.dataset = d.name; writeHash(); render(); };
     nav.appendChild(a);
@@ -1367,13 +1375,17 @@ const methodKey = (c) => `${c.experiment}|${c.method}`;
 const methodSelected = (c, ds) => state.methodOn.has(methodKey(c)) || !state.study || state.study.allow(c, ds);
 const methodVisible = (c, ds) => !state.methodOff.has(methodKey(c)) && methodSelected(c, ds);
 const methodInScope = (c, ds) => onBackbone(c) && (correlationView() || methodSelected(c, ds));
-const colorFamily = (c) => c.mean_only && !state.study?.taxonomy ? "mean" : mixtureShade(c)?.id || c.group;
+// The mean of a single-signature grid takes its leaf's color; a mean elsewhere (standard_backbones) is "Mean alone".
+const colorFamily = (c) => c.mean_only && !c.group.startsWith("taxonomy:") ? "mean" : mixtureShade(c)?.id || c.group;
 const familyVisible = (c) => !state.hiddenGroups.has(c.group) && !state.hiddenGroups.has(colorFamily(c));
 const methodShown = (c, ds) => onBackbone(c) && (correlationView() || (familyVisible(c) && methodVisible(c, ds)));
 function labelOf(c) { return (state.study && state.study.label(c)) || c.label; }
 function renderMethods(ds) {
   const box = $("methods"); box.innerHTML = "";
-  const all = ds.cells.filter(onBackbone).slice().sort((a, b) => labelOf(a).localeCompare(labelOf(b)));
+  // Alphabetical, or with ``sortByH3`` in the plot's order: full-composition test H3, highest first.
+  const h3 = (c) => c.metrics.h3?.mean ?? -Infinity;
+  const all = ds.cells.filter(onBackbone).slice().sort((a, b) =>
+    (state.study?.sortByH3 ? h3(b) - h3(a) : 0) || labelOf(a).localeCompare(labelOf(b)));
   for (const c of all) {
     const label = document.createElement("label");
     label.innerHTML = `<input type="checkbox"${methodVisible(c, ds) ? " checked" : ""}><span>${labelOf(c)}</span>` +
@@ -1877,8 +1889,6 @@ const statsText = (title, s, n) => `${title.replace(/ [↑↓]$/, "")}: ${s.mean
 
 // ---- study 6: metric vs mixture weight -------------------------------------------------------
 const PAIR_COLORS = ["#4C78A8", "#F58518", "#54A24B", "#E45756", "#B279A2", "#9D755D", "#2CA5A5", "#EDC948"];
-const WEIGHT_TICKS = [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1];
-const pctOrNull = (s) => s ? s.mean : null;
 function faded(c) {
   return !isValid(c);
 }
@@ -2074,9 +2084,8 @@ const barMarker = (c) => ({ color: c.color, line: { color: "#555", width: 0.6 },
 function renderSubtasks(ds, bbName) {
   $("weightTable").innerHTML = "";
   const related = state.study.id === "subtasks_related";
-  const categories = state.study.id === "subtasks_categories";
   const order = (c) => related ? SUBTASK_FAMILIES.indexOf(c.subtask_family) * 1000 + (c.subtask_rank ?? 999)
-    : categories ? -(c.metrics.h3?.mean ?? -1)
+    : state.study.sortByH3 ? -(c.metrics.h3?.mean ?? -1)
     : (c.subtask_rank ?? 999);
   const shown = ds.cells.filter(c => methodShown(c, ds)).sort((a, b) => order(a) - order(b));
   const used = new Map();  // color -> methods drawn with it so far
@@ -2192,47 +2201,6 @@ function renderSubtasks(ds, bbName) {
   layout.annotations = annotations; layout.shapes = shapes;
   Plotly.react("plot", traces, layout, plotConfig(`${state.study.id}_${ds.name}_${state.backbone}`));
 }
-
-// ---- jobs running now ----------------------------------------------------------------------
-/*
-const RUNNING_POLL_MS = 30000;
-const DS_SHORT = { enzymes: "ENZYMES", imdbmulti: "IMDB-MULTI", letter_low: "Letter-low", letter_med: "Letter-med",
-                   letter_high: "Letter-high", coilrag: "COIL-RAG", reddit5k: "REDDIT5K" };
-async function fetchRunning() {
-  let body;
-  try {
-    const r = await fetch("/api/running", { cache: "no-cache" });
-    if (r.status === 404) {  // a server started before /api/running existed
-      $("running").querySelector(".meta").textContent = "restart live_plots/serve.py to list the running jobs";
-      return;
-    }
-    body = await r.json();
-  } catch (e) { $("running").querySelector(".meta").textContent = "server not reachable"; return; }
-  const jobs = body.jobs || [], when = new Date(body.checked * 1000).toLocaleTimeString();
-  const byExp = {};
-  for (const j of jobs) byExp[j.experiment || "other"] = (byExp[j.experiment || "other"] || 0) + 1;
-  $("running").querySelector("summary").innerHTML = `Running now (${jobs.length})<span class="meta">` +
-    (jobs.length ? Object.entries(byExp).map(([e, n]) => `${e}: ${n}`).join(" · ") + " · " : "") +
-    `checked ${when}; a job counts while its logs changed in the last ${Math.round(body.active_seconds / 60)} min</span>`;
-  const box = $("running").querySelector("div");
-  if (!jobs.length) { box.innerHTML = `<p class="note">Nothing is training or decomposing right now.</p>`; return; }
-  box.innerHTML = "<table><tr><th>experiment</th><th>dataset</th><th>method</th><th>model</th><th>round</th>" +
-    "<th>seed</th><th>phase</th><th>progress</th><th>last update</th></tr>" + jobs.map(j => {
-      const pct = j.epochs ? Math.min(100, 100 * j.epoch / j.epochs) : null;
-      const progress = pct === null ? "–" : `<span class="bar"><span style="width:${pct.toFixed(1)}%"></span></span>` +
-        `epoch ${j.epoch}/${j.epochs}${j.remaining ? ` · ${j.remaining} left` : ""}`;
-      const ago = Math.max(0, Math.round(j.seconds_since_update));
-      return `<tr class="phase-${j.phase}" title="${j.run}"><td>${j.experiment || "–"}</td>` +
-        `<td>${DS_SHORT[j.dataset] || j.dataset || "–"}</td><td>${j.label}</td><td>${(j.backbone || "").toUpperCase()}</td>` +
-        `<td>${j.round === null || j.round === undefined ? "–" : "r" + j.round}</td><td>${j.seed ?? "–"}</td>` +
-        `<td>${j.phase}</td><td>${progress}</td><td>${ago < 60 ? ago + " s" : Math.round(ago / 60) + " min"} ago</td></tr>`;
-    }).join("") + "</table>";
-}
-$("running").addEventListener("toggle", () => store.set("runningOpen", $("running").open));
-$("running").open = store.get("runningOpen", false);
-fetchRunning();
-setInterval(fetchRunning, RUNNING_POLL_MS);
-*/
 
 // ---- wiring -------------------------------------------------------------------------------
 async function selectExperiments(names) {
