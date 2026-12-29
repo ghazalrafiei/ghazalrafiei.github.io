@@ -16,7 +16,7 @@ const METRICS = [
   ["rule_infidelity", "INSIDE-GNN · Infidelity · predictions changed with only those edges (%) ↓", true],
   ["rule_sparsity", "INSIDE-GNN · Sparsity · share of the graph outside the explanation (%) ↑", true],
 ];
-let scores;  // explainability.json: { datasets: { name: { signatures: { method: { round, metric: [per seed] } }, reference, sparsity } } }
+let scores;  // explainability.json: { datasets: { name: { signatures: { method: { round, metric: [per seed] } }, reference, sparsity, sparsity_sum } } }
 
 const percentages = (entry) => Object.fromEntries(METRICS.filter(([key]) => entry[key])
   .map(([key]) => [key, summarize(entry[key].map(v => 100 * v))]));
@@ -32,7 +32,8 @@ export const explainability = {
   category: "Explainability",
   summary: "GCN single signatures · Class selectivity, unit removal, fidelity and INSIDE-GNN rules against the nonmodular model",
   note: "Bars · modular GCNs, one per signature · Black line · the nonmodular GCN, the same model for every signature · "
-    + "Red dashed line · GCN trained with the compactness term alone (mean signature). Test graphs, seeds 41–43. "
+    + "Red lines · GCNs trained with the compactness term alone, dashed with the mean and dotted with the sum signature "
+    + "(dotted: unit panels only). Test graphs, seeds 41–43. "
     + "Scored at each signature's default round; other rounds or floors can leave bars out. The edge and INSIDE-GNN "
     + "panels have bars for mean and sum only. A negative value has no bar, only its number.",
   panels: [...["h3", "acc_ret"].map(key => PANELS.find(([id]) => id === key)), ...METRICS],
@@ -51,16 +52,19 @@ export const explainability = {
     }) })) }),
   guides(ds) {
     const nonmodular = { name: "nonmodular", line: { color: "#111", width: 1.5 } };
-    const sparsityOnly = { name: "compactness only", line: { color: "#b00020", width: 1.5, dash: "dash" } };
+    const compactness = [["sparsity", "mean", "dash"], ["sparsity_sum", "sum", "dot"]].map(([model, signature, dash]) =>
+      ({ model, name: `compactness only, ${signature}`, line: { color: "#b00020", width: 1.5, dash } }));
     if (ds.name === AVERAGE_DATASET) {
       const average = (model) => {
         const all = Object.values(scores).map(d => means(d[model]));
         return Object.fromEntries(Object.keys(all[0]).map(key => [key, summarize(all.map(m => m[key])).mean]));
       };
-      return [{ ...nonmodular, values: average("reference") }, { ...sparsityOnly, values: average("sparsity") }];
+      return [{ ...nonmodular, values: average("reference") },
+        ...compactness.map(({ model, ...guide }) => ({ ...guide, values: average(model) }))];
     }
-    const { reference, sparsity } = scores[ds.name];
-    return [{ ...nonmodular, values: means(reference) },
-      { ...sparsityOnly, name: `compactness only (γ = ${sparsity.gamma})`, values: means(sparsity) }];
+    const models = scores[ds.name];
+    return [{ ...nonmodular, values: means(models.reference) },
+      ...compactness.map(({ model, name, line }) =>
+        ({ name: `${name} (γ = ${models[model].gamma})`, line, values: means(models[model]) }))];
   },
 };

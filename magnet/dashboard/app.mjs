@@ -316,7 +316,8 @@ $("showAll").onchange = (ev) => {
   if (keep.length !== state.exps.length) selectExperiments(keep.length ? keep : defaultExperiments()); else renderExperiments(selectExperiments);
 };
 $("roundsAll").onclick = () => setRounds(ALL_ROUND_IDS);
-$("home").onclick = () => showLanding();
+// Opening a study and going Home each add a history entry, so the browser's Back button moves between them.
+$("home").onclick = () => { history.pushState(null, "", location.pathname); showLanding(); };
 $("reset").onclick = async () => {
   state.plotSort = null;
   state.showAll = $("showAll").checked = false;
@@ -442,7 +443,7 @@ function renderInputActivation() {
     await loadColors(setStatus);
   }
   await loadExperiments();
-  renderLanding(openStudy);
+  renderLanding((id) => { history.pushState(null, "", `#study=${id}`); openStudy(id); });
   if (h.study) await openStudy(h.study, h);
   else if (h.exp !== null) { document.body.classList.remove("landing"); state.dataset = h.ds; applyHashFilters(h);
                     await selectExperiments(defaultExperiments(unpackExps(h.exp))); }

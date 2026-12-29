@@ -46,6 +46,18 @@ export function loadResult(url, { check = false, fresh = false, preview = null }
 }
 
 // The snapshot holds the "finished" seed mode only: the page never asks for another.
+// The server's ranks for the subtask studies (serve.py rank_subtask_cells): within a backbone's family, mean test
+// retention above the floor first, then mean test H3; a method, or a mixture's pair of signatures, is ranked once.
+function rankSubtaskCells(cells, floor) {
+  const above = c => (c.metrics.acc_ret?.mean ?? 0) > floor, h3 = c => c.metrics.h3?.mean ?? -1;
+  const seen = new Map();
+  for (const c of cells.filter(c => !c.failed).sort((a, b) => above(b) - above(a) || h3(b) - h3(a))) {
+    const family = `${c.backbone} ${c.subtask_family}`;
+    if (!seen.has(family)) seen.set(family, new Set());
+    const ranked = seen.get(family), key = c.components?.length ? [...c.components].sort().join("+") : c.method;
+    if (!ranked.has(key)) { c.subtask_rank = ranked.size; ranked.add(key); }
+  }
+}
 export function snapshotExperiment(snapshot, names, rounds) {
   const scope = rounds.join(",");
   const parts = names.map(name => snapshot.results[name].finished[scope]);
@@ -94,11 +106,12 @@ export function snapshotExperiment(snapshot, names, rounds) {
       merged[kept.key].push(kept.item);
     }
     merged.cells.sort((a, b) => (b.metrics.h3?.mean ?? -1) - (a.metrics.h3?.mean ?? -1));
+    rankSubtaskCells(merged.cells, parts[0].retention_floor);
   }
   const ordered = [...datasets.values()].sort((a, b) => {
     return datasetRank(a.name) - datasetRank(b.name) || (a.name > b.name ? 1 : a.name < b.name ? -1 : 0);
   });
-  return { ...parts[0], name: names.join(" + "), datasets: ordered, rounds: totals };
+  return { ...parts[0], name: names.join(" + "), datasets: ordered, rounds: totals, subtask_top: snapshot.subtask_top };
 }
 
 // The server's broad families drawn as one taxonomy leaf each, so every family has one color and one toggle.

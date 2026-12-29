@@ -966,6 +966,34 @@
      0.9916,
      0.96552
     ]
+   },
+   "sparsity_sum": {
+    "gamma": 0.15,
+    "class_selectivity": [
+     0.44111,
+     0.37669,
+     0.50226
+    ],
+    "exclusive_selectivity": [
+     0.09667,
+     0.00333,
+     -0.02
+    ],
+    "unit_fidelity_plus": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "unit_fidelity_minus": [
+     0.01667,
+     0.03333,
+     0.06667
+    ],
+    "unit_characterization": [
+     0.9916,
+     0.98305,
+     0.96552
+    ]
    }
   },
   "imdbmulti": {
@@ -1927,6 +1955,34 @@
     "unit_characterization": [
      1.0,
      0.98361,
+     1.0
+    ]
+   },
+   "sparsity_sum": {
+    "gamma": 0.5,
+    "class_selectivity": [
+     0.11399,
+     0.12645,
+     0.14229
+    ],
+    "exclusive_selectivity": [
+     0.2209,
+     0.54001,
+     0.24735
+    ],
+    "unit_fidelity_plus": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "unit_fidelity_minus": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unit_characterization": [
+     1.0,
+     1.0,
      1.0
     ]
    }
@@ -2892,6 +2948,34 @@
      0.59813,
      0.76033
     ]
+   },
+   "sparsity_sum": {
+    "gamma": 1.0,
+    "class_selectivity": [
+     0.46493,
+     0.4188,
+     0.49977
+    ],
+    "exclusive_selectivity": [
+     -0.00032,
+     0.00381,
+     0.00413
+    ],
+    "unit_fidelity_plus": [
+     0.99556,
+     0.99556,
+     1.0
+    ],
+    "unit_fidelity_minus": [
+     0.41333,
+     0.54222,
+     0.44444
+    ],
+    "unit_characterization": [
+     0.73828,
+     0.62717,
+     0.71429
+    ]
    }
   },
   "letter_med": {
@@ -3854,6 +3938,34 @@
      0.5342,
      0.5616,
      0.50498
+    ]
+   },
+   "sparsity_sum": {
+    "gamma": 1.0,
+    "class_selectivity": [
+     0.47101,
+     0.43432,
+     0.43481
+    ],
+    "exclusive_selectivity": [
+     0.01302,
+     0.00889,
+     0.01778
+    ],
+    "unit_fidelity_plus": [
+     0.99111,
+     0.99111,
+     1.0
+    ],
+    "unit_fidelity_minus": [
+     0.53333,
+     0.68889,
+     0.73778
+    ],
+    "unit_characterization": [
+     0.63455,
+     0.47357,
+     0.41549
     ]
    }
   },
@@ -4818,6 +4930,34 @@
      0.66071,
      0.49498
     ]
+   },
+   "sparsity_sum": {
+    "gamma": 1.0,
+    "class_selectivity": [
+     0.42283,
+     0.40288,
+     0.46271
+    ],
+    "exclusive_selectivity": [
+     0.10159,
+     0.03238,
+     0.1327
+    ],
+    "unit_fidelity_plus": [
+     0.99556,
+     1.0,
+     1.0
+    ],
+    "unit_fidelity_minus": [
+     0.64,
+     0.64,
+     0.71111
+    ],
+    "unit_characterization": [
+     0.52879,
+     0.52941,
+     0.44828
+    ]
    }
   },
   "msrc_9": {
@@ -5752,6 +5892,34 @@
      1.0,
      1.0,
      1.0
+    ]
+   },
+   "sparsity_sum": {
+    "gamma": 0.5,
+    "class_selectivity": [
+     0.58678,
+     0.54713,
+     0.76268
+    ],
+    "exclusive_selectivity": [
+     0.41667,
+     0.36905,
+     0.39583
+    ],
+    "unit_fidelity_plus": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "unit_fidelity_minus": [
+     0.0,
+     0.04545,
+     0.13636
+    ],
+    "unit_characterization": [
+     1.0,
+     0.97674,
+     0.92683
     ]
    }
   },
@@ -6688,6 +6856,34 @@
      0.8172,
      0.87755
     ]
+   },
+   "sparsity_sum": {
+    "gamma": 0.3,
+    "class_selectivity": [
+     0.61495,
+     0.55776,
+     0.60577
+    ],
+    "exclusive_selectivity": [
+     0.1614,
+     0.13333,
+     0.19912
+    ],
+    "unit_fidelity_plus": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "unit_fidelity_minus": [
+     0.25455,
+     0.27273,
+     0.30909
+    ],
+    "unit_characterization": [
+     0.85417,
+     0.84211,
+     0.8172
+    ]
    }
   },
   "synthie": {
@@ -7621,6 +7817,34 @@
     "unit_characterization": [
      1.0,
      1.0,
+     1.0
+    ]
+   },
+   "sparsity_sum": {
+    "gamma": 0.15,
+    "class_selectivity": [
+     0.39391,
+     0.39438,
+     0.39884
+    ],
+    "exclusive_selectivity": [
+     0.05976,
+     0.0,
+     0.03788
+    ],
+    "unit_fidelity_plus": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "unit_fidelity_minus": [
+     0.05,
+     0.35,
+     0.0
+    ],
+    "unit_characterization": [
+     0.97436,
+     0.78788,
      1.0
     ]
    }
