@@ -7,9 +7,9 @@ const isMeanResidual = c => c.residual_lambda != null || c.experiment === "comb_
 // Related works (the brown "related" family) are shown only on the small datasets that run on CPU.
 export const drawnHere = (c, ds) => !isMeanResidual(c) && c.group !== "learning_weights"
   && (c.group !== "related" || !!datasetInfo(ds.name)?.small_cpu);
-// The paper's taxonomy (its signature figure): each leaf lists exactly its methods. Anything else (the centrality
-// weighted means, the degree weighted sum, p-Laplacian with p = 1.5) belongs to no leaf, so it is left out of the leaf
-// rankings and keeps the server's family color.
+// The paper's taxonomy: each leaf lists exactly its methods, the signature figure's plus the degree weighted sum (kept
+// on 23 Dec). Anything else (the centrality weighted means, p-Laplacian with p = 1.5) belongs to no leaf, so it is left
+// out of the leaf rankings and keeps the server's family color.
 const leaf = (id, label, color, methods) => ({ id, label, color, methods, test: c => methods.includes(c.method) });
 export const TAXONOMY_LEAVES = [
   leaf("taxonomy:first_order", "First-order summaries", COLORS.taxonomy.firstOrder, ["mean", "sum"]),
@@ -18,12 +18,14 @@ export const TAXONOMY_LEAVES = [
   leaf("taxonomy:node_centric", "Node-centric", COLORS.taxonomy.nodeCentric, [
     "degree_weighted", "betweenness_weighted", "load_weighted", "closeness_weighted", "harmonic_weighted",
     "pagerank_weighted", "hits_hub_weighted", "hits_authority_weighted", "bridge_weighted",  // ACRead sums
+    "degree_weighted_sum",
     "graph_shift_tv", "graph_shift_quadratic", "scattering1_j1_q2", "scattering2_j1_j2_q2"]),
   leaf("taxonomy:connected_variation", "Connected nodes variation", COLORS.taxonomy.connectedVariation, [
     "geary", "moran", "tv", "raw_dirichlet", "laplacian_score", "feature_assortativity", "getis_ord"]),
 ];
-// A single signature's leaf; scopeResults already sets every single's group to its leaf id.
-export const taxonomyLeaf = c => TAXONOMY_LEAVES.find(l => l.id === c.group || l.test(c));
+// A method's leaf, from the leaf lists alone: scopeResults also folds the server's broad families into the leaves for
+// color, so a method outside every list (p-Laplacian, ...) can carry a leaf's group without being in its ranking.
+export const taxonomyLeaf = c => TAXONOMY_LEAVES.find(l => l.test(c));
 // The server's "basics" family (feature-only summaries) is these three leaves.
 export const FEATURE_ONLY_LEAVES = ["taxonomy:first_order", "taxonomy:higher_order", "taxonomy:extrema"];
 // Each leaf's singles on a dataset, best first by validation H3 among finished GCN runs (any seeds done) with

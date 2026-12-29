@@ -220,7 +220,8 @@ body:not(.landing) #landing { display: none; }
 .footnote { font-size: 12px; border-top: 1px solid #ddd; padding-top: 6px; margin-top: 14px; }
 body.weights #barNote, body:not(.weights) #weightNote, body:not(.weights) #weightTable { display: none; }
 body.roundsview #barNote, body:not(.roundsview) #roundNote { display: none; }
-body.subtasksview #barNote { display: none; }
+body.subtasksview #barNote, body.backbonesview #barNote, body.backbonesview #backbones,
+body.backbonesview h2:has(+ #backbones) { display: none; }
 body.correlation #barNote, body.correlation .other-study-controls, body:not(.correlation) #correlationNote { display: none; }
 #weightTable table { border-collapse: collapse; margin: 6px 0 18px; font-variant-numeric: tabular-nums;
                      background: var(--surface); border: 1px solid var(--line); }
@@ -232,27 +233,27 @@ body.correlation #barNote, body.correlation .other-study-controls, body:not(.cor
 #weightTable td.up { background: #e3f1e0; } #weightTable td.down { background: #f8e1e1; }
 #weightTable tr.single td { color: var(--muted); font-style: italic; }
 body.rankingview :is(#chartCard, #barNote, #datasetsTitle, #datasets),
-body:not(.rankingview) :is(#rankingTables, #roundMixtureWins, #rankingNote) { display: none; }
-#rankingTables { max-width: 100%; overflow-x: auto; }
-#rankingTables .controls { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0 10px; font-size: 14px; }
-#rankingTables table { border-collapse: collapse; margin: 4px 0 24px; font-variant-numeric: tabular-nums; background: var(--surface); }
-#rankingTables caption { text-align: left; font-weight: 700; padding: 4px 0; }
-#rankingTables caption span { font-weight: 400; color: var(--muted); }
-#rankingTables th, #rankingTables td { border-bottom: 1px solid var(--line); padding: 4px 10px; text-align: right;
+body:not(.rankingview) :is(#rankingTables, #roundMixtureWins, #scaleTables, #rankingNote) { display: none; }
+#rankingTables, #scaleTables { max-width: 100%; overflow-x: auto; }
+#rankingTables .controls, #scaleTables .controls { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0 10px; font-size: 14px; }
+#rankingTables table, #scaleTables table { border-collapse: collapse; margin: 4px 0 24px; font-variant-numeric: tabular-nums; background: var(--surface); }
+#rankingTables caption, #scaleTables caption { text-align: left; font-weight: 700; padding: 4px 0; }
+#rankingTables caption span, #scaleTables caption span { font-weight: 400; color: var(--muted); }
+#rankingTables th, #scaleTables th, #rankingTables td, #scaleTables td { border-bottom: 1px solid var(--line); padding: 4px 10px; text-align: right;
                                        white-space: nowrap; font-size: 14px; }
-#rankingTables .name { text-align: left; }
-#rankingTables caption { font-size: 15px; }
-#rankingTables thead th { color: var(--muted); font-weight: 600; font-size: 13px; background: var(--tint); }
-#rankingTables tr.member > * { font-size: 13px; font-weight: 400; }
-#rankingTables thead th[colspan] { text-align: center; }
-#rankingTables thead tr:nth-child(2) th { white-space: normal; max-width: 145px; }
-#rankingTables tr.member th { padding-left: 30px; }
-#rankingTables td.win { background: #e3f1e0; font-weight: 600; }
-#rankingTables .family-pick { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
-#rankingTables td.lose { background: #f8e1e1; }
-#rankingTables td.list { line-height: 1.55; }
-#rankingTables .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
-#rankingTables button.toggle { border: 0; background: none; cursor: pointer; font: inherit; padding: 0; color: inherit; }
+#rankingTables .name, #scaleTables .name { text-align: left; }
+#rankingTables caption, #scaleTables caption { font-size: 15px; }
+#rankingTables thead th, #scaleTables thead th { color: var(--muted); font-weight: 600; font-size: 13px; background: var(--tint); }
+#rankingTables tr.member > *, #scaleTables tr.member > * { font-size: 13px; font-weight: 400; }
+#rankingTables thead th[colspan], #scaleTables thead th[colspan] { text-align: center; }
+#rankingTables thead tr:nth-child(2) th, #scaleTables thead tr:nth-child(2) th { white-space: normal; max-width: 145px; }
+#rankingTables tr.member th, #scaleTables tr.member th { padding-left: 30px; }
+#rankingTables td.win, #scaleTables td.win { background: #e3f1e0; font-weight: 600; }
+#rankingTables .family-pick, #scaleTables .family-pick { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+#rankingTables td.lose, #scaleTables td.lose { background: #f8e1e1; }
+#rankingTables td.list, #scaleTables td.list { line-height: 1.55; }
+#rankingTables .swatch, #scaleTables .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+#rankingTables button.toggle, #scaleTables button.toggle { border: 0; background: none; cursor: pointer; font: inherit; padding: 0; color: inherit; }
 .error { color: #b00020; }
 /* Selectable figure text: Plotly marks its SVG unselectable, and its axis drag areas sit over the tick labels. */
 #plot .main-svg, #plot .main-svg text, #plot .main-svg tspan { user-select: text !important; -webkit-user-select: text !important; }

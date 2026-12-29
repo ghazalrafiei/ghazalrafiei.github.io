@@ -1,16 +1,18 @@
-import { ALL_ROUND_IDS, PANELS, POLL_MS } from "./config.mjs";
-import { $, correlationView, experimentLabel, listed, published, state, store } from "./state.mjs";
+import { ALL_ROUND_IDS, POLL_MS } from "./config.mjs";
+import { $, correlationView, everyBackbone, experimentLabel, listed, published, state, store, studyPanels } from "./state.mjs";
 import { bindSidebarResize, loadColors, saveColors, renderExperiments, renderMethods, renderPanelChoice,
   renderRounds, renderSidebar, syncFloor } from "./sidebar.mjs";
 import { renderLanding, restoreLandingSpot } from "./landing.mjs";
 import { methodKey } from "./methods.mjs";
-import { AVERAGE_DATASET, prepareResults, snapshotExperiment } from "./results.mjs";
+import { cachedResult, clearResults, loadResult, AVERAGE_DATASET, prepareResults, snapshotExperiment } from "./results.mjs";
 import { loadPlotly, plotConfig } from "./plot.mjs";
 import { renderBars } from "./bars.mjs";
 import { exportPlot } from "./export-plot.mjs";
 import { studyById } from "../studies/index.mjs";
 import { renderWeights } from "../studies/mixtures.mjs";
 import { renderRoundView } from "../studies/structural-signatures.mjs";
+import { renderLossWeights } from "../studies/loss-weights.mjs";
+import { renderBackbones } from "../studies/backbones.mjs";
 import { renderSubtasks } from "../studies/subtasks.mjs";
 import { loadWins, renderRanking } from "../studies/ranking.mjs";
 import { loadStructureStudy } from "../studies/structure-vs-features.mjs";
@@ -18,6 +20,7 @@ import { loadStructureStudy } from "../studies/structure-vs-features.mjs";
 let correlationStudy;
 let snapshot;
 let resultsRequest = 0;
+let displayedPayload;
 
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
@@ -94,8 +97,8 @@ async function fetchExperiment(force) {
       $("title").textContent = "Tick an experiment"; $("resultContext").textContent = "";
       $("plot").innerHTML = ""; setStatus(); return;
     }
-    setStatus("Loading…");
     if (correlationView() && !correlationStudy) {
+      setStatus("Loading…");
       source = "Correlation assets";
       const [{ renderCorrelation }, response] = await Promise.all([
         import("../studies/correlation.mjs"), fetch(new URL("../studies/correlation.json", import.meta.url), { cache: "no-cache" }),
@@ -103,62 +106,73 @@ async function fetchExperiment(force) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       correlationStudy = { renderCorrelation, data: await response.json() };
     }
+    if (state.study?.load) {
+      source = "Study scores";
+      await state.study.load();
+    }
     if (request !== resultsRequest) return;
     source = "Results";
     if (published) {
       await loadPlotly();
       if (request !== resultsRequest) return;
-      state.seeds = "finished";
-      if (!Object.hasOwn(snapshot.results[state.exps[0]][state.seeds], state.rounds.join(","))) {
+      if (!Object.hasOwn(snapshot.results[state.exps[0]].finished, state.rounds.join(","))) {
         state.rounds = state.study?.rounds || ALL_ROUND_IDS;
       }
-      state.data = prepareResults(snapshotExperiment(snapshot, state.exps, state.seeds, state.rounds), state.study);
+      state.data = prepareResults(snapshotExperiment(snapshot, state.exps, state.rounds), state.study);
       render();
       return;
     }
-    // On a cold All experiments request, draw the selected dataset while the full grid loads.
-    const preview = force && !state.fresh && state.study?.id === "all" && state.dataset !== AVERAGE_DATASET
-      ? state.dataset || state.datasets[0]?.name : null;
-    const url = `/api/experiment?name=${encodeURIComponent(state.exps.join(","))}&seeds=${state.seeds}` +
+    const url = `/api/experiment?name=${encodeURIComponent(state.exps.join(","))}&seeds=finished` +
       (allRounds() ? "" : `&rounds=${state.rounds.join(",")}`) +
-      (state.study?.view === "rounds" ? "&by_round=1" : "") +
+      (["rounds", "loss_weights"].includes(state.study?.view) ? "&by_round=1" : "") +
       (state.study?.view === "subtasks" ? "&subtasks=1" : "") +
-      (state.floor === null ? "" : `&floor=${state.floor}`) +
-      (state.fresh ? "&fresh=1" : "");  // Refresh: the server rebuilds now instead of answering its stored copy
+      (state.floor === null ? "" : `&floor=${state.floor}`);
+    const fresh = !!state.fresh;
     state.fresh = false;
-    const headers = (!force && state.etag && state.etagUrl === url) ? { "If-None-Match": state.etag } : {};
-    const firstUrl = preview ? url + "&preview=" + encodeURIComponent(preview) : url;
-    let [response] = await Promise.all([fetch(firstUrl, { headers, cache: "no-cache" }), loadPlotly()]);
-    if (request !== resultsRequest) return;
-    state.fetchedAt = new Date();
-    if (response.status === 304) { setStatus(); return; }
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    let payload = await response.json();
-    if (request !== resultsRequest) return;
-    const drewPreview = payload.preview;
-    if (drewPreview) {
-      state.data = prepareResults(payload, state.study);
-      state.etag = null;
+    const cached = !fresh && cachedResult(url);
+    if (force && !cached) setStatus("Loading…");
+    // Show the last answer immediately, even if it is due for a background check.
+    if (force && cached) {
+      await loadPlotly();
+      if (request !== resultsRequest) return;
+      state.fetchedAt = cached.at;
+      state.data = prepareResults(cached.payload, state.study);
+      displayedPayload = cached.payload;
       render();
-      response = await fetch(url, { cache: "no-cache" });
-      if (request !== resultsRequest) return;
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      payload = await response.json();
-      if (request !== resultsRequest) return;
-      state.fetchedAt = new Date();
     }
+    const preview = force && !fresh && !cached && state.study?.id === "all" && state.dataset !== AVERAGE_DATASET
+      ? state.dataset || state.datasets[0]?.name : null;
+    let [entry] = await Promise.all([loadResult(url, { check: !force, fresh, preview }), loadPlotly()]);
+    if (request !== resultsRequest) return;
+    state.fetchedAt = entry.at;
+    if (entry.payload === displayedPayload && (!force || cached)) { setStatus(); return; }
+    const drewPreview = entry.payload.preview;
+    if (drewPreview) {
+      state.data = prepareResults(entry.payload, state.study);
+      displayedPayload = entry.payload;
+      render();
+      entry = await loadResult(url);
+      if (request !== resultsRequest) return;
+      state.fetchedAt = entry.at;
+    }
+    const payload = entry.payload;
     const data = prepareResults(payload, state.study);
     if (request !== resultsRequest) return;
     const previous = state.data?.datasets.find(d => d.name === state.dataset);
     const current = data.datasets.find(d => d.name === state.dataset);
-    const unchanged = (!force || drewPreview) && state.data?.name === data.name && previous && current &&
+    const unchanged = state.study?.view !== "ranking" && (!force || drewPreview) && state.data?.name === data.name && previous && current &&
       JSON.stringify(previous) === JSON.stringify(current);
-    state.etag = response.headers.get("ETag"); state.etagUrl = url;
+    displayedPayload = payload;
     state.data = data;
     if (unchanged) { renderSidebar(hashFor, render, setStatus); renderRounds(setRounds); setStatus(); }
     else render();
   } catch (error) {
     if (request === resultsRequest) setStatus(`${source} could not load (${error.message})`, true);
+  } finally {
+    // The server builds one answer at a time. Give the main ranking priority over all-experiment wins.
+    if (request === resultsRequest && state.study?.view === "ranking" && state.exps.length) {
+      void loadWins(snapshot, !force);
+    }
   }
 }
 
@@ -182,14 +196,15 @@ window.addEventListener("unhandledrejection", event => {
 
 function setRounds(rounds) {
   state.rounds = [...new Set(rounds)].sort((a, b) => a - b);
-  store.set("rounds", state.rounds); state.etag = null; writeHash(); renderRounds(setRounds); fetchExperiment(true);
+  store.set("rounds", state.rounds); writeHash(); renderRounds(setRounds); fetchExperiment(true);
 }
 function setFloor(floor) {
-  state.floor = floor; store.set("floor", floor); state.etag = null; writeHash(); fetchExperiment(true);
+  state.floor = floor; store.set("floor", floor); writeHash(); fetchExperiment(true);
 }
 
 function showLanding() {
   ++resultsRequest;
+  displayedPayload = null;
   state.study = null; document.body.classList.add("landing");
   if ($("status").hasAttribute("data-loading")) setStatus();
   history.replaceState(null, "", location.pathname); document.title = "MagNet Studies";
@@ -200,8 +215,8 @@ async function openStudy(id, fromHash) {
   state.study = st; state.dataset = fromHash?.ds || null;
   applyHashFilters(fromHash);
   document.body.classList.remove("landing");
+  renderPanelChoice(render);
   if (!fromHash || !fromHash.rounds) { state.rounds = st.rounds ? [...st.rounds] : [...ALL_ROUND_IDS]; renderRounds(setRounds); }
-  if (st.view === "ranking") void loadWins(snapshot);
   const exps = !correlationView() && fromHash && fromHash.exp ? unpackExps(fromHash.exp) : studyDefault(st);
   await selectExperiments(exps.length ? exps : defaultExperiments());
 }
@@ -215,18 +230,18 @@ function render() {
   renderRounds(setRounds);
   syncFloor();
   const ds = state.data.datasets.find(d => d.name === state.dataset);
-  const bbName = correlationView() ? "GCN" :
+  const bbName = correlationView() ? "GCN" : everyBackbone() ? "All architectures" :
     { gcn: "GCN", gat: "GAT", gin: "GIN", graphsage: "GraphSAGE" }[state.backbone] || state.backbone;
   const plotTitle = state.study?.plotTitle || state.study?.title ||
     (state.exps.length === 1 ? experimentLabel(state.exps[0]) : "Selected experiments");
   // Study 20's tables cover every dataset, so it names none.
-  const allDatasets = state.study?.view === "ranking";
-  $("title").textContent = allDatasets ? "All datasets" : ds.title;
-  $("resultContext").textContent = `${bbName} · ${plotTitle} · ${state.exps.length} experiment${state.exps.length === 1 ? "" : "s"}`;
-  document.title = `${allDatasets ? "All datasets" : ds.title} · ${plotTitle} — MAGNet live`;
+  const datasetName = state.study?.view === "ranking" ? "All datasets" : ds.title;
+  $("title").textContent = plotTitle;
+  $("resultContext").textContent = `${datasetName} · ${bbName} · ${state.exps.length} experiment${state.exps.length === 1 ? "" : "s"}`;
+  document.title = `${plotTitle} — MAGNet live`;
   setStatus();
   $("studyNote").innerHTML = state.study && state.study.id !== "all"
-    ? `<b>${state.study.title}</b> · ${state.study.summary}${state.study.note ? `<br>${state.study.note}` : ""}` : "";
+    ? `${state.study.summary}${state.study.note ? `<br>${state.study.note}` : ""}` : "";
   document.body.classList.toggle("correlation", correlationView());
   const weightsView = !!(state.study && state.study.view === "weights");
   document.body.classList.toggle("weights", weightsView);
@@ -236,7 +251,9 @@ function render() {
   document.body.classList.toggle("subtasksview", subtaskView);
   const rankingView = state.study?.view === "ranking";
   document.body.classList.toggle("rankingview", rankingView);
-  $("sortControl").hidden = weightsView || subtaskView || rankingView || correlationView();
+  document.body.classList.toggle("backbonesview", everyBackbone());
+  const lossWeightView = state.study?.view === "loss_weights";
+  $("sortControl").hidden = weightsView || subtaskView || rankingView || lossWeightView || correlationView();
   $("sortMetric").value = state.plotSort?.key || "";
   if (correlationView()) return correlationStudy?.renderCorrelation(ds, {
     data: correlationStudy.data, plot: $("plot"), notice: $("hidden"), config: plotConfig(`correlation_${ds.name}_gcn`),
@@ -246,11 +263,13 @@ function render() {
   if (roundView) return renderRoundView(ds, bbName, sortByAnnotation);
   if (subtaskView) return renderSubtasks(ds, bbName);
   if (rankingView) return renderRanking();
+  if (lossWeightView) return renderLossWeights(ds, bbName);
+  if (everyBackbone()) return renderBackbones(ds, sortByAnnotation);
   renderBars(ds, bbName, sortByAnnotation);
 }
 
 function setMetricSort(key) {
-  const metric = PANELS.find(([id]) => id === key);
+  const metric = studyPanels().find(([id]) => id === key);
   const direction = state.plotSort?.key === key ? -state.plotSort.direction : metric?.[1].endsWith("↓") ? 1 : -1;
   state.plotSort = metric ? { key, direction } : null;
   render();
@@ -266,8 +285,8 @@ async function selectExperiments(names) {
   const available = new Set(state.experiments.map(exp => exp.name));
   const selected = names.filter(name => available.has(name));
   state.exps = names.length && !selected.length ? defaultExperiments([]) : selected;
-  if (!correlationView()) store.set("exps." + state.backbone, state.exps);
-  state.etag = null; renderExperiments(selectExperiments); writeHash();
+  if (!correlationView() && !everyBackbone()) store.set("exps." + state.backbone, state.exps);
+  renderExperiments(selectExperiments); writeHash();
   await fetchExperiment(true);
 }
 function defaultExperiments(wanted) {
@@ -283,12 +302,11 @@ for (const r of document.querySelectorAll('input[name="backbone"]')) {
 }
 $("refresh").onclick = async () => {
   setStatus("Loading…");
+  clearResults();
   state.fresh = true;
   await loadExperiments();
-  if (state.study?.view === "ranking") void loadWins(snapshot);
   await selectExperiments(state.exps);
 };
-for (const [key, title] of PANELS) $("sortMetric").add(new Option(title, key));
 $("sortMetric").onchange = (event) => setMetricSort(event.target.value);
 $("snapshot").onclick = () => exportPlot(setStatus);
 $("showAll").checked = state.showAll;
@@ -349,7 +367,7 @@ window.addEventListener("hashchange", () => {
     openStudy(h.study, h); return;
   }
   const viewChanged = !!state.study && !h.study;
-  if (viewChanged) state.study = null;
+  if (viewChanged) { state.study = null; renderPanelChoice(render); }
   document.body.classList.remove("landing");
   applyHashFilters(h);
   state.dataset = h.ds;
@@ -431,7 +449,6 @@ function renderInputActivation() {
   else showLanding();
   if (!published) setInterval(() => {
     if (document.hidden || document.body.classList.contains("landing")) return;
-    if (state.study?.view === "ranking") void loadWins(snapshot);
     fetchExperiment(false);
   }, POLL_MS);
 })();

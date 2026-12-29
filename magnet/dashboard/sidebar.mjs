@@ -1,6 +1,6 @@
-import { ALL_ROUND_IDS, PANELS, ROUND_WEIGHTS } from "./config.mjs";
-import { $, correlationView, datasetRank, experimentLabel, floorPct, listed, onBackbone, published, state, store } from "./state.mjs";
-import { groupColor, labelOf, meanColor, methodInScope, methodKey, methodShown, methodVisible, shadeColor } from "./methods.mjs";
+import { ALL_ROUND_IDS, metricName, ROUND_WEIGHTS } from "./config.mjs";
+import { $, correlationView, datasetRank, everyBackbone, experimentLabel, floorPct, listed, onBackbone, published, state, store, studyPanels } from "./state.mjs";
+import { groupColor, labelOf, methodInScope, methodKey, methodShown, methodVisible, shadeColor } from "./methods.mjs";
 import { MIXTURE_SHADES } from "./taxonomy.mjs";
 
 function renderBackbones() {
@@ -15,7 +15,8 @@ function renderBackbones() {
 export function renderExperiments(selectExperiments) {
   renderBackbones();
   const box = $("exps"); box.innerHTML = "";
-  const visible = listed().filter(e => (e.backbones || ["gcn"]).includes(state.backbone));
+  const visible = everyBackbone() ? listed().filter(e => state.study.exps.includes(e.name))
+    : listed().filter(e => (e.backbones || ["gcn"]).includes(state.backbone));
   if (!visible.length) box.innerHTML = `<span class="bbn">No experiment has ${state.backbone.toUpperCase()} runs.</span>`;
   for (const e of visible) {
     const label = document.createElement("label");
@@ -42,7 +43,7 @@ export function renderSidebar(hashFor, render, setStatus) {
     const drawn = d.cells.filter(c => methodShown(c, d)).length;
     const total = d.cells.filter(c => methodInScope(c, d)).length + d.hidden.filter(c => methodInScope(c, d)).length;
     a.innerHTML = `<span>${d.title}</span><span class="n">${drawn}/${total}</span>`;
-    a.title = `Showing ${drawn} of ${total} ${(correlationView() ? "gcn" : state.backbone).toUpperCase()} methods in this study`;
+    a.title = `Showing ${drawn} of ${total} ${everyBackbone() ? "" : (correlationView() ? "gcn" : state.backbone).toUpperCase() + " "}methods in this study`;
     a.onclick = (ev) => { ev.preventDefault(); state.dataset = d.name; render(); };
     nav.appendChild(a);
   }
@@ -78,8 +79,7 @@ export function renderSidebar(hashFor, render, setStatus) {
       pending = setTimeout(() => toggleGroup(g.id, render), 250);
     };
     block.appendChild(div);
-    const shades = g.id === "basics" ? [{ id: "mean", label: "Mean alone", color: meanColor() }]
-      : g.id === "mixture" ? MIXTURE_SHADES.map(m => ({ id: m.id, label: m.label, color: shadeColor(m) })) : [];
+    const shades = g.id === "mixture" ? MIXTURE_SHADES.map(m => ({ id: m.id, label: m.label, color: shadeColor(m) })) : [];
     for (const shade of shades) {
       const sub = document.createElement("div");
       sub.className = "fam-sub" + (state.hiddenGroups.has(shade.id) ? " off" : "");
@@ -118,9 +118,11 @@ export function syncFloor() {
 }
 export function renderPanelChoice(render) {
   const box = $("panelChoice"); box.innerHTML = "";
-  for (const [key, title] of PANELS) {
+  $("sortMetric").length = 1;  // keeps "Default (H3)"
+  for (const [key, title] of studyPanels()) {
+    $("sortMetric").add(new Option(title, key));
     const label = document.createElement("label");
-    label.innerHTML = `<input type="checkbox" value="${key}"${state.hiddenPanels.has(key) ? "" : " checked"}> ${title.replace(/ [↑↓]$/, "")}`;
+    label.innerHTML = `<input type="checkbox" value="${key}"${state.hiddenPanels.has(key) ? "" : " checked"}> ${metricName(title)}`;
     label.querySelector("input").onchange = (ev) => {
       ev.target.checked ? state.hiddenPanels.delete(key) : state.hiddenPanels.add(key);
       store.set("hiddenPanels", [...state.hiddenPanels]); render();

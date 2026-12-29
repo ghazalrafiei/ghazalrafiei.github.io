@@ -1,5 +1,5 @@
 import {
-  ALL_MIXTURES, CATEGORY_COMPLETION, CATEGORY_PAIRS, CATEGORY_PAIRS_REDDIT, COLORS, PANELS,
+  ALL_MIXTURES, CATEGORY_COMPLETION, CATEGORY_PAIRS, CATEGORY_PAIRS_REDDIT, COLORS, metricName, PANELS,
   RED_GREEN_MIXTURES, REDDIT_MORAN, RETENTION_MIXTURES, SINGLES, STANDARD_SINGLE_GRIDS, WEIGHT_SWEEP_GRIDS,
 } from "../dashboard/config.mjs";
 import { $, floorPct, isValid, onBackbone, state } from "../dashboard/state.mjs";
@@ -8,6 +8,7 @@ import {
 } from "../dashboard/taxonomy.mjs";
 import { familyVisible, groupColorOf, methodShown } from "../dashboard/methods.mjs";
 import { drawGrid, statsText, tickedPanels } from "../dashboard/plot.mjs";
+import { summarize } from "../dashboard/results.mjs";
 
 const isGroupPairs = c => c.experiment === CATEGORY_PAIRS || c.experiment === CATEGORY_PAIRS_REDDIT ||
   c.experiment === CATEGORY_COMPLETION || c.experiment.startsWith("comb_h3_group_pairs_") ||
@@ -124,9 +125,7 @@ function pairedDelta(mix, ref, key) {
   const d = mix.per_seed.filter(r => r[key] != null && refBySeed.get(r.seed) != null)
     .map(r => r[key] - refBySeed.get(r.seed));
   if (!d.length) return null;
-  const mean = d.reduce((x, y) => x + y, 0) / d.length;
-  const sd = d.length > 1 ? Math.sqrt(d.reduce((x, y) => x + (y - mean) ** 2, 0) / (d.length - 1)) : 0;
-  return { mean, sd, n: d.length, up: d.filter(v => v > 0).length, down: d.filter(v => v < 0).length };
+  return { ...summarize(d), n: d.length, up: d.filter(v => v > 0).length, down: d.filter(v => v < 0).length };
 }
 function deltaCell(d, higherIsBetter = true) {
   if (!d) return "<td>–</td>";
@@ -136,6 +135,8 @@ function deltaCell(d, higherIsBetter = true) {
   return `<td class="${cls}" title="${good} of ${d.n} seeds better">` +
          `${signed(d.mean)}${d.n > 1 ? ` ± ${d.sd.toFixed(1)}` : ""} <span class="bbn">(${good}/${d.n})</span></td>`;
 }
+
+const weightPairTick = (w) => `${+w.toFixed(2)}–${+(1 - w).toFixed(2)}`;
 
 export function renderWeights(ds, bbName) {
   const { pairs, waitingPairs } = weightPairs(ds);
@@ -168,10 +169,12 @@ export function renderWeights(ds, bbName) {
       best: pair.best, color,
       header: pair.residual
         ? `<b>${pair.title} − λ × mean</b><br><span style="color:#666">0 = weighted mean · 1 = full subtraction</span>`
-        : `<b>${pair.title}</b><br><span style="color:#666">weight on ${pair.labelA}</span>`,
+        : `<b>${pair.title}</b><br><span style="color:#666">weights ${pair.labelA} – ${pair.labelB}</span>`,
+      // Ordered by weight, 0–1 (y alone) through 1–0 (x alone); runs below the floor stay in place, faded.
       slots: slots.map(q => ({
-        m: q.c, single: q.single, tick: q.single ? (q.w ? "1" : "0") : String(q.w),
-        bottomTick: q.single ? `${q.w ? pair.labelA : pair.labelB} alone` : String(q.w),
+        m: q.c, single: q.single, tick: pair.residual ? String(q.w) : weightPairTick(q.w),
+        bottomTick: q.single ? `${weightPairTick(q.w)}<br>${q.w ? pair.labelA : pair.labelB}`
+          : pair.residual ? String(q.w) : weightPairTick(q.w),
         color: q.single && q.c ? groupColorOf(q.c) : color, opacity: q.c && !isValid(q.c) ? 0.3 : 1, frame: q.single ? 1.2 : 0,
         hover: (key, title) => hoverOf(q.c, q.single ? null : q.w, key, title, pair.weightLabel) })),
     };
@@ -183,7 +186,7 @@ export function renderWeights(ds, bbName) {
       ? { y: col.best.metrics[key].mean, line: { color: "#555", width: 1, dash: "dash" } } : null });
 
   // Paired-seed differences from the better single.
-  const metricTitle = (key) => PANELS.find(([id]) => id === key)[1].replace(/ [↑↓]$/, "");
+  const metricTitle = (key) => metricName(PANELS.find(([id]) => id === key)[1]);
   const COLS = [["h3", metricTitle("h3"), true], ["acc_ret", metricTitle("acc_ret"), true],
                 ["compression", metricTitle("compression"), true], ["overlap", metricTitle("overlap"), false],
                 ["val_h3", "Validation H3", true]];

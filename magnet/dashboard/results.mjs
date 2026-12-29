@@ -1,10 +1,54 @@
-import { ROUND_WEIGHTS, STANDARD_SINGLE_GRIDS } from "./config.mjs";
+import { POLL_MS, ROUND_WEIGHTS } from "./config.mjs";
 import { datasetRank } from "./state.mjs";
 import { drawnHere, leafRankingByDataset, rankLeaves, TAXONOMY_LEAVES, taxonomyLeaf } from "./taxonomy.mjs";
 
-export function snapshotExperiment(snapshot, names, seeds, rounds) {
+// Keep raw answers so studies sharing a query can apply their own filters and labels.
+const answers = new Map(), pending = new Map();
+const MAX_ANSWERS = 24;
+
+export function clearResults() {
+  answers.clear();
+  pending.clear();
+}
+
+export function cachedResult(url) {
+  const entry = answers.get(url);
+  if (entry) {
+    answers.delete(url);
+    answers.set(url, entry);
+  }
+  return entry;
+}
+
+export function loadResult(url, { check = false, fresh = false, preview = null } = {}) {
+  if (!fresh && pending.has(url)) return pending.get(url);
+  const cached = !fresh && cachedResult(url);
+  if (!check && cached && Date.now() - cached.at < POLL_MS) return Promise.resolve(cached);
+
+  const headers = cached?.etag ? { "If-None-Match": cached.etag } : {};
+  const suffix = fresh ? "&fresh=1" : preview ? "&preview=" + encodeURIComponent(preview) : "";
+  const request = fetch(url + suffix, { headers, cache: "no-cache" }).then(async response => {
+    if (!response.ok && !(cached && response.status === 304)) throw new Error(`HTTP ${response.status}`);
+    const payload = response.status === 304 ? cached.payload : await response.json();
+    const entry = { payload, at: new Date(), etag: response.status === 304 ? cached.etag : response.headers.get("ETag") };
+    // A refresh may have superseded this request while its body was downloading.
+    if (pending.get(url) === request && !payload.preview) {
+      answers.delete(url);
+      answers.set(url, entry);
+      if (answers.size > MAX_ANSWERS) answers.delete(answers.keys().next().value);
+    }
+    return entry;
+  }).finally(() => {
+    if (pending.get(url) === request) pending.delete(url);
+  });
+  pending.set(url, request);
+  return request;
+}
+
+// The snapshot holds the "finished" seed mode only: the page never asks for another.
+export function snapshotExperiment(snapshot, names, rounds) {
   const scope = rounds.join(",");
-  const parts = names.map(name => snapshot.results[name][seeds][scope]);
+  const parts = names.map(name => snapshot.results[name].finished[scope]);
   const datasets = new Map(), totals = {};
   const addCounts = (into, from) => {
     for (const [key, count] of Object.entries(from)) into[key] = (into[key] || 0) + count;
@@ -24,14 +68,30 @@ export function snapshotExperiment(snapshot, names, seeds, rounds) {
     }
   }
   for (const merged of datasets.values()) {
-    for (const key of ["cells", "hidden"]) {
-      const seen = new Set();
-      merged[key] = merged[key].filter(cell => {
-        const identity = JSON.stringify([cell.method, cell.round ?? null, cell.per_seed ?? null]);
-        if (seen.has(identity)) return false;
-        seen.add(identity);
-        return true;
+    // The server's merge (serve.py Studies.combined): entries whose runs overlap, directly or through another entry,
+    // are one method, drawn once: a drawn entry before a hidden one, then the most complete runs over all its rounds,
+    // then the most finished seeds at its kept round, then the first experiment.
+    const groups = []; // [{ folders: Set, entries }]
+    const items = ["cells", "hidden"].flatMap(key => merged[key].map(item => [key, item]));
+    items.forEach(([key, item], index) => {
+      const runs = snapshot.results[item.experiment].runs[merged.name][item.method];
+      let folders = new Set(runs.folders);
+      let entries = [{ order: [key === "cells" ? 1 : 0, runs.complete, (item.seeds || []).length, -index], key, item }];
+      for (const group of groups.filter(g => runs.folders.some(id => g.folders.has(id)))) {
+        groups.splice(groups.indexOf(group), 1);
+        folders = new Set([...folders, ...group.folders]);
+        entries = [...group.entries, ...entries];
+      }
+      groups.push({ folders, entries });
+    });
+    merged.cells = [];
+    merged.hidden = [];
+    for (const { entries } of groups) {
+      const kept = entries.reduce((best, entry) => {
+        const i = entry.order.findIndex((v, k) => v !== best.order[k]);
+        return entry.order[i] > best.order[i] ? entry : best;
       });
+      merged[kept.key].push(kept.item);
     }
     merged.cells.sort((a, b) => (b.metrics.h3?.mean ?? -1) - (a.metrics.h3?.mean ?? -1));
   }
@@ -41,9 +101,21 @@ export function snapshotExperiment(snapshot, names, seeds, rounds) {
   return { ...parts[0], name: names.join(" + "), datasets: ordered, rounds: totals };
 }
 
+// The server's broad families drawn as one taxonomy leaf each, so every family has one color and one toggle.
+const FOLDED_FAMILIES = { centrality: "taxonomy:node_centric", edge: "taxonomy:connected_variation" };
+// The server's feature-only basics, by leaf; other backbones name them with a prefix (gat_mean, gin_max, ...).
+const FOLDED_BASICS = Object.fromEntries([
+  ["taxonomy:first_order", ["mean", "sum", "median"]], ["taxonomy:higher_order", ["std", "var", "skewness", "kurtosis"]],
+  ["taxonomy:extrema", ["max", "min"]],
+].flatMap(([leaf, methods]) => methods.map(method => [method, leaf])));
+const basicLeaf = c => FOLDED_BASICS[c.method.replace(/^(gat|gin|graphsage)_/, "")];
+
 function scopeResults(data, study) {
-  // Every study colors a single signature by its taxonomy leaf; every other family keeps the server's group.
-  const asLeaf = c => STANDARD_SINGLE_GRIDS.includes(c.experiment) && taxonomyLeaf(c) ? { ...c, group: taxonomyLeaf(c).id } : c;
+  // Every study colors a method by its taxonomy leaf; methods outside every leaf take the leaf of their server family.
+  const asLeaf = c => {
+    const group = taxonomyLeaf(c)?.id || FOLDED_FAMILIES[c.group] || (c.group === "basics" && basicLeaf(c));
+    return group ? { ...c, group } : c;
+  };
   const drawn = data.datasets.map(ds => ({
     ...ds,
     cells: ds.cells.filter(c => drawnHere(c, ds)).map(asLeaf),
@@ -51,7 +123,15 @@ function scopeResults(data, study) {
   }));
   const used = new Set(drawn.flatMap(ds => [...ds.cells, ...ds.hidden].map(c => c.group)));
   for (const ds of drawn) leafRankingByDataset.set(ds.name, rankLeaves(ds));
-  data = { ...data, datasets: drawn, groups: [...TAXONOMY_LEAVES, ...data.groups].filter(group => used.has(group.id)) };
+  const seen = new Set();
+  // Extra-taxonomy (the server's family of the centrality weighted means) first, then the leaves, then the rest.
+  const extra = data.groups.filter(group => group.id === "extra_taxonomy");
+  const groups = [...extra, ...TAXONOMY_LEAVES, ...data.groups].filter(group => {
+    if (!used.has(group.id) || seen.has(group.id)) return false;
+    seen.add(group.id);
+    return true;
+  });
+  data = { ...data, datasets: drawn, groups };
   const scope = study?.scope;
   if (!scope) return data;
   const families = new Set();
@@ -66,8 +146,8 @@ function scopeResults(data, study) {
 
 // Bar views draw one weight per fixed-weight pair: the runner's rule, highest validation H3 among weights with at
 // least the retention floor of validation retention (highest validation H3 overall when none pass). Views built on seeds, rounds,
-// weights or subtasks keep every weight and get no average.
-const VIEWS_WITH_EVERY_WEIGHT = new Set(["weights", "rounds", "subtasks", "correlation"]);
+// weights, subtasks or several setups of one method (backbones) keep every weight and get no average.
+const VIEWS_WITH_EVERY_WEIGHT = new Set(["weights", "rounds", "subtasks", "correlation", "backbones"]);
 // A fixed-weight pair is named after its components' single-signature labels, "x + y"; its weights and round are in
 // the hover box.
 function labelPairsByComponents(data) {
@@ -76,11 +156,13 @@ function labelPairsByComponents(data) {
   const relabel = c => c.weights && c.components ? { ...c, label: c.components.map(m => labels.get(m) || m).join(" + ") } : c;
   return { ...data, datasets: data.datasets.map(ds => ({ ...ds, cells: ds.cells.map(relabel), hidden: ds.hidden.map(relabel) })) };
 }
+// The runner's pick among results of one method: validation retention at the floor first, then validation H3.
+export const validationRank = (c, floor) => [c.validation_retention >= floor, c.validation_h3 ?? -Infinity];
 export const pairKey = c => c.weights && c.components && !c.failed ? `${c.backbone}|${[...c.components].sort().join("+")}` : null;
 export const ranksAbove = (a, b) => { const i = a.findIndex((v, k) => v !== b[k]); return i >= 0 && a[i] > b[i]; };
 export function keepBestWeights(data, study) {
   if (VIEWS_WITH_EVERY_WEIGHT.has(study?.view)) return data;
-  const score = c => [c.validation_retention >= data.retention_floor, c.validation_h3 ?? -Infinity];
+  const score = c => validationRank(c, data.retention_floor);
   const datasets = data.datasets.map(ds => {
     const best = new Map(), tried = new Map();
     for (const c of ds.cells.filter(pairKey)) {
@@ -95,6 +177,15 @@ export function keepBestWeights(data, study) {
   return { ...data, datasets };
 }
 
+// Mean, sample SD (0 for one value), lowest and highest of the finite values; null without any (serve.summarize).
+export function summarize(values) {
+  values = values.filter(Number.isFinite);
+  if (!values.length) return null;
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const sd = values.length > 1 ? Math.sqrt(values.reduce((a, v) => a + (v - mean) ** 2, 0) / (values.length - 1)) : 0;
+  return { mean, sd, min: Math.min(...values), max: Math.max(...values) };
+}
+
 // "All datasets (avg)": each method's metrics averaged over the datasets the study shows it on, one entry per
 // dataset (highest validation H3, then the most finished seeds). A fixed-weight pair counts with
 // its best weight on each dataset (keepBestWeights runs first). Error bars span the lowest to highest dataset.
@@ -107,28 +198,19 @@ function withDatasetAverage(data, study) {
   for (const ds of datasets) {
     const picked = new Map();
     for (const cell of ds.cells.filter(c => !c.failed)) {
-      const names = pairKey(cell) ? [{ method: pairKey(cell), label: cell.label }] : cell.methods || [{ method: cell.method, label: cell.label }];
-      for (const { method, label } of names) {
-        if (!picked.has(method) || ranksAbove(preference(cell), preference(picked.get(method).cell))) {
-          picked.set(method, { ds, cell, label });
-        }
+      const method = pairKey(cell) || cell.method;
+      if (!picked.has(method) || ranksAbove(preference(cell), preference(picked.get(method).cell))) {
+        picked.set(method, { ds, cell, label: cell.label });
       }
     }
     for (const [method, entry] of picked) entries.set(method, [...(entries.get(method) || []), entry]);
   }
-  const summary = values => {
-    values = values.filter(Number.isFinite);
-    if (!values.length) return null;
-    const mean = values.reduce((a, b) => a + b, 0) / values.length;
-    const sd = values.length > 1 ? Math.sqrt(values.reduce((a, v) => a + (v - mean) ** 2, 0) / (values.length - 1)) : 0;
-    return { mean, sd, min: Math.min(...values), max: Math.max(...values) };
-  };
   const cells = [...entries].map(([method, list]) => {
     const keys = [...new Set(list.flatMap(e => Object.keys(e.cell.metrics)))];
     const covered = new Set(list.map(e => e.ds.name));
     return {
-      ...list[0].cell, method, label: list[0].label, methods: undefined, weights: undefined, weights_tried: undefined, dataset: AVERAGE_DATASET,
-      metrics: Object.fromEntries(keys.map(k => [k, summary(list.map(e => e.cell.metrics[k]?.mean))]).filter(([, s]) => s)),
+      ...list[0].cell, method, label: list[0].label, weights: undefined, weights_tried: undefined, dataset: AVERAGE_DATASET,
+      metrics: Object.fromEntries(keys.map(k => [k, summarize(list.map(e => e.cell.metrics[k]?.mean))]).filter(([, s]) => s)),
       per_seed: undefined, seeds: [], round: null, below_floor: false,
       provisional: list.some(e => e.cell.provisional),
       averaged: {
@@ -141,8 +223,8 @@ function withDatasetAverage(data, study) {
           weights_tried: cell.weights_tried,
         })),
       },
-      validation_h3: summary(list.map(e => e.cell.validation_h3))?.mean,
-      validation_retention: summary(list.map(e => e.cell.validation_retention))?.mean,
+      validation_h3: summarize(list.map(e => e.cell.validation_h3))?.mean,
+      validation_retention: summarize(list.map(e => e.cell.validation_retention))?.mean,
     };
   }).sort((a, b) => (b.metrics.h3?.mean ?? -1) - (a.metrics.h3?.mean ?? -1));
   if (!cells.length) return data;
@@ -156,8 +238,19 @@ export const averagedText = (a) => a.datasets.map(d => `${d.title}: ` +
   `<br>not run on: ${a.missing.length ? a.missing.join(", ") : "none"}`;
 
 
+// Ranking spans every dataset. Restore its taxonomy rankings too, since other studies replace them.
+let lastRanking;
 export function prepareResults(data, study) {
-  const labeled = labelPairsByComponents(data);
+  if (study?.view === "ranking" && lastRanking?.source === data) {
+    for (const [name, leaves] of lastRanking.leaves) leafRankingByDataset.set(name, leaves);
+    return lastRanking.result;
+  }
+  const labeled = labelPairsByComponents(study?.addMetrics ? study.addMetrics(data) : data);
   const scoped = scopeResults(labeled, study);
-  return withDatasetAverage(keepBestWeights(scoped, study), study);
+  const result = withDatasetAverage(keepBestWeights(scoped, study), study);
+  if (study?.view === "ranking") {
+    const leaves = data.datasets.map(d => [d.name, leafRankingByDataset.get(d.name)]);
+    lastRanking = { source: data, result, leaves };
+  }
+  return result;
 }

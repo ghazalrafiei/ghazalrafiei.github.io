@@ -95,37 +95,78 @@
       <a class="view-link" href="?">Back to studies</a>
       <h1 id="datasetStatusTitle">Dataset statistics</h1>
       <a href="?view=datasets#inputActivation">Input activation by graph size ↓</a>
-      <p class="note" id="datasetStatsNote">All splits · GCN input dimension · Undirected edges, no self-loops · Homophily = mean edge cosine similarity per graph · Mean ± SD across graphs</p>
+      <p class="note" id="datasetStatsNote">All splits · GCN input dimension · Undirected edges, no self-loops · Homophily = mean edge cosine similarity per graph · Mean ± SD across graphs ·
+        Size variation = SD / mean of node counts · Degree heterogeneity = SD / mean of node degrees within a graph ·
+        Diameter = longest shortest path within a connected component ·
+        Activation homophily = mean edge cosine of post-ReLU activations after the first and last conv layer, on training graphs,
+        from the round 0, seed 41 modular GCN with the mean readout (graphs without edges left out)</p>
       <div class="table-scroll" role="region" aria-labelledby="datasetStatusTitle" tabindex="0">
         <table aria-describedby="datasetStatsNote">
           <thead><tr>
             <th scope="col">Dataset</th><th scope="col">Graphs</th><th scope="col">Classes</th>
             <th scope="col">Node feature length</th><th scope="col">Nodes (mean ± SD)</th>
             <th scope="col">Nodes (min–max)</th><th scope="col">Mean edges</th><th scope="col">Density (mean ± SD)</th>
-            <th scope="col">Feature homophily (mean ± SD)</th>
+            <th scope="col">Feature homophily (mean ± SD)</th><th scope="col">Size variation (CV)</th>
+            <th scope="col">Degree heterogeneity (mean ± SD)</th><th scope="col">Diameter (mean ± SD)</th>
+            <th scope="col">Activation homophily (first → last conv)</th>
           </tr></thead>
           <tbody id="datasetStatsRows">
             <!-- dataset statistics rows -->
-            <tr data-dataset="enzymes"><th scope="row">ENZYMES</th><td>600</td><td>6</td><td>18</td><td>32.6 ± 15.3</td><td>2–126</td><td>62.1</td><td>0.160 ± 0.112</td><td>0.976 ± 0.024</td></tr>
-            <tr data-dataset="imdbmulti"><th scope="row">IMDB-MULTI</th><td>321</td><td>3</td><td>59</td><td>22.4 ± 11.7</td><td>7–89</td><td>124.7</td><td>0.473 ± 0.201</td><td>0.497 ± 0.190</td></tr>
-            <tr data-dataset="letter_low"><th scope="row">Letter-low</th><td>2,250</td><td>15</td><td>2</td><td>4.7 ± 1.3</td><td>1–8</td><td>3.1</td><td>0.417 ± 0.194</td><td>0.817 ± 0.081</td></tr>
-            <tr data-dataset="letter_med"><th scope="row">Letter-med</th><td>2,250</td><td>15</td><td>2</td><td>4.7 ± 1.3</td><td>1–9</td><td>3.2</td><td>0.425 ± 0.195</td><td>0.789 ± 0.126</td></tr>
-            <tr data-dataset="letter_high"><th scope="row">Letter-high</th><td>2,250</td><td>15</td><td>2</td><td>4.7 ± 1.3</td><td>1–9</td><td>4.5</td><td>0.579 ± 0.226</td><td>0.797 ± 0.114</td></tr>
-            <tr data-dataset="coilrag"><th scope="row">COIL-RAG</th><td>3,900</td><td>100</td><td>64</td><td>3.0 ± 0.8</td><td>1–11</td><td>3.0</td><td>0.924 ± 0.153</td><td>0.128 ± 0.125</td></tr>
-            <tr data-dataset="collab"><th scope="row">COLLAB</th><td>5,000</td><td>3</td><td>492</td><td>74.5 ± 62.3</td><td>32–492</td><td>2457.2</td><td>0.509 ± 0.305</td><td>0.390 ± 0.331</td></tr>
-            <tr data-dataset="mnist"><th scope="row">MNIST</th><td>70,000</td><td>10</td><td>3</td><td>75.0 ± 0.0</td><td>75–75</td><td>694.7</td><td>0.250 ± 0.013</td><td>0.961 ± 0.005</td></tr>
-            <tr data-dataset="cifar"><th scope="row">CIFAR-10</th><td>60,000</td><td>10</td><td>5</td><td>117.6 ± 4.3</td><td>85–150</td><td>564.9</td><td>0.082 ± 0.003</td><td>0.969 ± 0.015</td></tr>
-            <tr data-dataset="reddit5k"><th scope="row">REDDIT-MULTI-5K</th><td>4,995</td><td>5</td><td>13</td><td>508.4 ± 452.7</td><td>22–3,648</td><td>594.7</td><td>0.009 ± 0.008</td><td>0.737 ± 0.039</td></tr>
-            <tr data-dataset="reddit12k"><th scope="row">REDDIT-MULTI-12K</th><td>11,929</td><td>11</td><td>13</td><td>391.4 ± 428.7</td><td>2–3,782</td><td>456.9</td><td>0.018 ± 0.028</td><td>0.895 ± 0.020</td></tr>
-            <tr data-dataset="coildel"><th scope="row">COIL-DEL</th><td>3,900</td><td>100</td><td>2</td><td>21.5 ± 13.2</td><td>3–77</td><td>54.2</td><td>0.328 ± 0.188</td><td>0.962 ± 0.032</td></tr>
-            <tr data-dataset="msrc_9"><th scope="row">MSRC_9</th><td>221</td><td>8</td><td>10</td><td>40.6 ± 5.3</td><td>25–55</td><td>97.9</td><td>0.124 ± 0.016</td><td>0.687 ± 0.102</td></tr>
-            <tr data-dataset="msrc_21"><th scope="row">MSRC_21</th><td>563</td><td>20</td><td>24</td><td>77.5 ± 12.3</td><td>51–141</td><td>198.3</td><td>0.068 ± 0.009</td><td>0.739 ± 0.092</td></tr>
-            <tr data-dataset="synthie"><th scope="row">Synthie</th><td>400</td><td>4</td><td>15</td><td>95.0 ± 5.0</td><td>90–100</td><td>172.9</td><td>0.038 ± 0.002</td><td>0.030 ± 0.034</td></tr>
-            <tr><th scope="row">Fingerprint (candidate)</th><td>2,800</td><td>15</td><td>2</td><td>5.4 ± 5.0</td><td>0–26</td><td>4.4</td><td>0.337 ± 0.330</td><td>0.998 ± 0.002</td></tr>
+            <tr data-dataset="enzymes"><th scope="row">ENZYMES</th><td>600</td><td>6</td><td>18</td><td>32.6 ± 15.3</td><td>2–126</td><td>62.1</td><td>0.160 ± 0.112</td><td>0.976 ± 0.024</td><td>0.47</td><td>0.25 ± 0.09</td><td>10.9 ± 4.8 (max 37)</td><td>0.621 → 0.829</td></tr>
+            <tr data-dataset="imdbmulti"><th scope="row">IMDB-MULTI</th><td>321</td><td>3</td><td>59</td><td>22.4 ± 11.7</td><td>7–89</td><td>124.7</td><td>0.473 ± 0.201</td><td>0.497 ± 0.190</td><td>0.52</td><td>0.43 ± 0.20</td><td>2.0 ± 0.1 (max 2)</td><td>0.871 → 0.900</td></tr>
+            <tr data-dataset="letter_low"><th scope="row">Letter-low</th><td>2,250</td><td>15</td><td>2</td><td>4.7 ± 1.3</td><td>1–8</td><td>3.1</td><td>0.417 ± 0.194</td><td>0.817 ± 0.081</td><td>0.28</td><td>0.31 ± 0.17</td><td>2.4 ± 1.0 (max 6)</td><td>0.906 → 0.953</td></tr>
+            <tr data-dataset="letter_med"><th scope="row">Letter-med</th><td>2,250</td><td>15</td><td>2</td><td>4.7 ± 1.3</td><td>1–9</td><td>3.2</td><td>0.425 ± 0.195</td><td>0.789 ± 0.126</td><td>0.28</td><td>0.32 ± 0.17</td><td>2.4 ± 1.0 (max 6)</td><td>0.845 → 0.958</td></tr>
+            <tr data-dataset="letter_high"><th scope="row">Letter-high</th><td>2,250</td><td>15</td><td>2</td><td>4.7 ± 1.3</td><td>1–9</td><td>4.5</td><td>0.579 ± 0.226</td><td>0.797 ± 0.114</td><td>0.28</td><td>0.29 ± 0.16</td><td>2.5 ± 1.1 (max 6)</td><td>0.841 → 0.959</td></tr>
+            <tr data-dataset="collab"><th scope="row">COLLAB</th><td>5,000</td><td>3</td><td>492</td><td>74.5 ± 62.3</td><td>32–492</td><td>2457.2</td><td>0.509 ± 0.305</td><td>0.390 ± 0.331</td><td>0.84</td><td>0.48 ± 0.32</td><td>1.9 ± 0.3 (max 2)</td><td>0.892 → 0.978</td></tr>
+            <tr data-dataset="coildel"><th scope="row">COIL-DEL</th><td>3,900</td><td>100</td><td>2</td><td>21.5 ± 13.2</td><td>3–77</td><td>54.2</td><td>0.328 ± 0.188</td><td>0.962 ± 0.032</td><td>0.61</td><td>0.24 ± 0.05</td><td>4.1 ± 1.4 (max 8)</td><td>0.755 → 0.876</td></tr>
+            <tr data-dataset="msrc_9"><th scope="row">MSRC_9</th><td>221</td><td>8</td><td>10</td><td>40.6 ± 5.3</td><td>25–55</td><td>97.9</td><td>0.124 ± 0.016</td><td>0.687 ± 0.102</td><td>0.13</td><td>0.41 ± 0.05</td><td>7.0 ± 0.8 (max 9)</td><td>0.859 → 0.990</td></tr>
+            <tr data-dataset="msrc_21"><th scope="row">MSRC_21</th><td>563</td><td>20</td><td>24</td><td>77.5 ± 12.3</td><td>51–141</td><td>198.3</td><td>0.068 ± 0.009</td><td>0.739 ± 0.092</td><td>0.16</td><td>0.40 ± 0.05</td><td>9.6 ± 1.0 (max 14)</td><td>0.851 → 0.975</td></tr>
+            <tr data-dataset="synthie"><th scope="row">Synthie</th><td>400</td><td>4</td><td>15</td><td>95.0 ± 5.0</td><td>90–100</td><td>172.9</td><td>0.038 ± 0.002</td><td>0.030 ± 0.034</td><td>0.05</td><td>0.77 ± 0.14</td><td>7.5 ± 0.9 (max 13)</td><td>0.308 → 0.734</td></tr>
+            <tr data-dataset="reddit5k"><th scope="row">REDDIT-MULTI-5K</th><td>4,995</td><td>5</td><td>13</td><td>508.4 ± 452.7</td><td>22–3,648</td><td>594.7</td><td>0.009 ± 0.008</td><td>0.737 ± 0.039</td><td>0.89</td><td>3.92 ± 1.71</td><td>12.0 ± 2.6 (max 24)</td><td>0.463 → 0.685</td></tr>
+            <tr data-dataset="reddit12k"><th scope="row">REDDIT-MULTI-12K</th><td>11,929</td><td>11</td><td>13</td><td>391.4 ± 428.7</td><td>2–3,782</td><td>456.9</td><td>0.018 ± 0.028</td><td>0.895 ± 0.020</td><td>1.10</td><td>3.31 ± 2.10</td><td>10.9 ± 3.1 (max 24)</td><td>0.389 → 0.583</td></tr>
+            <tr data-dataset="mnist"><th scope="row">MNIST</th><td>70,000</td><td>10</td><td>3</td><td>75.0 ± 0.0</td><td>75–75</td><td>694.7</td><td>0.250 ± 0.013</td><td>0.961 ± 0.005</td><td>0.00</td><td>0.36 ± 0.04</td><td>5.0 ± 0.0 (max 6)</td><td>0.726 → 0.882</td></tr>
+            <tr data-dataset="cifar"><th scope="row">CIFAR-10</th><td>60,000</td><td>10</td><td>5</td><td>117.6 ± 4.3</td><td>85–150</td><td>564.9</td><td>0.082 ± 0.003</td><td>0.969 ± 0.015</td><td>0.04</td><td>0.12 ± 0.01</td><td>8.5 ± 0.5 (max 10)</td><td>0.787 → 0.843</td></tr>
+            <tr data-dataset="coilrag"><th scope="row">COIL-RAG</th><td>3,900</td><td>100</td><td>64</td><td>3.0 ± 0.8</td><td>1–11</td><td>3.0</td><td>0.924 ± 0.153</td><td>0.128 ± 0.125</td><td>0.28</td><td>0.07 ± 0.14</td><td>1.2 ± 0.5 (max 3)</td><td>0.960 → 1.000</td></tr>
+            <tr><th scope="row">Fingerprint (candidate)</th><td>2,800</td><td>15</td><td>2</td><td>5.4 ± 5.0</td><td>0–26</td><td>4.4</td><td>0.337 ± 0.330</td><td>0.998 ± 0.002</td><td>0.93</td><td>0.22 ± 0.13</td><td>4.5 ± 2.9 (max 17)</td><td>—</td></tr>
             <!-- end dataset statistics rows -->
           </tbody>
         </table>
       </div>
+      <section id="centralityEntropy" aria-labelledby="entropyTitle">
+        <h2 id="entropyTitle">Centrality weight entropy · Do weighted readouts differ from the mean?</h2>
+        <p class="note" id="entropyNote">Normalized entropy H(c / Σc) / log n of each node's centrality, mean over graphs.
+          1 = uniform weights, so the centrality-weighted mean equals the plain mean · Seeded sample of up to 100 graphs, all splits ·
+          Graphs with fewer than 2 nodes or zero total centrality left out</p>
+        <div class="table-scroll" role="region" aria-labelledby="entropyTitle" tabindex="0">
+          <table aria-describedby="entropyNote">
+            <thead><tr>
+              <th scope="col">Dataset</th><th scope="col">Graphs sampled</th><th scope="col">Degree</th>
+              <th scope="col">Betweenness</th><th scope="col">Closeness</th><th scope="col">PageRank</th>
+              <th scope="col">HITS hub</th><th scope="col">HITS authority</th><th scope="col">Load</th>
+              <th scope="col">Harmonic</th><th scope="col">Bridge</th>
+            </tr></thead>
+            <tbody>
+            <!-- centrality weight entropy rows -->
+            <tr data-dataset="enzymes"><th scope="row">ENZYMES</th><td>100</td><td>0.991</td><td>0.837</td><td>0.995</td><td>0.994</td><td>0.864</td><td>0.864</td><td>0.839</td><td>0.998</td><td>0.374</td></tr>
+            <tr data-dataset="imdbmulti"><th scope="row">IMDB-MULTI</th><td>100</td><td>0.973</td><td>0.207</td><td>0.996</td><td>0.981</td><td>0.970</td><td>0.970</td><td>0.207</td><td>0.998</td><td>0.240</td></tr>
+            <tr data-dataset="letter_low"><th scope="row">Letter-low</th><td>100</td><td>0.966</td><td>0.268</td><td>0.984</td><td>0.975</td><td>0.904</td><td>0.883</td><td>0.268</td><td>0.986</td><td>0.999</td></tr>
+            <tr data-dataset="letter_med"><th scope="row">Letter-med</th><td>100</td><td>0.967</td><td>0.328</td><td>0.984</td><td>0.976</td><td>0.888</td><td>0.870</td><td>0.328</td><td>0.986</td><td>0.994</td></tr>
+            <tr data-dataset="letter_high"><th scope="row">Letter-high</th><td>100</td><td>0.972</td><td>0.532</td><td>0.992</td><td>0.978</td><td>0.972</td><td>0.968</td><td>0.532</td><td>0.994</td><td>0.791</td></tr>
+            <tr data-dataset="collab"><th scope="row">COLLAB</th><td>100</td><td>0.966</td><td>0.377</td><td>0.998</td><td>0.978</td><td>0.960</td><td>0.960</td><td>0.377</td><td>0.998</td><td>0.215</td></tr>
+            <tr data-dataset="coildel"><th scope="row">COIL-DEL</th><td>100</td><td>0.989</td><td>0.844</td><td>0.998</td><td>0.992</td><td>0.985</td><td>0.985</td><td>0.845</td><td>0.998</td><td>—</td></tr>
+            <tr data-dataset="msrc_9"><th scope="row">MSRC_9</th><td>100</td><td>0.978</td><td>0.808</td><td>0.997</td><td>0.985</td><td>0.954</td><td>0.954</td><td>0.810</td><td>0.997</td><td>0.244</td></tr>
+            <tr data-dataset="msrc_21"><th scope="row">MSRC_21</th><td>100</td><td>0.982</td><td>0.832</td><td>0.997</td><td>0.988</td><td>0.944</td><td>0.944</td><td>0.833</td><td>0.998</td><td>0.212</td></tr>
+            <tr data-dataset="synthie"><th scope="row">Synthie</th><td>100</td><td>0.941</td><td>0.821</td><td>0.987</td><td>0.961</td><td>0.925</td><td>0.925</td><td>0.823</td><td>0.986</td><td>0.709</td></tr>
+            <tr data-dataset="reddit5k"><th scope="row">REDDIT-MULTI-5K</th><td>100</td><td>0.844</td><td>0.576</td><td>0.993</td><td>0.867</td><td>0.871</td><td>0.871</td><td>0.577</td><td>0.992</td><td>0.978</td></tr>
+            <tr data-dataset="reddit12k"><th scope="row">REDDIT-MULTI-12K</th><td>100</td><td>0.855</td><td>0.577</td><td>0.994</td><td>0.878</td><td>0.880</td><td>0.877</td><td>0.578</td><td>0.993</td><td>0.966</td></tr>
+            <tr data-dataset="mnist"><th scope="row">MNIST</th><td>100</td><td>0.984</td><td>0.916</td><td>0.997</td><td>0.991</td><td>0.960</td><td>0.960</td><td>0.922</td><td>0.998</td><td>—</td></tr>
+            <tr data-dataset="cifar"><th scope="row">CIFAR-10</th><td>100</td><td>0.998</td><td>0.941</td><td>0.998</td><td>0.994</td><td>0.996</td><td>0.989</td><td>0.942</td><td>0.999</td><td>—</td></tr>
+            <tr data-dataset="coilrag"><th scope="row">COIL-RAG</th><td>100</td><td>0.991</td><td>0.219</td><td>0.997</td><td>0.993</td><td>0.998</td><td>0.993</td><td>0.219</td><td>0.999</td><td>0.952</td></tr>
+            <!-- end centrality weight entropy rows -->
+            </tbody>
+          </table>
+        </div>
+      </section>
       <section id="inputActivation" aria-labelledby="activationTitle">
         <h2 id="activationTitle">Input activation by graph size · Before the GCN</h2>
         <p>Each bar shows the average percentage of input channels active per graph. A channel counts as active
@@ -164,16 +205,16 @@
             <tr><th scope="row">Letter-low</th><td>Capital letters · Stroke endpoints as nodes, strokes as edges · Low distortion</td><td><a href="https://doi.org/10.1007/978-3-540-89689-0_33">Riesen &amp; Bunke (2008)</a></td></tr>
             <tr><th scope="row">Letter-med</th><td>Capital letters · Stroke endpoints as nodes, strokes as edges · Medium distortion</td><td><a href="https://doi.org/10.1007/978-3-540-89689-0_33">Riesen &amp; Bunke (2008)</a></td></tr>
             <tr><th scope="row">Letter-high</th><td>Capital letters · Stroke endpoints as nodes, strokes as edges · High distortion</td><td><a href="https://doi.org/10.1007/978-3-540-89689-0_33">Riesen &amp; Bunke (2008)</a></td></tr>
-            <tr><th scope="row">COIL-RAG</th><td>Object photos · Regions of similar color as nodes, shared boundaries as edges</td><td><a href="https://doi.org/10.1007/978-3-540-89689-0_33">Riesen &amp; Bunke (2008)</a></td></tr>
             <tr><th scope="row">COLLAB</th><td>Research collaboration networks · Authors linked by joint publications</td><td><a href="https://doi.org/10.1145/2783258.2783417">Yanardag &amp; Vishwanathan (2015)</a></td></tr>
-            <tr><th scope="row">MNIST</th><td>Handwritten digits · 75 superpixels per image, linked by centroid proximity</td><td><a href="https://openaccess.thecvf.com/content_cvpr_2017/papers/Monti_Geometric_Deep_Learning_CVPR_2017_paper.pdf">Monti et al. (2017)</a></td></tr>
-            <tr><th scope="row">CIFAR-10</th><td>Color images · Up to 150 superpixels per image, each linked to its 8 nearest neighbors by centroid</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a></td></tr>
-            <tr><th scope="row">REDDIT-MULTI-5K</th><td>Discussion threads · Users linked by replies · 5 subreddit classes</td><td><a href="https://doi.org/10.1145/2783258.2783417">Yanardag &amp; Vishwanathan (2015)</a></td></tr>
-            <tr><th scope="row">REDDIT-MULTI-12K</th><td>Discussion threads · Users linked by replies · 11 subreddit classes</td><td><a href="https://doi.org/10.1145/2783258.2783417">Yanardag &amp; Vishwanathan (2015)</a></td></tr>
             <tr><th scope="row">COIL-DEL</th><td>Object photos · Harris corners linked by Delaunay triangulation</td><td><a href="https://doi.org/10.1007/978-3-540-89689-0_33">Riesen &amp; Bunke (2008)</a></td></tr>
             <tr><th scope="row">MSRC_9</th><td>Scene images · Adjacent superpixels linked by shared boundaries · 8 image classes</td><td><a href="https://doi.org/10.1007/s10994-015-5517-9">Neumann et al. (2016)</a></td></tr>
             <tr><th scope="row">MSRC_21</th><td>Scene images · Adjacent superpixels linked by shared boundaries · 20 image classes</td><td><a href="https://doi.org/10.1007/s10994-015-5517-9">Neumann et al. (2016)</a></td></tr>
             <tr><th scope="row">Synthie</th><td>Synthetic graphs · Random subgraphs and 15-dimensional node attributes · 4 classes</td><td><a href="https://arxiv.org/pdf/1610.00064#page=4">Morris et al. (2016)</a></td></tr>
+            <tr><th scope="row">REDDIT-MULTI-5K</th><td>Discussion threads · Users linked by replies · 5 subreddit classes</td><td><a href="https://doi.org/10.1145/2783258.2783417">Yanardag &amp; Vishwanathan (2015)</a></td></tr>
+            <tr><th scope="row">REDDIT-MULTI-12K</th><td>Discussion threads · Users linked by replies · 11 subreddit classes</td><td><a href="https://doi.org/10.1145/2783258.2783417">Yanardag &amp; Vishwanathan (2015)</a></td></tr>
+            <tr><th scope="row">MNIST</th><td>Handwritten digits · 75 superpixels per image, linked by centroid proximity</td><td><a href="https://openaccess.thecvf.com/content_cvpr_2017/papers/Monti_Geometric_Deep_Learning_CVPR_2017_paper.pdf">Monti et al. (2017)</a></td></tr>
+            <tr><th scope="row">CIFAR-10</th><td>Color images · Up to 150 superpixels per image, each linked to its 8 nearest neighbors by centroid</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a></td></tr>
+            <tr><th scope="row">COIL-RAG</th><td>Object photos · Regions of similar color as nodes, shared boundaries as edges</td><td><a href="https://doi.org/10.1007/978-3-540-89689-0_33">Riesen &amp; Bunke (2008)</a></td></tr>
             <tr><th scope="row">Fingerprint (candidate)</th><td>Fingerprint images · Sampled points along ridges linked by ridge segments</td><td><a href="https://doi.org/10.1007/978-3-540-89689-0_33">Riesen &amp; Bunke (2008)</a></td></tr>
             <!-- end dataset definitions rows -->
           </tbody>
@@ -194,16 +235,16 @@
             <tr data-dataset="letter_low"><th scope="row">Letter-low</th><td>Node coordinates</td><td>5</td><td>0</td><td>Sum of final conv class scores</td><td><a href="https://arxiv.org/abs/2312.08515">Maggs et al. (2024)</a></td></tr>
             <tr data-dataset="letter_med"><th scope="row">Letter-med</th><td>Node coordinates</td><td>5</td><td>0</td><td>Sum of final conv class scores</td><td><a href="https://arxiv.org/abs/2312.08515">Maggs et al. (2024)</a></td></tr>
             <tr data-dataset="letter_high"><th scope="row">Letter-high</th><td>Node coordinates</td><td>5</td><td>0</td><td>Sum of final conv class scores</td><td><a href="https://arxiv.org/abs/2312.08515">Maggs et al. (2024)</a></td></tr>
-            <tr data-dataset="coilrag"><th scope="row">COIL-RAG</th><td>Node attributes</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a> (ENZYMES setup adapted to COIL-RAG)</td></tr>
             <tr data-dataset="collab"><th scope="row">COLLAB</th><td>One-hot degree (0 through maximum)</td><td>3</td><td>2</td><td>Mean</td><td><a href="https://arxiv.org/abs/2102.11533">Baek et al. (2021)</a></td></tr>
-            <tr data-dataset="mnist"><th scope="row">MNIST</th><td>Mean intensity + centroid in pixels</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a></td></tr>
-            <tr data-dataset="cifar"><th scope="row">CIFAR-10</th><td>Mean RGB + centroid / 32</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a></td></tr>
-            <tr data-dataset="reddit5k"><th scope="row">REDDIT-MULTI-5K</th><td>Constant + degree + one-hot degree capped at 10</td><td>3</td><td>1</td><td>Sum</td><td><a href="https://doi.org/10.1007/s11280-025-01343-1">Job et al. (2025)</a></td></tr>
-            <tr data-dataset="reddit12k"><th scope="row">REDDIT-MULTI-12K</th><td>Constant + degree + one-hot degree capped at 10</td><td>3</td><td>1</td><td>Sum</td><td><a href="https://doi.org/10.1007/s11280-025-01343-1">Job et al. (2025)</a></td></tr>
             <tr data-dataset="coildel"><th scope="row">COIL-DEL</th><td>Node coordinates</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a> (ENZYMES setup adapted to COIL-DEL)</td></tr>
             <tr data-dataset="msrc_9"><th scope="row">MSRC_9</th><td>One-hot node labels</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a> (ENZYMES setup adapted to MSRC_9)</td></tr>
             <tr data-dataset="msrc_21"><th scope="row">MSRC_21</th><td>One-hot node labels</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a> (ENZYMES setup adapted to MSRC_21)</td></tr>
             <tr data-dataset="synthie"><th scope="row">Synthie</th><td>Node attributes</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a> (ENZYMES setup adapted to Synthie)</td></tr>
+            <tr data-dataset="reddit5k"><th scope="row">REDDIT-MULTI-5K</th><td>Constant + degree + one-hot degree capped at 10</td><td>3</td><td>1</td><td>Sum</td><td><a href="https://doi.org/10.1007/s11280-025-01343-1">Job et al. (2025)</a></td></tr>
+            <tr data-dataset="reddit12k"><th scope="row">REDDIT-MULTI-12K</th><td>Constant + degree + one-hot degree capped at 10</td><td>3</td><td>1</td><td>Sum</td><td><a href="https://doi.org/10.1007/s11280-025-01343-1">Job et al. (2025)</a></td></tr>
+            <tr data-dataset="mnist"><th scope="row">MNIST</th><td>Mean intensity + centroid in pixels</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a></td></tr>
+            <tr data-dataset="cifar"><th scope="row">CIFAR-10</th><td>Mean RGB + centroid / 32</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a></td></tr>
+            <tr data-dataset="coilrag"><th scope="row">COIL-RAG</th><td>Node attributes</td><td>4</td><td>2</td><td>Mean</td><td><a href="https://www.jmlr.org/papers/v24/22-0567.html">Dwivedi et al. (2023)</a> (ENZYMES setup adapted to COIL-RAG)</td></tr>
             <!-- end standard GCN setup rows -->
           </tbody>
         </table>
@@ -248,10 +289,11 @@
     <p class="note" id="winsNote" role="status">Loading results…</p>
     <div id="winsTable" class="table-scroll" role="region" aria-labelledby="winsTitle" tabindex="0"></div>
   </section>
+  <div id="scaleTables"></div>
   <div class="note" id="hidden"></div>
   <div class="note footnote" id="barNote">Max validation H3 · Validation retention ≥ <span class="floorPct">90%</span> · Test mean over seeds · * provisional · Faded = test retention ≤ <span class="floorPct">90%</span></div>
   <div class="note footnote" id="roundNote">r0–r4 · α/β/γ halved from 1/1/0.3 · r5 = 1/1/1 · r6 = 0.5/0.5/1 · Frame = selected round · Faded = test retention ≤ <span class="floorPct">90%</span></div>
-  <div class="note footnote" id="weightNote">x + y · Weight on x · Frames = singles · Dashed = best single by validation H3 · Paired Δ by seed · Green/red = all better/worse · Faded = test retention ≤ <span class="floorPct">90%</span></div>
+  <div class="note footnote" id="weightNote">Weights x – y, from 0–1 (y alone) to 1–0 (x alone) · Frames = singles · Dashed = best single by validation H3 · Paired Δ by seed · Green/red = all better/worse · Faded = test retention ≤ <span class="floorPct">90%</span></div>
   <div class="note footnote" id="correlationNote">Pre-ReLU inputs · Graph × channel · Seed 41 training split · Test H3 on shared seeds · Gray = missing or undefined · COIL-RAG = tuned GCN</div>
   <div class="note footnote" id="rankingNote">Finished seeds · * not every seed · One weight per pair by validation H3 · Retention ≥ <span class="floorPct">90%</span> (validation) or &gt; <span class="floorPct">90%</span> (test) · n, m = mean nodes, edges · σ = node SD · Δ = edge difference · r = x − Ax/λ_max · ℓ̄ = mean path length</div>
   </div>

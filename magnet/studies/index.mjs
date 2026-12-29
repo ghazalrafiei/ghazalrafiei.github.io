@@ -1,9 +1,12 @@
 import { SINGLES } from "../dashboard/config.mjs";
 import { modaVsRelated, pairwiseGraphs, signaturesInMwt, existingPooling } from "./related-works.mjs";
-import { structuralTaxonomy, roundsStudy } from "./structural-signatures.mjs";
+import { structuralTaxonomy, taxonomyPlus, centralityWeighting, roundsStudy } from "./structural-signatures.mjs";
 import { groupPairs, moranMixtures, withinGroupPairs, weightSweeps, allMixtures } from "./mixtures.mjs";
 import { categorySubtasks, topFiveSubtasks, relatedSubtasks, allSubtasks } from "./subtasks.mjs";
 import { rankingStudy } from "./ranking.mjs";
+import { lossWeightStudy } from "./loss-weights.mjs";
+import { otherBackbones } from "./backbones.mjs";
+import { explainability } from "./explainability.mjs";
 
 const allExperiments = {
   id: "all",
@@ -23,10 +26,11 @@ const correlation = {
 
 // Preserve the landing-page order within each section.
 export const STUDIES = [
-  modaVsRelated, pairwiseGraphs, structuralTaxonomy,
+  modaVsRelated, pairwiseGraphs, structuralTaxonomy, taxonomyPlus, centralityWeighting,
   groupPairs, moranMixtures, withinGroupPairs, signaturesInMwt, weightSweeps, allMixtures,
-  roundsStudy, allExperiments, correlation, existingPooling,
-  categorySubtasks, topFiveSubtasks, relatedSubtasks, allSubtasks, rankingStudy,
+  roundsStudy, lossWeightStudy, allExperiments, correlation, existingPooling,
+  categorySubtasks, topFiveSubtasks, relatedSubtasks, allSubtasks, rankingStudy, otherBackbones,
+  explainability,
 ];
 const STUDY_ALIASES = new Map([["reddit_moran", "category_moran"], ["red_green", "4"],
   ["subtasks_category", "subtasks_categories"]]);

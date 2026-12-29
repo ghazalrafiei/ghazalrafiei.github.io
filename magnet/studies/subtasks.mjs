@@ -1,5 +1,5 @@
 import { ALL_MIXTURES, FLOPS_KEY, FLOPS_REFERENCE_LINE, H3_TITLE,
-  LEARNED_ATTENTION, LEARNED_WEIGHTS, STANDARD_SINGLE_GRIDS } from "../dashboard/config.mjs";
+  LEARNED_ATTENTION, STANDARD_SINGLE_GRIDS } from "../dashboard/config.mjs";
 import { $, state } from "../dashboard/state.mjs";
 import { categoryWinner } from "../dashboard/taxonomy.mjs";
 import { groupColorOf, isLight, labelOf, methodShown } from "../dashboard/methods.mjs";
@@ -23,7 +23,7 @@ export const topFiveSubtasks = {
   category: "Subtasks",
   summary: "k-class reuse · MODA · Top 5 by test H3",
   view: "subtasks", exps: [...STANDARD_SINGLE_GRIDS, ...ALL_MIXTURES],
-  allow: (c) => c.subtask_family === "MODA" && c.subtask_rank != null && c.subtask_rank < 5,
+  allow: (c) => c.subtask_family === "MODA" && c.subtask_rank != null && c.subtask_rank < state.data.subtask_top,
   label: () => null,
 };
 
@@ -44,8 +44,8 @@ export const allSubtasks = {
   category: "Subtasks",
   summary: "k-class reuse · All methods · H3 rank",
   view: "subtasks",
-  exps: [...STANDARD_SINGLE_GRIDS, ...ALL_MIXTURES, ...LEARNED_WEIGHTS, "signed_weighted_signature_bounded",
-         LEARNED_ATTENTION, "related_works", "related_works_reddit", "mwt_best"],
+  // No learned-weight (SWS) grids: drawnHere leaves their family out of every study.
+  exps: [...STANDARD_SINGLE_GRIDS, ...ALL_MIXTURES, LEARNED_ATTENTION, "related_works", "related_works_reddit", "mwt_best"],
   allow: (c) => c.subtasks?.length > 0, label: () => null, sortByH3: true,
 };
 

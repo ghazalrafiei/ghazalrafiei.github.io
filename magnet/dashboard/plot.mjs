@@ -1,5 +1,5 @@
-import { FLOPS_KEY, FLOPS_REFERENCE_LINE, PANELS, RETENTION_AXIS } from "./config.mjs";
-import { $, isValid, state } from "./state.mjs";
+import { FLOPS_KEY, FLOPS_REFERENCE_LINE, metricName, RETENTION_AXIS } from "./config.mjs";
+import { $, isValid, state, studyPanels } from "./state.mjs";
 
 
 export function loadPlotly() {
@@ -78,23 +78,23 @@ export function bindMetricSort(plot, sortByAnnotation) {
 
 // The panels ticked under Plots (in grid order with ``ordered``); with none, a note in place of the plot.
 export function tickedPanels() {
-  const panels = PANELS.filter(([key]) => !state.hiddenPanels.has(key));
+  const panels = studyPanels().filter(([key]) => !state.hiddenPanels.has(key));
   if (!panels.length) { Plotly.purge("plot"); $("plot").innerHTML = `<p class="note">No plot is ticked under Plots.</p>`; }
   return panels;
 }
 
-// ``columns``: [{ header, color, slots: [{ m (has metrics and seeds, or null), tick, bottomTick, color, opacity,
-// frame (outline width), hover(key, title) }] }]. ``o.line(column, key)``: an extra { y, line } per panel, or null.
+// ``columns``: [{ header, color, divider (x of a dotted line, or absent), slots: [{ m (has metrics and seeds, or null),
+// tick, bottomTick, color, opacity, frame (outline width), hover(key, title) }] }]. Slots are drawn in the given order.
+// ``o.line(column, key)``: an extra { y, line } per panel, or null.
 export function drawGrid(panels, columns, o) {
-  columns = columns.map(col => {
-    const [faded, remaining] = retentionGroups(col.slots, slot => slot.m);
-    const divider = faded.length && remaining.some(slot => slot.m) ? remaining.length - 0.5 : null;
-    return { ...col, slots: [...remaining, ...faded], divider };
-  });
-  const GAP = 46, COL_GAP = 0.04, nr = panels.length, nc = columns.length;
+  // A metric no slot has gets no row, so ticked but unrecorded metrics leave no blank band.
+  panels = panels.filter(([key]) => columns.some(col => col.slots.some(s => s.m && s.m.metrics[key])));
+  if (!panels.length) return;
+  const GAP = 46, COL_GAP_PX = 36, nr = panels.length, nc = columns.length;
   const height = o.top + o.bottom + nr * o.panelH + (nr - 1) * GAP, inner = height - o.top - o.bottom;
   const width = Math.max($("plot").clientWidth || 900, o.colPx * nc + 60);
-  const colW = (1 - COL_GAP * (nc - 1)) / nc;
+  // The gap is fixed in pixels; a fraction of the width would grow with the number of columns.
+  const COL_GAP = COL_GAP_PX / (width - 60), colW = (1 - COL_GAP * (nc - 1)) / nc;
   // Value labels turn vertical where a bar is too narrow for them, and the y range leaves room above.
   const upright = columns.every(col => colW * (width - 60) / col.slots.length >= 34);
   const traces = [], annotations = [], shapes = [];
@@ -130,7 +130,7 @@ export function drawGrid(panels, columns, o) {
         layout["yaxis" + ax].ticksuffix = "×";
         hline(ax, 1, FLOPS_REFERENCE_LINE);
       }
-      if (col.divider !== null) {
+      if (col.divider != null) {
         shapes.push({ type: "line", xref: "x" + ax, yref: "y" + ax + " domain",
                       x0: col.divider, x1: col.divider, y0: 0, y1: 1,
                       line: { color: "#888", width: 1, dash: "dot" } });
@@ -158,7 +158,7 @@ export function drawGrid(panels, columns, o) {
         hovertext: pts.map(s => s.hover(key, title)), hoverinfo: "text",
       });
       pts.forEach((s, k) => annotations.push({
-        text: barNumber(mean(s), key) + (spans[k].few ? "<sup>n<3</sup>" : ""), x: s.i, xref: "x" + ax, yref: "y" + ax,
+        text: barNumber(mean(s), key), x: s.i, xref: "x" + ax, yref: "y" + ax,
         y: spans[k].hi, yanchor: "bottom", yshift: 2, textangle: upright ? 0 : -90, showarrow: false,
         font: { size: 9, color: "#111" } }));
     });
@@ -168,5 +168,5 @@ export function drawGrid(panels, columns, o) {
   if (o.sortByAnnotation) drawn.then(plot => bindMetricSort(plot, o.sortByAnnotation));
 }
 
-export const statsText = (title, s, n) => `${title.replace(/ [↑↓]$/, "")}: ${s.mean.toFixed(2)} ± ${s.sd.toFixed(2)} ` +
+export const statsText = (title, s, n) => `${metricName(title)}: ${s.mean.toFixed(2)} ± ${s.sd.toFixed(2)} ` +
   `(min ${s.min.toFixed(2)}, max ${s.max.toFixed(2)})<br>${ciText(s, n)}`;
