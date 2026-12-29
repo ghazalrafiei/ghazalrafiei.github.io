@@ -102,7 +102,7 @@ export function renderRounds(setRounds) {
     label.className = t ? "" : "empty";
     label.title = t ? `round ${r}, α/β/γ = ${ROUND_WEIGHTS[r]}: ${t.done} of ${t.total} jobs finished in the ticked experiments`
                     : `round ${r} (α/β/γ = ${ROUND_WEIGHTS[r]}) is not part of the ticked experiments`;
-    label.innerHTML = `<input type="checkbox" value="${r}"${state.rounds.includes(r) ? " checked" : ""}${published ? " disabled" : ""}>` +
+    label.innerHTML = `<input type="checkbox" value="${r}"${state.rounds.includes(r) ? " checked" : ""}>` +
       `<span>r${r}</span><span class="w">${ROUND_WEIGHTS[r]}</span><span class="n">${t ? `${t.done}/${t.total}` : "–"}</span>`;
     label.querySelector("input").onchange = (ev) => {
       const next = ev.target.checked ? [...state.rounds, r] : state.rounds.filter(x => x !== r);
@@ -113,7 +113,6 @@ export function renderRounds(setRounds) {
 }
 export function syncFloor() {
   if (document.activeElement !== $("floor")) $("floor").value = state.floor ?? state.data?.retention_floor ?? "";
-  $("floor").disabled = published;
   for (const span of document.querySelectorAll(".floorPct")) span.textContent = floorPct();
 }
 export function renderPanelChoice(render) {

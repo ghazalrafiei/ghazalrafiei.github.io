@@ -45,7 +45,34 @@ export function loadResult(url, { check = false, fresh = false, preview = null }
   return request;
 }
 
-// The snapshot holds the "finished" seed mode only: the page never asks for another.
+// One cell of the published snapshot as the server's Studies.cell gives it, from its rounds' per-seed rows: every
+// round's metrics, and the round to draw among ``rounds`` (null: all) at validation retention floor ``floor``.
+function snapshotCell({ rounds: stored, folders, complete, failed_metrics, ...cell }, fields, rounds, floor) {
+  const chosen = Object.entries(stored).filter(([r]) => !rounds || rounds.includes(Number(r)));
+  const pending = chosen.some(([, { counts }]) => Object.keys(counts).some(s => s !== "complete" && s !== "failed"));
+  const by_round = {};
+  for (const [r, round] of chosen) {
+    if (!round.seeds) continue;
+    const column = (field) => round.seeds.map(row => row[fields.indexOf(field)]);
+    by_round[r] = { seeds: column("seed"),
+      validation_retention: round.validation[0], validation_h3: round.validation[1],
+      metrics: Object.fromEntries(fields.filter(f => !["seed", "val_h3", "val_ret"].includes(f)).map(f => [f, summarize(column(f))])) };
+  }
+  const drawable = Object.keys(by_round);  // ascending
+  if (!drawable.length) {
+    return pending || !chosen.length ? { ...cell, pending }
+      : { ...cell, pending, failed: true, error: "Run failed", metrics: failed_metrics || {}, round: null, seeds: [],
+          provisional: false, below_floor: true };
+  }
+  // halving_rules.kept_round: the highest validation H3 at the floor, the lower round on a tie; else the best retention.
+  const best = (list, key) => list.reduce((kept, r) => by_round[r][key] > by_round[kept][key] ? r : kept);
+  const passing = drawable.filter(r => by_round[r].validation_retention >= floor);
+  const kept = passing.length ? best(passing, "validation_h3") : best(drawable, "validation_retention");
+  return { ...cell, pending, provisional: pending, below_floor: !passing.length, round: Number(kept), ...by_round[kept],
+    per_seed: stored[kept].seeds.map(row => Object.fromEntries(fields.map((f, i) => [f, row[i]]))),
+    subtasks: stored[kept].subtasks, by_round };
+}
+
 // The server's ranks for the subtask studies (serve.py rank_subtask_cells): within a backbone's family, mean test
 // retention above the floor first, then mean test H3; a method, or a mixture's pair of signatures, is ranked once.
 function rankSubtaskCells(cells, floor) {
@@ -58,25 +85,31 @@ function rankSubtaskCells(cells, floor) {
     if (!ranked.has(key)) { c.subtask_rank = ranked.size; ranked.add(key); }
   }
 }
-export function snapshotExperiment(snapshot, names, rounds) {
-  const scope = rounds.join(",");
-  const parts = names.map(name => snapshot.results[name].finished[scope]);
+// The answer /api/experiment gives for these experiments, from the published snapshot.
+export function snapshotExperiment(snapshot, names, rounds, floor) {
   const datasets = new Map(), totals = {};
-  const addCounts = (into, from) => {
-    for (const [key, count] of Object.entries(from)) into[key] = (into[key] || 0) + count;
-  };
-  for (const part of parts) {
-    for (const [r, tally] of Object.entries(part.rounds)) addCounts(totals[r] ??= {}, tally);
-    for (const bucket of part.datasets) {
-      if (!datasets.has(bucket.name)) datasets.set(bucket.name, {
-        ...bucket, cells: [], hidden: [], counts: {},
-      });
-      const merged = datasets.get(bucket.name);
+  const h3 = c => c.metrics.h3?.mean ?? -1;
+  floor ??= snapshot.retention_floor;
+  for (const experiment of names) {
+    for (const [name, bucket] of Object.entries(snapshot.results[experiment])) {
+      if (!datasets.has(name)) datasets.set(name, { name, title: bucket.title, cells: [], hidden: [], counts: {} });
+      const merged = datasets.get(name);
       merged.reference_time_s ??= bucket.reference_time_s;
-      addCounts(merged.counts, bucket.counts);
-      for (const key of ["cells", "hidden"]) {
-        merged[key].push(...bucket[key].map(cell => ({ ...cell, experiment: part.name })));
+      const cells = [], hidden = [];
+      for (const stored of bucket.cells) {
+        for (const [r, { counts }] of Object.entries(stored.rounds)) {
+          const total = totals[r] ??= { done: 0, total: 0 };
+          for (const [status, count] of Object.entries(counts)) {
+            total.total += count;
+            if (status === "complete") total.done += count;
+            if (!rounds || rounds.includes(Number(r))) merged.counts[status] = (merged.counts[status] || 0) + count;
+          }
+        }
+        const cell = { ...snapshotCell(stored, snapshot.fields, rounds, floor), dataset: name, experiment };
+        (cell.metrics ? cells : hidden).push([cell, stored]);
       }
+      merged.cells.push(...cells.sort(([a], [b]) => h3(b) - h3(a)));
+      merged.hidden.push(...hidden);
     }
   }
   for (const merged of datasets.values()) {
@@ -85,8 +118,7 @@ export function snapshotExperiment(snapshot, names, rounds) {
     // then the most finished seeds at its kept round, then the first experiment.
     const groups = []; // [{ folders: Set, entries }]
     const items = ["cells", "hidden"].flatMap(key => merged[key].map(item => [key, item]));
-    items.forEach(([key, item], index) => {
-      const runs = snapshot.results[item.experiment].runs[merged.name][item.method];
+    items.forEach(([key, [item, runs]], index) => {
       let folders = new Set(runs.folders);
       let entries = [{ order: [key === "cells" ? 1 : 0, runs.complete, (item.seeds || []).length, -index], key, item }];
       for (const group of groups.filter(g => runs.folders.some(id => g.folders.has(id)))) {
@@ -105,13 +137,14 @@ export function snapshotExperiment(snapshot, names, rounds) {
       });
       merged[kept.key].push(kept.item);
     }
-    merged.cells.sort((a, b) => (b.metrics.h3?.mean ?? -1) - (a.metrics.h3?.mean ?? -1));
-    rankSubtaskCells(merged.cells, parts[0].retention_floor);
+    merged.cells.sort((a, b) => h3(b) - h3(a));
+    rankSubtaskCells(merged.cells, floor);
   }
   const ordered = [...datasets.values()].sort((a, b) => {
     return datasetRank(a.name) - datasetRank(b.name) || (a.name > b.name ? 1 : a.name < b.name ? -1 : 0);
   });
-  return { ...parts[0], name: names.join(" + "), datasets: ordered, rounds: totals, subtask_top: snapshot.subtask_top };
+  return { name: names.join(" + "), names, datasets: ordered, rounds: totals, groups: snapshot.groups,
+    retention_floor: floor, subtask_top: snapshot.subtask_top };
 }
 
 // The server's broad families drawn as one taxonomy leaf each, so every family has one color and one toggle.

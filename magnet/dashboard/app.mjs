@@ -115,10 +115,8 @@ async function fetchExperiment(force) {
     if (published) {
       await loadPlotly();
       if (request !== resultsRequest) return;
-      if (!Object.hasOwn(snapshot.results[state.exps[0]].finished, state.rounds.join(","))) {
-        state.rounds = state.study?.rounds || ALL_ROUND_IDS;
-      }
-      state.data = prepareResults(snapshotExperiment(snapshot, state.exps, state.rounds), state.study);
+      const rounds = allRounds() || !state.rounds.length ? null : state.rounds;  // null: every round, as the API's default
+      state.data = prepareResults(snapshotExperiment(snapshot, state.exps, rounds, state.floor), state.study);
       render();
       return;
     }
@@ -360,7 +358,7 @@ window.addEventListener("hashchange", () => {
   const rounds = h.rounds ? h.rounds.split(",").map(Number) : ALL_ROUND_IDS;
   const roundsChanged = rounds.join(",") !== state.rounds.join(",");
   state.rounds = rounds;
-  const floor = published || h.floor === null ? null : Number(h.floor);
+  const floor = h.floor === null ? null : Number(h.floor);
   const floorChanged = floor !== state.floor;
   state.floor = floor;
   if (h.bb && h.study !== "correlation") { state.backbone = h.bb; syncBackbone(); }
@@ -424,20 +422,18 @@ function renderInputActivation() {
       setStatus(`Results snapshot could not load (${error.message})`, true);
       return;
     }
-    state.showAll = false;
   }
   const h = readHash();
   if (h.rounds) state.rounds = h.rounds.split(",").map(Number);
   if (h.floor !== null) state.floor = Number(h.floor);
-  if (published) state.floor = null;  // the snapshot's kept rounds are fixed at the runner's floor
   renderRounds(setRounds);
   syncFloor();
   if (h.bb) state.backbone = h.bb;
   syncBackbone();
   renderPanelChoice(render);
   if (published) {
-    state.colors = store.get("colors", {});
-    state.recentColors = store.get("recentColors", []);
+    state.colors = store.get("colors", snapshot.colors.colors);
+    state.recentColors = store.get("recentColors", snapshot.colors.recent);
     document.getElementById("studyButtons").setAttribute("aria-label", "Studies in the results snapshot");
   } else {
     await loadColors(setStatus);

@@ -82,7 +82,7 @@ button { font: inherit; padding: 2px 10px; cursor: pointer; }
 }
 #snapshotDate, #roundsFirst { display: none; }
 html[data-snapshot] :is(#snapshotDate, #roundsFirst) { display: revert; }
-html[data-snapshot] :is(#refresh, #showAllOption) { display: none; }
+html[data-snapshot] #refresh { display: none; }
 /* Start page: one button per study, then the plots set up for it. */
 body.landing aside, body.landing #resizer, body.landing #plotview { display: none; }
 body.landing #pageTools > :not(#reset):not(#status[data-loading]) { display: none; }

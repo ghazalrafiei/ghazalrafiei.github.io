@@ -770,7 +770,7 @@ export async function loadWins(snapshot, check = false) {
     const names = state.experiments.map(e => e.name);
     if (!names.length) throw new Error("No experiments");
     const data = snapshot
-      ? winsData || snapshotExperiment(snapshot, names, ALL_ROUND_IDS)
+      ? winsData || snapshotExperiment(snapshot, names, null, state.floor)
       : (await loadResult(url, { check })).payload;
     if (!current()) return;
     winsQuery = url;
