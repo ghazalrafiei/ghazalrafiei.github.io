@@ -263,7 +263,7 @@ function render() {
   if (roundView) return renderRoundView(ds, bbName, sortByAnnotation);
   if (subtaskView) return renderSubtasks(ds, bbName);
   if (rankingView) return renderRanking();
-  if (lossWeightView) return renderLossWeights(ds, bbName);
+  if (lossWeightView) return renderLossWeights(ds, bbName, snapshot?.loss_weight_curves);
   if (everyBackbone()) return renderBackbones(ds, sortByAnnotation);
   renderBars(ds, bbName, sortByAnnotation);
 }

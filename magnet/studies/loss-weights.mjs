@@ -50,13 +50,14 @@ function sweepRounds(rounds, weight) {
     .sort(([, a], [, b]) => a.weights[weight] - b.weights[weight]);
 }
 
-export async function renderLossWeights(ds, bbName) {
+/** ``captured``: the published snapshot's curves by dataset; the live page fetches the dataset's own. */
+export async function renderLossWeights(ds, bbName, captured) {
   const ticket = ++drawn;
   $("weightTable").innerHTML = "";
   const url = `/api/curves?name=${EXPERIMENT}&dataset=${encodeURIComponent(ds.name)}`;
   let curves, warning = "";
   try {
-    curves = (await loadResult(url)).payload;
+    curves = captured ? captured[ds.name] : (await loadResult(url)).payload;
   } catch (error) {
     curves = cachedResult(url)?.payload;
     warning = `Curves unavailable (${error.message})`;
