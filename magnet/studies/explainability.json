@@ -9,6 +9,36 @@
    "signatures": {
     "harmonic_weighted": {
      "round": 4,
+     "edge_fidelity_plus": [
+      0.25,
+      0.08333,
+      0.3
+     ],
+     "edge_fidelity_minus": [
+      0.55,
+      0.28333,
+      0.6
+     ],
+     "rule_tree_accuracy": [
+      0.6,
+      0.88333,
+      0.66667
+     ],
+     "rule_fidelity": [
+      0.96667,
+      0.45,
+      0.9
+     ],
+     "rule_infidelity": [
+      0.35,
+      0.1,
+      0.36667
+     ],
+     "rule_sparsity": [
+      0.52116,
+      0.65077,
+      0.49362
+     ],
      "class_selectivity": [
       0.54497,
       0.35074,
@@ -37,6 +67,36 @@
     },
     "min": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.26667,
+      0.28333,
+      0.06667
+     ],
+     "edge_fidelity_minus": [
+      0.68333,
+      0.48333,
+      0.43333
+     ],
+     "rule_tree_accuracy": [
+      0.5,
+      0.5,
+      0.61667
+     ],
+     "rule_fidelity": [
+      0.95,
+      0.9,
+      0.81667
+     ],
+     "rule_infidelity": [
+      0.48333,
+      0.36667,
+      0.3
+     ],
+     "rule_sparsity": [
+      0.5219,
+      0.49865,
+      0.50464
+     ],
      "class_selectivity": [
       0.29113,
       0.24773,
@@ -65,6 +125,36 @@
     },
     "skewness": {
      "round": 4,
+     "edge_fidelity_plus": [
+      0.26667,
+      0.25,
+      0.15
+     ],
+     "edge_fidelity_minus": [
+      0.68333,
+      0.58333,
+      0.41667
+     ],
+     "rule_tree_accuracy": [
+      0.48333,
+      0.58333,
+      0.56667
+     ],
+     "rule_fidelity": [
+      0.96667,
+      0.86667,
+      0.83333
+     ],
+     "rule_infidelity": [
+      0.51667,
+      0.35,
+      0.33333
+     ],
+     "rule_sparsity": [
+      0.55493,
+      0.52884,
+      0.50062
+     ],
      "class_selectivity": [
       0.28639,
       0.23921,
@@ -93,6 +183,36 @@
     },
     "kurtosis": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.26667,
+      0.28333,
+      0.23333
+     ],
+     "edge_fidelity_minus": [
+      0.61667,
+      0.51667,
+      0.43333
+     ],
+     "rule_tree_accuracy": [
+      0.48333,
+      0.38333,
+      0.56667
+     ],
+     "rule_fidelity": [
+      0.93333,
+      0.85,
+      0.76667
+     ],
+     "rule_infidelity": [
+      0.43333,
+      0.33333,
+      0.26667
+     ],
+     "rule_sparsity": [
+      0.48985,
+      0.49798,
+      0.50296
+     ],
      "class_selectivity": [
       0.3217,
       0.2764,
@@ -121,6 +241,36 @@
     },
     "raw_dirichlet": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.21667,
+      0.16667,
+      0.11667
+     ],
+     "edge_fidelity_minus": [
+      0.68333,
+      0.51667,
+      0.56667
+     ],
+     "rule_tree_accuracy": [
+      0.46667,
+      0.6,
+      0.6
+     ],
+     "rule_fidelity": [
+      0.95,
+      0.88333,
+      0.81667
+     ],
+     "rule_infidelity": [
+      0.46667,
+      0.38333,
+      0.33333
+     ],
+     "rule_sparsity": [
+      0.51756,
+      0.54964,
+      0.45914
+     ],
      "class_selectivity": [
       0.29418,
       0.24205,
@@ -149,6 +299,36 @@
     },
     "tv": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.3,
+      0.15,
+      0.1
+     ],
+     "edge_fidelity_minus": [
+      0.75,
+      0.5,
+      0.43333
+     ],
+     "rule_tree_accuracy": [
+      0.58333,
+      0.61667,
+      0.6
+     ],
+     "rule_fidelity": [
+      0.86667,
+      0.9,
+      0.88333
+     ],
+     "rule_infidelity": [
+      0.56667,
+      0.3,
+      0.33333
+     ],
+     "rule_sparsity": [
+      0.48394,
+      0.4944,
+      0.49003
+     ],
      "class_selectivity": [
       0.30563,
       0.25537,
@@ -177,6 +357,36 @@
     },
     "geary": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.26667,
+      0.21667,
+      0.1
+     ],
+     "edge_fidelity_minus": [
+      0.66667,
+      0.56667,
+      0.61667
+     ],
+     "rule_tree_accuracy": [
+      0.48333,
+      0.55,
+      0.6
+     ],
+     "rule_fidelity": [
+      0.9,
+      0.88333,
+      0.81667
+     ],
+     "rule_infidelity": [
+      0.45,
+      0.43333,
+      0.46667
+     ],
+     "rule_sparsity": [
+      0.53057,
+      0.50888,
+      0.50983
+     ],
      "class_selectivity": [
       0.31184,
       0.25956,
@@ -205,6 +415,36 @@
     },
     "laplacian_score": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.21667,
+      0.18333,
+      0.15
+     ],
+     "edge_fidelity_minus": [
+      0.76667,
+      0.55,
+      0.56667
+     ],
+     "rule_tree_accuracy": [
+      0.45,
+      0.56667,
+      0.5
+     ],
+     "rule_fidelity": [
+      0.9,
+      0.88333,
+      0.81667
+     ],
+     "rule_infidelity": [
+      0.58333,
+      0.35,
+      0.36667
+     ],
+     "rule_sparsity": [
+      0.49639,
+      0.52932,
+      0.51517
+     ],
      "class_selectivity": [
       0.32885,
       0.29348,
@@ -233,6 +473,36 @@
     },
     "graph_shift_tv": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.21667,
+      0.18333,
+      0.2
+     ],
+     "edge_fidelity_minus": [
+      0.65,
+      0.66667,
+      0.53333
+     ],
+     "rule_tree_accuracy": [
+      0.58333,
+      0.61667,
+      0.65
+     ],
+     "rule_fidelity": [
+      0.93333,
+      0.96667,
+      0.9
+     ],
+     "rule_infidelity": [
+      0.38333,
+      0.23333,
+      0.35
+     ],
+     "rule_sparsity": [
+      0.48282,
+      0.47552,
+      0.42138
+     ],
      "class_selectivity": [
       0.55071,
       0.3304,
@@ -261,6 +531,36 @@
     },
     "scattering2_j1_j2_q2": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.28333,
+      0.21667,
+      0.16667
+     ],
+     "edge_fidelity_minus": [
+      0.61667,
+      0.75,
+      0.51667
+     ],
+     "rule_tree_accuracy": [
+      0.51667,
+      0.6,
+      0.61667
+     ],
+     "rule_fidelity": [
+      0.91667,
+      0.88333,
+      0.83333
+     ],
+     "rule_infidelity": [
+      0.41667,
+      0.53333,
+      0.36667
+     ],
+     "rule_sparsity": [
+      0.509,
+      0.51841,
+      0.51755
+     ],
      "class_selectivity": [
       0.34126,
       0.29401,
@@ -289,6 +589,36 @@
     },
     "scattering1_j1_q2": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.31667,
+      0.23333,
+      0.13333
+     ],
+     "edge_fidelity_minus": [
+      0.58333,
+      0.61667,
+      0.56667
+     ],
+     "rule_tree_accuracy": [
+      0.5,
+      0.55,
+      0.51667
+     ],
+     "rule_fidelity": [
+      0.86667,
+      0.88333,
+      0.88333
+     ],
+     "rule_infidelity": [
+      0.5,
+      0.4,
+      0.33333
+     ],
+     "rule_sparsity": [
+      0.53504,
+      0.5013,
+      0.46551
+     ],
      "class_selectivity": [
       0.34917,
       0.3217,
@@ -317,6 +647,36 @@
     },
     "graph_shift_quadratic": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.18333,
+      0.25,
+      0.15
+     ],
+     "edge_fidelity_minus": [
+      0.61667,
+      0.5,
+      0.48333
+     ],
+     "rule_tree_accuracy": [
+      0.48333,
+      0.45,
+      0.55
+     ],
+     "rule_fidelity": [
+      0.96667,
+      0.8,
+      0.83333
+     ],
+     "rule_infidelity": [
+      0.41667,
+      0.3,
+      0.28333
+     ],
+     "rule_sparsity": [
+      0.50797,
+      0.49034,
+      0.49267
+     ],
      "class_selectivity": [
       0.30246,
       0.24475,
@@ -403,6 +763,36 @@
     },
     "std": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.2,
+      0.26667,
+      0.13333
+     ],
+     "edge_fidelity_minus": [
+      0.7,
+      0.46667,
+      0.45
+     ],
+     "rule_tree_accuracy": [
+      0.66667,
+      0.58333,
+      0.65
+     ],
+     "rule_fidelity": [
+      0.95,
+      0.9,
+      0.9
+     ],
+     "rule_infidelity": [
+      0.3,
+      0.23333,
+      0.3
+     ],
+     "rule_sparsity": [
+      0.49658,
+      0.48389,
+      0.44992
+     ],
      "class_selectivity": [
       0.42285,
       0.3101,
@@ -431,6 +821,36 @@
     },
     "getis_ord": {
      "round": 4,
+     "edge_fidelity_plus": [
+      0.3,
+      0.15,
+      0.18333
+     ],
+     "edge_fidelity_minus": [
+      0.78333,
+      0.46667,
+      0.56667
+     ],
+     "rule_tree_accuracy": [
+      0.6,
+      0.51667,
+      0.63333
+     ],
+     "rule_fidelity": [
+      0.93333,
+      0.93333,
+      0.76667
+     ],
+     "rule_infidelity": [
+      0.48333,
+      0.31667,
+      0.36667
+     ],
+     "rule_sparsity": [
+      0.51792,
+      0.49661,
+      0.53727
+     ],
      "class_selectivity": [
       0.29263,
       0.2412,
@@ -517,6 +937,36 @@
     },
     "closeness_weighted": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.25,
+      0.23333,
+      0.15
+     ],
+     "edge_fidelity_minus": [
+      0.71667,
+      0.61667,
+      0.48333
+     ],
+     "rule_tree_accuracy": [
+      0.48333,
+      0.53333,
+      0.68333
+     ],
+     "rule_fidelity": [
+      0.91667,
+      0.86667,
+      0.85
+     ],
+     "rule_infidelity": [
+      0.41667,
+      0.4,
+      0.26667
+     ],
+     "rule_sparsity": [
+      0.5433,
+      0.51975,
+      0.51781
+     ],
      "class_selectivity": [
       0.36234,
       0.3054,
@@ -545,6 +995,36 @@
     },
     "degree_weighted": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.2,
+      0.13333,
+      0.1
+     ],
+     "edge_fidelity_minus": [
+      0.71667,
+      0.61667,
+      0.55
+     ],
+     "rule_tree_accuracy": [
+      0.56667,
+      0.48333,
+      0.46667
+     ],
+     "rule_fidelity": [
+      0.98333,
+      0.91667,
+      0.86667
+     ],
+     "rule_infidelity": [
+      0.38333,
+      0.31667,
+      0.23333
+     ],
+     "rule_sparsity": [
+      0.51833,
+      0.51726,
+      0.45562
+     ],
      "class_selectivity": [
       0.38399,
       0.35581,
@@ -573,6 +1053,36 @@
     },
     "pagerank_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.3,
+      0.28333,
+      0.13333
+     ],
+     "edge_fidelity_minus": [
+      0.61667,
+      0.68333,
+      0.53333
+     ],
+     "rule_tree_accuracy": [
+      0.6,
+      0.61667,
+      0.61667
+     ],
+     "rule_fidelity": [
+      0.9,
+      0.91667,
+      0.86667
+     ],
+     "rule_infidelity": [
+      0.46667,
+      0.38333,
+      0.31667
+     ],
+     "rule_sparsity": [
+      0.51004,
+      0.49586,
+      0.48055
+     ],
      "class_selectivity": [
       0.3935,
       0.36366,
@@ -601,6 +1111,36 @@
     },
     "hits_hub_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.2,
+      0.16667,
+      0.1
+     ],
+     "edge_fidelity_minus": [
+      0.7,
+      0.68333,
+      0.55
+     ],
+     "rule_tree_accuracy": [
+      0.5,
+      0.56667,
+      0.68333
+     ],
+     "rule_fidelity": [
+      0.95,
+      0.93333,
+      0.85
+     ],
+     "rule_infidelity": [
+      0.41667,
+      0.36667,
+      0.3
+     ],
+     "rule_sparsity": [
+      0.50568,
+      0.56419,
+      0.50894
+     ],
      "class_selectivity": [
       0.3938,
       0.36319,
@@ -629,6 +1169,36 @@
     },
     "load_weighted": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.23333,
+      0.16667,
+      0.15
+     ],
+     "edge_fidelity_minus": [
+      0.73333,
+      0.6,
+      0.5
+     ],
+     "rule_tree_accuracy": [
+      0.56667,
+      0.56667,
+      0.65
+     ],
+     "rule_fidelity": [
+      0.98333,
+      0.88333,
+      0.88333
+     ],
+     "rule_infidelity": [
+      0.43333,
+      0.48333,
+      0.25
+     ],
+     "rule_sparsity": [
+      0.5007,
+      0.50832,
+      0.47361
+     ],
      "class_selectivity": [
       0.36725,
       0.36097,
@@ -657,6 +1227,36 @@
     },
     "degree_weighted_sum": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.28333,
+      0.41667,
+      0.31667
+     ],
+     "edge_fidelity_minus": [
+      0.68333,
+      0.73333,
+      0.58333
+     ],
+     "rule_tree_accuracy": [
+      0.55,
+      0.51667,
+      0.6
+     ],
+     "rule_fidelity": [
+      0.96667,
+      0.91667,
+      0.95
+     ],
+     "rule_infidelity": [
+      0.43333,
+      0.53333,
+      0.33333
+     ],
+     "rule_sparsity": [
+      0.49499,
+      0.5143,
+      0.54314
+     ],
      "class_selectivity": [
       0.43653,
       0.36812,
@@ -685,6 +1285,36 @@
     },
     "feature_assortativity": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.28333,
+      0.33333,
+      0.15
+     ],
+     "edge_fidelity_minus": [
+      0.68333,
+      0.7,
+      0.48333
+     ],
+     "rule_tree_accuracy": [
+      0.48333,
+      0.56667,
+      0.6
+     ],
+     "rule_fidelity": [
+      0.93333,
+      0.9,
+      0.88333
+     ],
+     "rule_infidelity": [
+      0.55,
+      0.45,
+      0.28333
+     ],
+     "rule_sparsity": [
+      0.52894,
+      0.50294,
+      0.46184
+     ],
      "class_selectivity": [
       0.34472,
       0.29102,
@@ -713,6 +1343,36 @@
     },
     "hits_authority_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.2,
+      0.18333,
+      0.18333
+     ],
+     "edge_fidelity_minus": [
+      0.63333,
+      0.6,
+      0.5
+     ],
+     "rule_tree_accuracy": [
+      0.58333,
+      0.63333,
+      0.51667
+     ],
+     "rule_fidelity": [
+      0.88333,
+      0.96667,
+      0.91667
+     ],
+     "rule_infidelity": [
+      0.41667,
+      0.26667,
+      0.21667
+     ],
+     "rule_sparsity": [
+      0.48927,
+      0.52782,
+      0.46192
+     ],
      "class_selectivity": [
       0.40112,
       0.35554,
@@ -741,6 +1401,36 @@
     },
     "moran": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.26667,
+      0.2,
+      0.26667
+     ],
+     "edge_fidelity_minus": [
+      0.73333,
+      0.7,
+      0.55
+     ],
+     "rule_tree_accuracy": [
+      0.51667,
+      0.55,
+      0.63333
+     ],
+     "rule_fidelity": [
+      0.88333,
+      0.91667,
+      0.81667
+     ],
+     "rule_infidelity": [
+      0.53333,
+      0.45,
+      0.4
+     ],
+     "rule_sparsity": [
+      0.50683,
+      0.51093,
+      0.46615
+     ],
      "class_selectivity": [
       0.33015,
       0.30494,
@@ -769,6 +1459,36 @@
     },
     "betweenness_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.36667,
+      0.35,
+      0.11667
+     ],
+     "edge_fidelity_minus": [
+      0.78333,
+      0.8,
+      0.46667
+     ],
+     "rule_tree_accuracy": [
+      0.58333,
+      0.71667,
+      0.63333
+     ],
+     "rule_fidelity": [
+      1.0,
+      1.0,
+      0.93333
+     ],
+     "rule_infidelity": [
+      0.45,
+      0.55,
+      0.18333
+     ],
+     "rule_sparsity": [
+      0.53476,
+      0.55268,
+      0.5123
+     ],
      "class_selectivity": [
       0.49973,
       0.41199,
@@ -797,6 +1517,36 @@
     },
     "bridge_weighted": {
      "round": 2,
+     "edge_fidelity_plus": [
+      0.35,
+      0.23333,
+      0.2
+     ],
+     "edge_fidelity_minus": [
+      0.61667,
+      0.6,
+      0.6
+     ],
+     "rule_tree_accuracy": [
+      0.63333,
+      0.48333,
+      0.56667
+     ],
+     "rule_fidelity": [
+      0.96667,
+      0.85,
+      0.86667
+     ],
+     "rule_infidelity": [
+      0.45,
+      0.4,
+      0.41667
+     ],
+     "rule_sparsity": [
+      0.47226,
+      0.5388,
+      0.47334
+     ],
      "class_selectivity": [
       0.29769,
       0.27257,
@@ -825,6 +1575,36 @@
     },
     "max": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.26667,
+      0.16667,
+      0.2
+     ],
+     "edge_fidelity_minus": [
+      0.73333,
+      0.53333,
+      0.58333
+     ],
+     "rule_tree_accuracy": [
+      0.55,
+      0.68333,
+      0.61667
+     ],
+     "rule_fidelity": [
+      0.98333,
+      0.96667,
+      0.88333
+     ],
+     "rule_infidelity": [
+      0.35,
+      0.3,
+      0.4
+     ],
+     "rule_sparsity": [
+      0.46867,
+      0.45499,
+      0.50169
+     ],
      "class_selectivity": [
       0.50447,
       0.39716,
@@ -969,6 +1749,36 @@
    },
    "sparsity_sum": {
     "gamma": 0.15,
+    "edge_fidelity_plus": [
+     0.3,
+     0.21667,
+     0.15
+    ],
+    "edge_fidelity_minus": [
+     0.73333,
+     0.66667,
+     0.48333
+    ],
+    "rule_tree_accuracy": [
+     0.53333,
+     0.65,
+     0.51667
+    ],
+    "rule_fidelity": [
+     0.95,
+     0.96667,
+     0.96667
+    ],
+    "rule_infidelity": [
+     0.41667,
+     0.4,
+     0.38333
+    ],
+    "rule_sparsity": [
+     0.51055,
+     0.46513,
+     0.5418
+    ],
     "class_selectivity": [
      0.44111,
      0.37669,
@@ -1000,6 +1810,36 @@
    "signatures": {
     "skewness": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.09677,
+      0.09677,
+      0.16129
+     ],
+     "edge_fidelity_minus": [
+      0.25806,
+      0.19355,
+      0.19355
+     ],
+     "rule_tree_accuracy": [
+      0.74194,
+      0.77419,
+      0.70968
+     ],
+     "rule_fidelity": [
+      0.6129,
+      0.67742,
+      0.70968
+     ],
+     "rule_infidelity": [
+      0.06452,
+      0.06452,
+      0.12903
+     ],
+     "rule_sparsity": [
+      0.44909,
+      0.44152,
+      0.51898
+     ],
      "class_selectivity": [
       0.34394,
       0.43703,
@@ -1028,6 +1868,36 @@
     },
     "bridge_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.16129,
+      0.06452,
+      0.16129
+     ],
+     "edge_fidelity_minus": [
+      0.29032,
+      0.29032,
+      0.12903
+     ],
+     "rule_tree_accuracy": [
+      0.80645,
+      0.77419,
+      0.77419
+     ],
+     "rule_fidelity": [
+      0.64516,
+      0.70968,
+      0.58065
+     ],
+     "rule_infidelity": [
+      0.06452,
+      0.03226,
+      0.03226
+     ],
+     "rule_sparsity": [
+      0.41951,
+      0.44058,
+      0.49154
+     ],
      "class_selectivity": [
       0.31734,
       0.41401,
@@ -1056,6 +1926,36 @@
     },
     "kurtosis": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.16129,
+      0.16129,
+      0.16129
+     ],
+     "edge_fidelity_minus": [
+      0.29032,
+      0.29032,
+      0.29032
+     ],
+     "rule_tree_accuracy": [
+      0.74194,
+      0.74194,
+      0.77419
+     ],
+     "rule_fidelity": [
+      0.64516,
+      0.64516,
+      0.67742
+     ],
+     "rule_infidelity": [
+      0.16129,
+      0.12903,
+      0.12903
+     ],
+     "rule_sparsity": [
+      0.48369,
+      0.41488,
+      0.55369
+     ],
      "class_selectivity": [
       0.30345,
       0.42397,
@@ -1084,6 +1984,36 @@
     },
     "geary": {
      "round": 4,
+     "edge_fidelity_plus": [
+      0.12903,
+      0.22581,
+      0.09677
+     ],
+     "edge_fidelity_minus": [
+      0.41935,
+      0.32258,
+      0.3871
+     ],
+     "rule_tree_accuracy": [
+      0.83871,
+      0.67742,
+      0.67742
+     ],
+     "rule_fidelity": [
+      0.6129,
+      0.77419,
+      0.67742
+     ],
+     "rule_infidelity": [
+      0.09677,
+      0.09677,
+      0.16129
+     ],
+     "rule_sparsity": [
+      0.51035,
+      0.36607,
+      0.41974
+     ],
      "class_selectivity": [
       0.32857,
       0.43379,
@@ -1112,6 +2042,36 @@
     },
     "laplacian_score": {
      "round": 2,
+     "edge_fidelity_plus": [
+      0.16129,
+      0.12903,
+      0.16129
+     ],
+     "edge_fidelity_minus": [
+      0.29032,
+      0.12903,
+      0.19355
+     ],
+     "rule_tree_accuracy": [
+      0.77419,
+      0.80645,
+      0.67742
+     ],
+     "rule_fidelity": [
+      0.64516,
+      0.67742,
+      0.64516
+     ],
+     "rule_infidelity": [
+      0.03226,
+      0.0,
+      0.16129
+     ],
+     "rule_sparsity": [
+      0.41378,
+      0.38493,
+      0.50564
+     ],
      "class_selectivity": [
       0.30827,
       0.3699,
@@ -1140,6 +2100,36 @@
     },
     "scattering2_j1_j2_q2": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.22581,
+      0.19355,
+      0.19355
+     ],
+     "edge_fidelity_minus": [
+      0.22581,
+      0.35484,
+      0.19355
+     ],
+     "rule_tree_accuracy": [
+      0.87097,
+      0.80645,
+      0.64516
+     ],
+     "rule_fidelity": [
+      0.67742,
+      0.83871,
+      0.64516
+     ],
+     "rule_infidelity": [
+      0.16129,
+      0.06452,
+      0.03226
+     ],
+     "rule_sparsity": [
+      0.42177,
+      0.40088,
+      0.38934
+     ],
      "class_selectivity": [
       0.3557,
       0.43887,
@@ -1168,6 +2158,36 @@
     },
     "min": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.03226,
+      0.09677,
+      0.19355
+     ],
+     "edge_fidelity_minus": [
+      0.25806,
+      0.19355,
+      0.19355
+     ],
+     "rule_tree_accuracy": [
+      0.74194,
+      0.74194,
+      0.87097
+     ],
+     "rule_fidelity": [
+      0.64516,
+      0.67742,
+      0.58065
+     ],
+     "rule_infidelity": [
+      0.06452,
+      0.03226,
+      0.09677
+     ],
+     "rule_sparsity": [
+      0.40666,
+      0.45916,
+      0.43542
+     ],
      "class_selectivity": [
       0.39829,
       0.4054,
@@ -1196,6 +2216,36 @@
     },
     "getis_ord": {
      "round": 2,
+     "edge_fidelity_plus": [
+      0.12903,
+      0.12903,
+      0.12903
+     ],
+     "edge_fidelity_minus": [
+      0.29032,
+      0.29032,
+      0.29032
+     ],
+     "rule_tree_accuracy": [
+      0.67742,
+      0.87097,
+      0.6129
+     ],
+     "rule_fidelity": [
+      0.64516,
+      0.70968,
+      0.51613
+     ],
+     "rule_infidelity": [
+      0.12903,
+      0.03226,
+      0.09677
+     ],
+     "rule_sparsity": [
+      0.48289,
+      0.36972,
+      0.49568
+     ],
      "class_selectivity": [
       0.32339,
       0.38686,
@@ -1224,6 +2274,36 @@
     },
     "scattering1_j1_q2": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.19355,
+      0.16129,
+      0.22581
+     ],
+     "edge_fidelity_minus": [
+      0.35484,
+      0.22581,
+      0.16129
+     ],
+     "rule_tree_accuracy": [
+      0.80645,
+      0.90323,
+      0.74194
+     ],
+     "rule_fidelity": [
+      0.74194,
+      0.74194,
+      0.64516
+     ],
+     "rule_infidelity": [
+      0.09677,
+      0.06452,
+      0.09677
+     ],
+     "rule_sparsity": [
+      0.42813,
+      0.44159,
+      0.47925
+     ],
      "class_selectivity": [
       0.43539,
       0.47676,
@@ -1252,6 +2332,36 @@
     },
     "graph_shift_quadratic": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.06452,
+      0.12903,
+      0.09677
+     ],
+     "edge_fidelity_minus": [
+      0.19355,
+      0.06452,
+      0.25806
+     ],
+     "rule_tree_accuracy": [
+      0.77419,
+      0.90323,
+      0.80645
+     ],
+     "rule_fidelity": [
+      0.6129,
+      0.74194,
+      0.64516
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.09677,
+      0.06452
+     ],
+     "rule_sparsity": [
+      0.38577,
+      0.42361,
+      0.43931
+     ],
      "class_selectivity": [
       0.40783,
       0.50573,
@@ -1280,6 +2390,36 @@
     },
     "feature_assortativity": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.12903,
+      0.03226,
+      0.06452
+     ],
+     "edge_fidelity_minus": [
+      0.09677,
+      0.22581,
+      0.25806
+     ],
+     "rule_tree_accuracy": [
+      0.77419,
+      0.70968,
+      0.77419
+     ],
+     "rule_fidelity": [
+      0.64516,
+      0.77419,
+      0.6129
+     ],
+     "rule_infidelity": [
+      0.09677,
+      0.16129,
+      0.16129
+     ],
+     "rule_sparsity": [
+      0.42258,
+      0.31322,
+      0.47288
+     ],
      "class_selectivity": [
       0.39442,
       0.43074,
@@ -1308,6 +2448,36 @@
     },
     "hits_hub_weighted": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.22581,
+      0.12903,
+      0.16129
+     ],
+     "edge_fidelity_minus": [
+      0.22581,
+      0.29032,
+      0.22581
+     ],
+     "rule_tree_accuracy": [
+      0.70968,
+      0.54839,
+      0.90323
+     ],
+     "rule_fidelity": [
+      0.67742,
+      0.64516,
+      0.64516
+     ],
+     "rule_infidelity": [
+      0.06452,
+      0.03226,
+      0.06452
+     ],
+     "rule_sparsity": [
+      0.45432,
+      0.41006,
+      0.47353
+     ],
      "class_selectivity": [
       0.26487,
       0.33293,
@@ -1336,6 +2506,36 @@
     },
     "hits_authority_weighted": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.22581,
+      0.12903,
+      0.16129
+     ],
+     "edge_fidelity_minus": [
+      0.22581,
+      0.29032,
+      0.22581
+     ],
+     "rule_tree_accuracy": [
+      0.70968,
+      0.54839,
+      0.90323
+     ],
+     "rule_fidelity": [
+      0.67742,
+      0.64516,
+      0.64516
+     ],
+     "rule_infidelity": [
+      0.06452,
+      0.03226,
+      0.06452
+     ],
+     "rule_sparsity": [
+      0.45432,
+      0.41006,
+      0.47353
+     ],
      "class_selectivity": [
       0.26487,
       0.33293,
@@ -1364,6 +2564,36 @@
     },
     "moran": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.12903,
+      0.09677,
+      0.19355
+     ],
+     "edge_fidelity_minus": [
+      0.25806,
+      0.25806,
+      0.19355
+     ],
+     "rule_tree_accuracy": [
+      0.83871,
+      0.83871,
+      0.83871
+     ],
+     "rule_fidelity": [
+      0.67742,
+      0.77419,
+      0.64516
+     ],
+     "rule_infidelity": [
+      0.12903,
+      0.03226,
+      0.12903
+     ],
+     "rule_sparsity": [
+      0.49617,
+      0.40089,
+      0.44396
+     ],
      "class_selectivity": [
       0.37032,
       0.38407,
@@ -1392,6 +2622,36 @@
     },
     "betweenness_weighted": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.19355,
+      0.12903,
+      0.09677
+     ],
+     "edge_fidelity_minus": [
+      0.22581,
+      0.19355,
+      0.25806
+     ],
+     "rule_tree_accuracy": [
+      0.80645,
+      0.80645,
+      0.83871
+     ],
+     "rule_fidelity": [
+      0.6129,
+      0.77419,
+      0.54839
+     ],
+     "rule_infidelity": [
+      0.12903,
+      0.03226,
+      0.03226
+     ],
+     "rule_sparsity": [
+      0.41852,
+      0.39579,
+      0.44183
+     ],
      "class_selectivity": [
       0.35667,
       0.42325,
@@ -1420,6 +2680,36 @@
     },
     "load_weighted": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.19355,
+      0.12903,
+      0.09677
+     ],
+     "edge_fidelity_minus": [
+      0.22581,
+      0.19355,
+      0.25806
+     ],
+     "rule_tree_accuracy": [
+      0.80645,
+      0.80645,
+      0.83871
+     ],
+     "rule_fidelity": [
+      0.6129,
+      0.77419,
+      0.54839
+     ],
+     "rule_infidelity": [
+      0.12903,
+      0.03226,
+      0.03226
+     ],
+     "rule_sparsity": [
+      0.41852,
+      0.39579,
+      0.44183
+     ],
      "class_selectivity": [
       0.35667,
       0.42325,
@@ -1448,6 +2738,36 @@
     },
     "pagerank_weighted": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.16129,
+      0.12903,
+      0.3871
+     ],
+     "edge_fidelity_minus": [
+      0.25806,
+      0.25806,
+      0.32258
+     ],
+     "rule_tree_accuracy": [
+      0.80645,
+      0.83871,
+      0.87097
+     ],
+     "rule_fidelity": [
+      0.58065,
+      0.70968,
+      0.64516
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.03226,
+      0.12903
+     ],
+     "rule_sparsity": [
+      0.35367,
+      0.38426,
+      0.45475
+     ],
      "class_selectivity": [
       0.24006,
       0.32688,
@@ -1476,6 +2796,36 @@
     },
     "std": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.16129,
+      0.19355,
+      0.16129
+     ],
+     "edge_fidelity_minus": [
+      0.25806,
+      0.09677,
+      0.22581
+     ],
+     "rule_tree_accuracy": [
+      0.87097,
+      0.80645,
+      0.80645
+     ],
+     "rule_fidelity": [
+      0.64516,
+      0.70968,
+      0.54839
+     ],
+     "rule_infidelity": [
+      0.16129,
+      0.03226,
+      0.03226
+     ],
+     "rule_sparsity": [
+      0.41737,
+      0.44263,
+      0.52483
+     ],
      "class_selectivity": [
       0.38885,
       0.33735,
@@ -1504,6 +2854,36 @@
     },
     "raw_dirichlet": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.32258,
+      0.12903,
+      0.19355
+     ],
+     "edge_fidelity_minus": [
+      0.32258,
+      0.3871,
+      0.19355
+     ],
+     "rule_tree_accuracy": [
+      0.80645,
+      0.90323,
+      0.80645
+     ],
+     "rule_fidelity": [
+      0.70968,
+      0.70968,
+      0.64516
+     ],
+     "rule_infidelity": [
+      0.12903,
+      0.03226,
+      0.12903
+     ],
+     "rule_sparsity": [
+      0.36507,
+      0.35534,
+      0.53408
+     ],
      "class_selectivity": [
       0.3373,
       0.41957,
@@ -1559,7 +2939,7 @@
      ],
      "rule_sparsity": [
       0.43323,
-      0.36739,
+      0.36733,
       0.51447
      ],
      "class_selectivity": [
@@ -1590,6 +2970,36 @@
     },
     "graph_shift_tv": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.19355,
+      0.12903,
+      0.09677
+     ],
+     "edge_fidelity_minus": [
+      0.45161,
+      0.25806,
+      0.19355
+     ],
+     "rule_tree_accuracy": [
+      0.64516,
+      0.90323,
+      0.77419
+     ],
+     "rule_fidelity": [
+      0.70968,
+      0.64516,
+      0.54839
+     ],
+     "rule_infidelity": [
+      0.19355,
+      0.03226,
+      0.12903
+     ],
+     "rule_sparsity": [
+      0.45816,
+      0.40256,
+      0.56529
+     ],
      "class_selectivity": [
       0.17761,
       0.24924,
@@ -1618,6 +3028,36 @@
     },
     "closeness_weighted": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.22581,
+      0.16129,
+      0.25806
+     ],
+     "edge_fidelity_minus": [
+      0.3871,
+      0.25806,
+      0.19355
+     ],
+     "rule_tree_accuracy": [
+      0.83871,
+      0.90323,
+      0.87097
+     ],
+     "rule_fidelity": [
+      0.64516,
+      0.80645,
+      0.58065
+     ],
+     "rule_infidelity": [
+      0.06452,
+      0.09677,
+      0.03226
+     ],
+     "rule_sparsity": [
+      0.36822,
+      0.45332,
+      0.4574
+     ],
      "class_selectivity": [
       0.17499,
       0.22158,
@@ -1646,6 +3086,36 @@
     },
     "degree_weighted_sum": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.03226,
+      0.16129,
+      0.19355
+     ],
+     "edge_fidelity_minus": [
+      0.29032,
+      0.32258,
+      0.22581
+     ],
+     "rule_tree_accuracy": [
+      0.83871,
+      0.67742,
+      0.67742
+     ],
+     "rule_fidelity": [
+      0.70968,
+      0.74194,
+      0.51613
+     ],
+     "rule_infidelity": [
+      0.09677,
+      0.06452,
+      0.06452
+     ],
+     "rule_sparsity": [
+      0.4617,
+      0.43567,
+      0.52659
+     ],
      "class_selectivity": [
       0.18745,
       0.27231,
@@ -1674,6 +3144,36 @@
     },
     "max": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.03226,
+      0.09677,
+      0.03226
+     ],
+     "edge_fidelity_minus": [
+      0.3871,
+      0.19355,
+      0.25806
+     ],
+     "rule_tree_accuracy": [
+      0.87097,
+      0.87097,
+      0.83871
+     ],
+     "rule_fidelity": [
+      0.70968,
+      0.83871,
+      0.54839
+     ],
+     "rule_infidelity": [
+      0.09677,
+      0.03226,
+      0.09677
+     ],
+     "rule_sparsity": [
+      0.41101,
+      0.39479,
+      0.56736
+     ],
      "class_selectivity": [
       0.2093,
       0.16391,
@@ -1702,6 +3202,36 @@
     },
     "harmonic_weighted": {
      "round": 4,
+     "edge_fidelity_plus": [
+      0.09677,
+      0.12903,
+      0.09677
+     ],
+     "edge_fidelity_minus": [
+      0.45161,
+      0.19355,
+      0.19355
+     ],
+     "rule_tree_accuracy": [
+      0.70968,
+      0.67742,
+      0.80645
+     ],
+     "rule_fidelity": [
+      0.74194,
+      0.74194,
+      0.64516
+     ],
+     "rule_infidelity": [
+      0.06452,
+      0.0,
+      0.09677
+     ],
+     "rule_sparsity": [
+      0.38057,
+      0.39852,
+      0.45575
+     ],
      "class_selectivity": [
       0.15255,
       0.2214,
@@ -1730,6 +3260,36 @@
     },
     "tv": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.16129,
+      0.16129,
+      0.16129
+     ],
+     "edge_fidelity_minus": [
+      0.25806,
+      0.22581,
+      0.29032
+     ],
+     "rule_tree_accuracy": [
+      0.90323,
+      0.77419,
+      0.87097
+     ],
+     "rule_fidelity": [
+      0.58065,
+      0.64516,
+      0.64516
+     ],
+     "rule_infidelity": [
+      0.12903,
+      0.06452,
+      0.09677
+     ],
+     "rule_sparsity": [
+      0.45208,
+      0.48104,
+      0.45046
+     ],
      "class_selectivity": [
       0.36117,
       0.43793,
@@ -1786,7 +3346,7 @@
      "rule_sparsity": [
       0.43873,
       0.52209,
-      0.63054
+      0.59829
      ],
      "class_selectivity": [
       0.06127,
@@ -1816,6 +3376,36 @@
     },
     "degree_weighted": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.06452,
+      0.12903,
+      0.16129
+     ],
+     "edge_fidelity_minus": [
+      0.32258,
+      0.22581,
+      0.09677
+     ],
+     "rule_tree_accuracy": [
+      0.74194,
+      0.83871,
+      0.83871
+     ],
+     "rule_fidelity": [
+      0.67742,
+      0.64516,
+      0.58065
+     ],
+     "rule_infidelity": [
+      0.22581,
+      0.06452,
+      0.06452
+     ],
+     "rule_sparsity": [
+      0.49301,
+      0.43393,
+      0.57384
+     ],
      "class_selectivity": [
       0.09789,
       0.20417,
@@ -1871,8 +3461,8 @@
     ],
     "rule_sparsity": [
      0.49507,
-     0.44396,
-     0.46688
+     0.41727,
+     0.46267
     ],
     "class_selectivity": [
      0.33723,
@@ -1928,7 +3518,7 @@
      0.03226
     ],
     "rule_sparsity": [
-     0.41588,
+     0.42895,
      0.38385,
      0.50672
     ],
@@ -1960,6 +3550,36 @@
    },
    "sparsity_sum": {
     "gamma": 0.5,
+    "edge_fidelity_plus": [
+     0.06452,
+     0.09677,
+     0.12903
+    ],
+    "edge_fidelity_minus": [
+     0.32258,
+     0.25806,
+     0.22581
+    ],
+    "rule_tree_accuracy": [
+     0.70968,
+     0.67742,
+     0.70968
+    ],
+    "rule_fidelity": [
+     0.74194,
+     0.64516,
+     0.51613
+    ],
+    "rule_infidelity": [
+     0.06452,
+     0.0,
+     0.06452
+    ],
+    "rule_sparsity": [
+     0.40764,
+     0.42477,
+     0.49536
+    ],
     "class_selectivity": [
      0.11399,
      0.12645,
@@ -1991,6 +3611,36 @@
    "signatures": {
     "kurtosis": {
      "round": 2,
+     "edge_fidelity_plus": [
+      0.43,
+      0.4,
+      0.38
+     ],
+     "edge_fidelity_minus": [
+      0.66,
+      0.71,
+      0.66
+     ],
+     "rule_tree_accuracy": [
+      0.86222,
+      0.83111,
+      0.84
+     ],
+     "rule_fidelity": [
+      0.95111,
+      0.90667,
+      0.88444
+     ],
+     "rule_infidelity": [
+      0.25333,
+      0.19556,
+      0.22667
+     ],
+     "rule_sparsity": [
+      0.32913,
+      0.36624,
+      0.31933
+     ],
      "class_selectivity": [
       0.27415,
       0.24825,
@@ -2019,6 +3669,36 @@
     },
     "scattering1_j1_q2": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.5,
+      0.46,
+      0.35
+     ],
+     "edge_fidelity_minus": [
+      0.67,
+      0.71,
+      0.68
+     ],
+     "rule_tree_accuracy": [
+      0.87556,
+      0.84889,
+      0.83556
+     ],
+     "rule_fidelity": [
+      0.94667,
+      0.91556,
+      0.91111
+     ],
+     "rule_infidelity": [
+      0.28889,
+      0.26222,
+      0.18222
+     ],
+     "rule_sparsity": [
+      0.33372,
+      0.34003,
+      0.26354
+     ],
      "class_selectivity": [
       0.23296,
       0.23574,
@@ -2047,6 +3727,36 @@
     },
     "graph_shift_quadratic": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.49,
+      0.44,
+      0.42
+     ],
+     "edge_fidelity_minus": [
+      0.74,
+      0.65,
+      0.65
+     ],
+     "rule_tree_accuracy": [
+      0.87111,
+      0.87556,
+      0.83556
+     ],
+     "rule_fidelity": [
+      0.92,
+      0.88,
+      0.93778
+     ],
+     "rule_infidelity": [
+      0.2,
+      0.21778,
+      0.17333
+     ],
+     "rule_sparsity": [
+      0.30435,
+      0.34001,
+      0.27205
+     ],
      "class_selectivity": [
       0.33582,
       0.35446,
@@ -2075,6 +3785,36 @@
     },
     "laplacian_score": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.52,
+      0.47,
+      0.45
+     ],
+     "edge_fidelity_minus": [
+      0.72,
+      0.62,
+      0.7
+     ],
+     "rule_tree_accuracy": [
+      0.87111,
+      0.85333,
+      0.82222
+     ],
+     "rule_fidelity": [
+      0.94667,
+      0.92889,
+      0.92
+     ],
+     "rule_infidelity": [
+      0.24889,
+      0.20889,
+      0.17333
+     ],
+     "rule_sparsity": [
+      0.37813,
+      0.30091,
+      0.26908
+     ],
      "class_selectivity": [
       0.26182,
       0.24102,
@@ -2103,6 +3843,36 @@
     },
     "raw_dirichlet": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.47,
+      0.46,
+      0.5
+     ],
+     "edge_fidelity_minus": [
+      0.76,
+      0.68,
+      0.65
+     ],
+     "rule_tree_accuracy": [
+      0.84889,
+      0.87556,
+      0.83111
+     ],
+     "rule_fidelity": [
+      0.92889,
+      0.93333,
+      0.88444
+     ],
+     "rule_infidelity": [
+      0.28,
+      0.21778,
+      0.2
+     ],
+     "rule_sparsity": [
+      0.34415,
+      0.30591,
+      0.27489
+     ],
      "class_selectivity": [
       0.28265,
       0.304,
@@ -2131,6 +3901,36 @@
     },
     "geary": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.43,
+      0.44,
+      0.51
+     ],
+     "edge_fidelity_minus": [
+      0.65,
+      0.6,
+      0.73
+     ],
+     "rule_tree_accuracy": [
+      0.86222,
+      0.85778,
+      0.80889
+     ],
+     "rule_fidelity": [
+      0.87556,
+      0.88,
+      0.89778
+     ],
+     "rule_infidelity": [
+      0.27111,
+      0.28444,
+      0.25333
+     ],
+     "rule_sparsity": [
+      0.33579,
+      0.35625,
+      0.30464
+     ],
      "class_selectivity": [
       0.23682,
       0.28535,
@@ -2159,6 +3959,36 @@
     },
     "std": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.5,
+      0.42,
+      0.45
+     ],
+     "edge_fidelity_minus": [
+      0.72,
+      0.66,
+      0.74
+     ],
+     "rule_tree_accuracy": [
+      0.84,
+      0.87556,
+      0.83556
+     ],
+     "rule_fidelity": [
+      0.93778,
+      0.83556,
+      0.91111
+     ],
+     "rule_infidelity": [
+      0.21333,
+      0.22222,
+      0.15111
+     ],
+     "rule_sparsity": [
+      0.29369,
+      0.30117,
+      0.3077
+     ],
      "class_selectivity": [
       0.36637,
       0.38742,
@@ -2187,6 +4017,36 @@
     },
     "getis_ord": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.58,
+      0.57,
+      0.58
+     ],
+     "edge_fidelity_minus": [
+      0.74,
+      0.7,
+      0.68
+     ],
+     "rule_tree_accuracy": [
+      0.84444,
+      0.81333,
+      0.84889
+     ],
+     "rule_fidelity": [
+      0.94222,
+      0.89778,
+      0.86667
+     ],
+     "rule_infidelity": [
+      0.23111,
+      0.19111,
+      0.22667
+     ],
+     "rule_sparsity": [
+      0.2373,
+      0.28785,
+      0.33104
+     ],
      "class_selectivity": [
       0.23591,
       0.16707,
@@ -2215,6 +4075,36 @@
     },
     "tv": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.46,
+      0.41,
+      0.47
+     ],
+     "edge_fidelity_minus": [
+      0.64,
+      0.74,
+      0.71
+     ],
+     "rule_tree_accuracy": [
+      0.85778,
+      0.88,
+      0.81333
+     ],
+     "rule_fidelity": [
+      0.92889,
+      0.93778,
+      0.93333
+     ],
+     "rule_infidelity": [
+      0.19111,
+      0.15111,
+      0.23111
+     ],
+     "rule_sparsity": [
+      0.29814,
+      0.30153,
+      0.29055
+     ],
      "class_selectivity": [
       0.3475,
       0.43296,
@@ -2243,6 +4133,36 @@
     },
     "scattering2_j1_j2_q2": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.49,
+      0.54,
+      0.42
+     ],
+     "edge_fidelity_minus": [
+      0.8,
+      0.69,
+      0.67
+     ],
+     "rule_tree_accuracy": [
+      0.84889,
+      0.87111,
+      0.80889
+     ],
+     "rule_fidelity": [
+      0.94667,
+      0.92889,
+      0.92
+     ],
+     "rule_infidelity": [
+      0.25333,
+      0.28,
+      0.24444
+     ],
+     "rule_sparsity": [
+      0.28391,
+      0.36783,
+      0.31167
+     ],
      "class_selectivity": [
       0.26134,
       0.26612,
@@ -2271,6 +4191,36 @@
     },
     "pagerank_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.51,
+      0.39,
+      0.39
+     ],
+     "edge_fidelity_minus": [
+      0.74,
+      0.63,
+      0.6
+     ],
+     "rule_tree_accuracy": [
+      0.89778,
+      0.85778,
+      0.87111
+     ],
+     "rule_fidelity": [
+      0.91556,
+      0.89778,
+      0.90667
+     ],
+     "rule_infidelity": [
+      0.21333,
+      0.21778,
+      0.23111
+     ],
+     "rule_sparsity": [
+      0.26818,
+      0.32867,
+      0.34667
+     ],
      "class_selectivity": [
       0.4881,
       0.48164,
@@ -2299,6 +4249,36 @@
     },
     "graph_shift_tv": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.49,
+      0.45,
+      0.51
+     ],
+     "edge_fidelity_minus": [
+      0.73,
+      0.6,
+      0.67
+     ],
+     "rule_tree_accuracy": [
+      0.88444,
+      0.87556,
+      0.85778
+     ],
+     "rule_fidelity": [
+      0.94222,
+      0.91556,
+      0.97778
+     ],
+     "rule_infidelity": [
+      0.14222,
+      0.21333,
+      0.27111
+     ],
+     "rule_sparsity": [
+      0.28935,
+      0.30734,
+      0.316
+     ],
      "class_selectivity": [
       0.34552,
       0.41213,
@@ -2327,6 +4307,36 @@
     },
     "hits_authority_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.5,
+      0.52,
+      0.41
+     ],
+     "edge_fidelity_minus": [
+      0.69,
+      0.7,
+      0.7
+     ],
+     "rule_tree_accuracy": [
+      0.87556,
+      0.86667,
+      0.82667
+     ],
+     "rule_fidelity": [
+      0.95556,
+      0.92,
+      0.95111
+     ],
+     "rule_infidelity": [
+      0.24889,
+      0.15111,
+      0.29778
+     ],
+     "rule_sparsity": [
+      0.29758,
+      0.3014,
+      0.34658
+     ],
      "class_selectivity": [
       0.47262,
       0.51222,
@@ -2355,6 +4365,36 @@
     },
     "hits_hub_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.48,
+      0.51,
+      0.44
+     ],
+     "edge_fidelity_minus": [
+      0.8,
+      0.66,
+      0.71
+     ],
+     "rule_tree_accuracy": [
+      0.86667,
+      0.86222,
+      0.82222
+     ],
+     "rule_fidelity": [
+      0.95556,
+      0.92,
+      0.91556
+     ],
+     "rule_infidelity": [
+      0.19556,
+      0.20444,
+      0.28
+     ],
+     "rule_sparsity": [
+      0.30062,
+      0.36571,
+      0.32386
+     ],
      "class_selectivity": [
       0.47363,
       0.5261,
@@ -2441,6 +4481,36 @@
     },
     "closeness_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.55,
+      0.4,
+      0.45
+     ],
+     "edge_fidelity_minus": [
+      0.74,
+      0.65,
+      0.63
+     ],
+     "rule_tree_accuracy": [
+      0.86667,
+      0.87111,
+      0.87556
+     ],
+     "rule_fidelity": [
+      0.92444,
+      0.89778,
+      0.93778
+     ],
+     "rule_infidelity": [
+      0.18222,
+      0.19111,
+      0.21778
+     ],
+     "rule_sparsity": [
+      0.30802,
+      0.3148,
+      0.31047
+     ],
      "class_selectivity": [
       0.51328,
       0.51193,
@@ -2469,6 +4539,36 @@
     },
     "degree_weighted_sum": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.53,
+      0.59,
+      0.58
+     ],
+     "edge_fidelity_minus": [
+      0.71,
+      0.81,
+      0.68
+     ],
+     "rule_tree_accuracy": [
+      0.88889,
+      0.88,
+      0.88
+     ],
+     "rule_fidelity": [
+      0.88889,
+      0.96,
+      0.91556
+     ],
+     "rule_infidelity": [
+      0.18667,
+      0.22667,
+      0.15556
+     ],
+     "rule_sparsity": [
+      0.26913,
+      0.29418,
+      0.23914
+     ],
      "class_selectivity": [
       0.54435,
       0.425,
@@ -2497,6 +4597,36 @@
     },
     "max": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.56,
+      0.46,
+      0.45
+     ],
+     "edge_fidelity_minus": [
+      0.76,
+      0.7,
+      0.66
+     ],
+     "rule_tree_accuracy": [
+      0.87111,
+      0.88444,
+      0.85778
+     ],
+     "rule_fidelity": [
+      0.97333,
+      0.90222,
+      0.92
+     ],
+     "rule_infidelity": [
+      0.17333,
+      0.18667,
+      0.24444
+     ],
+     "rule_sparsity": [
+      0.3041,
+      0.28909,
+      0.33459
+     ],
      "class_selectivity": [
       0.46494,
       0.46761,
@@ -2525,6 +4655,36 @@
     },
     "moran": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.56,
+      0.47,
+      0.52
+     ],
+     "edge_fidelity_minus": [
+      0.69,
+      0.56,
+      0.78
+     ],
+     "rule_tree_accuracy": [
+      0.84444,
+      0.83111,
+      0.81333
+     ],
+     "rule_fidelity": [
+      0.92889,
+      0.88889,
+      0.90667
+     ],
+     "rule_infidelity": [
+      0.17778,
+      0.17778,
+      0.31111
+     ],
+     "rule_sparsity": [
+      0.31815,
+      0.30895,
+      0.29426
+     ],
      "class_selectivity": [
       0.21042,
       0.25893,
@@ -2553,6 +4713,36 @@
     },
     "degree_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.51,
+      0.64,
+      0.62
+     ],
+     "edge_fidelity_minus": [
+      0.7,
+      0.71,
+      0.67
+     ],
+     "rule_tree_accuracy": [
+      0.87556,
+      0.87556,
+      0.85333
+     ],
+     "rule_fidelity": [
+      0.92,
+      0.94667,
+      0.92444
+     ],
+     "rule_infidelity": [
+      0.23556,
+      0.17333,
+      0.25778
+     ],
+     "rule_sparsity": [
+      0.3399,
+      0.29557,
+      0.31726
+     ],
      "class_selectivity": [
       0.45681,
       0.50482,
@@ -2639,6 +4829,36 @@
     },
     "min": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.47,
+      0.43,
+      0.41
+     ],
+     "edge_fidelity_minus": [
+      0.69,
+      0.7,
+      0.64
+     ],
+     "rule_tree_accuracy": [
+      0.88,
+      0.86667,
+      0.85333
+     ],
+     "rule_fidelity": [
+      0.94222,
+      0.88,
+      0.94222
+     ],
+     "rule_infidelity": [
+      0.21778,
+      0.25333,
+      0.2
+     ],
+     "rule_sparsity": [
+      0.318,
+      0.2664,
+      0.27989
+     ],
      "class_selectivity": [
       0.38546,
       0.45285,
@@ -2667,6 +4887,36 @@
     },
     "harmonic_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.57,
+      0.55,
+      0.49
+     ],
+     "edge_fidelity_minus": [
+      0.79,
+      0.68,
+      0.73
+     ],
+     "rule_tree_accuracy": [
+      0.85333,
+      0.84444,
+      0.85778
+     ],
+     "rule_fidelity": [
+      0.93778,
+      0.96444,
+      0.92444
+     ],
+     "rule_infidelity": [
+      0.29778,
+      0.19556,
+      0.25333
+     ],
+     "rule_sparsity": [
+      0.31785,
+      0.29188,
+      0.32146
+     ],
      "class_selectivity": [
       0.48062,
       0.51423,
@@ -2695,6 +4945,36 @@
     },
     "feature_assortativity": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.58,
+      0.52,
+      0.54
+     ],
+     "edge_fidelity_minus": [
+      0.74,
+      0.66,
+      0.64
+     ],
+     "rule_tree_accuracy": [
+      0.84444,
+      0.81778,
+      0.82667
+     ],
+     "rule_fidelity": [
+      0.94222,
+      0.89778,
+      0.88444
+     ],
+     "rule_infidelity": [
+      0.19111,
+      0.15111,
+      0.16
+     ],
+     "rule_sparsity": [
+      0.23027,
+      0.268,
+      0.26988
+     ],
      "class_selectivity": [
       0.18269,
       0.18316,
@@ -2723,6 +5003,36 @@
     },
     "betweenness_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.48,
+      0.55,
+      0.39
+     ],
+     "edge_fidelity_minus": [
+      0.67,
+      0.7,
+      0.7
+     ],
+     "rule_tree_accuracy": [
+      0.87111,
+      0.86222,
+      0.84
+     ],
+     "rule_fidelity": [
+      0.95111,
+      0.99556,
+      0.91111
+     ],
+     "rule_infidelity": [
+      0.17333,
+      0.24,
+      0.23556
+     ],
+     "rule_sparsity": [
+      0.29644,
+      0.299,
+      0.30323
+     ],
      "class_selectivity": [
       0.42467,
       0.43975,
@@ -2751,6 +5061,36 @@
     },
     "load_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.48,
+      0.55,
+      0.39
+     ],
+     "edge_fidelity_minus": [
+      0.67,
+      0.7,
+      0.7
+     ],
+     "rule_tree_accuracy": [
+      0.87111,
+      0.86222,
+      0.84
+     ],
+     "rule_fidelity": [
+      0.95111,
+      0.99556,
+      0.91111
+     ],
+     "rule_infidelity": [
+      0.17333,
+      0.24,
+      0.23556
+     ],
+     "rule_sparsity": [
+      0.29644,
+      0.299,
+      0.30323
+     ],
      "class_selectivity": [
       0.42467,
       0.43975,
@@ -2779,6 +5119,36 @@
     },
     "bridge_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.58,
+      0.66,
+      0.55
+     ],
+     "edge_fidelity_minus": [
+      0.79,
+      0.77,
+      0.66
+     ],
+     "rule_tree_accuracy": [
+      0.89333,
+      0.87111,
+      0.88444
+     ],
+     "rule_fidelity": [
+      0.94222,
+      0.95556,
+      0.91556
+     ],
+     "rule_infidelity": [
+      0.14667,
+      0.25778,
+      0.30222
+     ],
+     "rule_sparsity": [
+      0.30934,
+      0.33423,
+      0.34767
+     ],
      "class_selectivity": [
       0.38803,
       0.52609,
@@ -2807,6 +5177,36 @@
     },
     "skewness": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.44,
+      0.44,
+      0.41
+     ],
+     "edge_fidelity_minus": [
+      0.73,
+      0.76,
+      0.67
+     ],
+     "rule_tree_accuracy": [
+      0.83556,
+      0.85333,
+      0.81333
+     ],
+     "rule_fidelity": [
+      0.95556,
+      0.93333,
+      0.91556
+     ],
+     "rule_infidelity": [
+      0.31111,
+      0.19111,
+      0.19111
+     ],
+     "rule_sparsity": [
+      0.33651,
+      0.30771,
+      0.28773
+     ],
      "class_selectivity": [
       0.24649,
       0.20677,
@@ -2904,7 +5304,7 @@
      0.66
     ],
     "rule_tree_accuracy": [
-     0.88889,
+     0.89333,
      0.86667,
      0.83556
     ],
@@ -2951,6 +5351,36 @@
    },
    "sparsity_sum": {
     "gamma": 1.0,
+    "edge_fidelity_plus": [
+     0.46,
+     0.53,
+     0.35
+    ],
+    "edge_fidelity_minus": [
+     0.72,
+     0.7,
+     0.58
+    ],
+    "rule_tree_accuracy": [
+     0.88,
+     0.86667,
+     0.85333
+    ],
+    "rule_fidelity": [
+     0.91556,
+     0.90222,
+     0.90667
+    ],
+    "rule_infidelity": [
+     0.20444,
+     0.13333,
+     0.15111
+    ],
+    "rule_sparsity": [
+     0.35969,
+     0.26836,
+     0.266
+    ],
     "class_selectivity": [
      0.46493,
      0.4188,
@@ -2982,6 +5412,36 @@
    "signatures": {
     "kurtosis": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.56,
+      0.61,
+      0.58
+     ],
+     "edge_fidelity_minus": [
+      0.76,
+      0.69,
+      0.82
+     ],
+     "rule_tree_accuracy": [
+      0.71556,
+      0.72444,
+      0.68889
+     ],
+     "rule_fidelity": [
+      0.92444,
+      0.92,
+      0.93778
+     ],
+     "rule_infidelity": [
+      0.22222,
+      0.31556,
+      0.32
+     ],
+     "rule_sparsity": [
+      0.30352,
+      0.32856,
+      0.33767
+     ],
      "class_selectivity": [
       0.26812,
       0.30434,
@@ -3010,6 +5470,36 @@
     },
     "getis_ord": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.58,
+      0.63,
+      0.63
+     ],
+     "edge_fidelity_minus": [
+      0.66,
+      0.71,
+      0.76
+     ],
+     "rule_tree_accuracy": [
+      0.70222,
+      0.66222,
+      0.66222
+     ],
+     "rule_fidelity": [
+      0.92444,
+      0.94667,
+      0.92
+     ],
+     "rule_infidelity": [
+      0.25333,
+      0.30222,
+      0.32444
+     ],
+     "rule_sparsity": [
+      0.30882,
+      0.32389,
+      0.34446
+     ],
      "class_selectivity": [
       0.27305,
       0.29341,
@@ -3038,6 +5528,36 @@
     },
     "raw_dirichlet": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.57,
+      0.66,
+      0.64
+     ],
+     "edge_fidelity_minus": [
+      0.71,
+      0.64,
+      0.76
+     ],
+     "rule_tree_accuracy": [
+      0.68,
+      0.68889,
+      0.70222
+     ],
+     "rule_fidelity": [
+      0.92,
+      0.94667,
+      0.94667
+     ],
+     "rule_infidelity": [
+      0.35111,
+      0.26667,
+      0.24889
+     ],
+     "rule_sparsity": [
+      0.34107,
+      0.29326,
+      0.33491
+     ],
      "class_selectivity": [
       0.31112,
       0.32601,
@@ -3066,6 +5586,36 @@
     },
     "laplacian_score": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.53,
+      0.65,
+      0.66
+     ],
+     "edge_fidelity_minus": [
+      0.73,
+      0.74,
+      0.7
+     ],
+     "rule_tree_accuracy": [
+      0.72889,
+      0.68,
+      0.63111
+     ],
+     "rule_fidelity": [
+      0.90222,
+      0.94222,
+      0.92889
+     ],
+     "rule_infidelity": [
+      0.22222,
+      0.31111,
+      0.30222
+     ],
+     "rule_sparsity": [
+      0.31102,
+      0.34431,
+      0.32284
+     ],
      "class_selectivity": [
       0.30291,
       0.32687,
@@ -3094,6 +5644,36 @@
     },
     "geary": {
      "round": 2,
+     "edge_fidelity_plus": [
+      0.52,
+      0.59,
+      0.68
+     ],
+     "edge_fidelity_minus": [
+      0.62,
+      0.72,
+      0.8
+     ],
+     "rule_tree_accuracy": [
+      0.66667,
+      0.63556,
+      0.67556
+     ],
+     "rule_fidelity": [
+      0.90222,
+      0.96,
+      0.96
+     ],
+     "rule_infidelity": [
+      0.24,
+      0.33333,
+      0.33333
+     ],
+     "rule_sparsity": [
+      0.31202,
+      0.33298,
+      0.34431
+     ],
      "class_selectivity": [
       0.28109,
       0.28376,
@@ -3122,6 +5702,36 @@
     },
     "scattering1_j1_q2": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.59,
+      0.59,
+      0.62
+     ],
+     "edge_fidelity_minus": [
+      0.67,
+      0.71,
+      0.77
+     ],
+     "rule_tree_accuracy": [
+      0.65333,
+      0.69778,
+      0.72
+     ],
+     "rule_fidelity": [
+      0.92889,
+      0.94222,
+      0.95111
+     ],
+     "rule_infidelity": [
+      0.24,
+      0.24889,
+      0.30222
+     ],
+     "rule_sparsity": [
+      0.27359,
+      0.32981,
+      0.33255
+     ],
      "class_selectivity": [
       0.31549,
       0.33911,
@@ -3150,6 +5760,36 @@
     },
     "graph_shift_quadratic": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.6,
+      0.58,
+      0.61
+     ],
+     "edge_fidelity_minus": [
+      0.72,
+      0.68,
+      0.78
+     ],
+     "rule_tree_accuracy": [
+      0.73333,
+      0.61333,
+      0.68
+     ],
+     "rule_fidelity": [
+      0.91556,
+      0.93778,
+      0.92
+     ],
+     "rule_infidelity": [
+      0.33333,
+      0.30222,
+      0.27111
+     ],
+     "rule_sparsity": [
+      0.33532,
+      0.35615,
+      0.33578
+     ],
      "class_selectivity": [
       0.32322,
       0.35064,
@@ -3178,6 +5818,36 @@
     },
     "std": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.56,
+      0.6,
+      0.64
+     ],
+     "edge_fidelity_minus": [
+      0.69,
+      0.68,
+      0.78
+     ],
+     "rule_tree_accuracy": [
+      0.66667,
+      0.66222,
+      0.73333
+     ],
+     "rule_fidelity": [
+      0.91111,
+      0.92444,
+      0.93778
+     ],
+     "rule_infidelity": [
+      0.23111,
+      0.30222,
+      0.31556
+     ],
+     "rule_sparsity": [
+      0.30884,
+      0.35377,
+      0.33809
+     ],
      "class_selectivity": [
       0.36021,
       0.37779,
@@ -3206,6 +5876,36 @@
     },
     "moran": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.61,
+      0.62,
+      0.62
+     ],
+     "edge_fidelity_minus": [
+      0.69,
+      0.66,
+      0.71
+     ],
+     "rule_tree_accuracy": [
+      0.68,
+      0.68889,
+      0.68889
+     ],
+     "rule_fidelity": [
+      0.90667,
+      0.94667,
+      0.92889
+     ],
+     "rule_infidelity": [
+      0.25333,
+      0.29333,
+      0.33333
+     ],
+     "rule_sparsity": [
+      0.32846,
+      0.32399,
+      0.34028
+     ],
      "class_selectivity": [
       0.27718,
       0.31062,
@@ -3234,6 +5934,36 @@
     },
     "scattering2_j1_j2_q2": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.57,
+      0.63,
+      0.63
+     ],
+     "edge_fidelity_minus": [
+      0.64,
+      0.7,
+      0.78
+     ],
+     "rule_tree_accuracy": [
+      0.68,
+      0.64444,
+      0.71111
+     ],
+     "rule_fidelity": [
+      0.92,
+      0.92889,
+      0.94667
+     ],
+     "rule_infidelity": [
+      0.23556,
+      0.31556,
+      0.29333
+     ],
+     "rule_sparsity": [
+      0.30527,
+      0.30935,
+      0.33422
+     ],
      "class_selectivity": [
       0.31182,
       0.32083,
@@ -3262,6 +5992,36 @@
     },
     "min": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.58,
+      0.62,
+      0.61
+     ],
+     "edge_fidelity_minus": [
+      0.67,
+      0.68,
+      0.75
+     ],
+     "rule_tree_accuracy": [
+      0.78222,
+      0.68444,
+      0.72
+     ],
+     "rule_fidelity": [
+      0.92889,
+      0.94667,
+      0.92444
+     ],
+     "rule_infidelity": [
+      0.27556,
+      0.34222,
+      0.24444
+     ],
+     "rule_sparsity": [
+      0.32298,
+      0.37041,
+      0.33818
+     ],
      "class_selectivity": [
       0.40535,
       0.42804,
@@ -3290,6 +6050,36 @@
     },
     "tv": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.58,
+      0.61,
+      0.63
+     ],
+     "edge_fidelity_minus": [
+      0.7,
+      0.66,
+      0.75
+     ],
+     "rule_tree_accuracy": [
+      0.67111,
+      0.68889,
+      0.69333
+     ],
+     "rule_fidelity": [
+      0.91556,
+      0.92444,
+      0.95111
+     ],
+     "rule_infidelity": [
+      0.35111,
+      0.31556,
+      0.29333
+     ],
+     "rule_sparsity": [
+      0.37391,
+      0.35364,
+      0.35275
+     ],
      "class_selectivity": [
       0.34561,
       0.36428,
@@ -3318,6 +6108,36 @@
     },
     "feature_assortativity": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.58,
+      0.67,
+      0.73
+     ],
+     "edge_fidelity_minus": [
+      0.69,
+      0.71,
+      0.77
+     ],
+     "rule_tree_accuracy": [
+      0.68889,
+      0.66222,
+      0.69778
+     ],
+     "rule_fidelity": [
+      0.92444,
+      0.93778,
+      0.95111
+     ],
+     "rule_infidelity": [
+      0.16444,
+      0.28,
+      0.24889
+     ],
+     "rule_sparsity": [
+      0.27507,
+      0.29585,
+      0.27644
+     ],
      "class_selectivity": [
       0.25457,
       0.28255,
@@ -3346,6 +6166,36 @@
     },
     "skewness": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.61,
+      0.68,
+      0.6
+     ],
+     "edge_fidelity_minus": [
+      0.65,
+      0.71,
+      0.76
+     ],
+     "rule_tree_accuracy": [
+      0.69333,
+      0.63556,
+      0.69778
+     ],
+     "rule_fidelity": [
+      0.92,
+      0.91111,
+      0.94222
+     ],
+     "rule_infidelity": [
+      0.18667,
+      0.25778,
+      0.32
+     ],
+     "rule_sparsity": [
+      0.30629,
+      0.3111,
+      0.30174
+     ],
      "class_selectivity": [
       0.26525,
       0.32295,
@@ -3374,6 +6224,36 @@
     },
     "hits_authority_weighted": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.57,
+      0.63,
+      0.66
+     ],
+     "edge_fidelity_minus": [
+      0.74,
+      0.64,
+      0.77
+     ],
+     "rule_tree_accuracy": [
+      0.73778,
+      0.74222,
+      0.75111
+     ],
+     "rule_fidelity": [
+      0.92889,
+      0.92889,
+      0.94222
+     ],
+     "rule_infidelity": [
+      0.29333,
+      0.36444,
+      0.32444
+     ],
+     "rule_sparsity": [
+      0.34974,
+      0.38369,
+      0.3587
+     ],
      "class_selectivity": [
       0.39708,
       0.45548,
@@ -3402,6 +6282,36 @@
     },
     "graph_shift_tv": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.58,
+      0.6,
+      0.63
+     ],
+     "edge_fidelity_minus": [
+      0.66,
+      0.66,
+      0.8
+     ],
+     "rule_tree_accuracy": [
+      0.73333,
+      0.74667,
+      0.71556
+     ],
+     "rule_fidelity": [
+      0.90667,
+      0.94222,
+      0.95111
+     ],
+     "rule_infidelity": [
+      0.24889,
+      0.30667,
+      0.30222
+     ],
+     "rule_sparsity": [
+      0.32208,
+      0.33582,
+      0.33279
+     ],
      "class_selectivity": [
       0.37399,
       0.40007,
@@ -3488,6 +6398,36 @@
     },
     "pagerank_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.62,
+      0.64,
+      0.57
+     ],
+     "edge_fidelity_minus": [
+      0.65,
+      0.74,
+      0.84
+     ],
+     "rule_tree_accuracy": [
+      0.78667,
+      0.71556,
+      0.74667
+     ],
+     "rule_fidelity": [
+      0.91111,
+      0.92444,
+      0.94222
+     ],
+     "rule_infidelity": [
+      0.23111,
+      0.37778,
+      0.38222
+     ],
+     "rule_sparsity": [
+      0.33023,
+      0.38109,
+      0.3934
+     ],
      "class_selectivity": [
       0.46568,
       0.49418,
@@ -3516,6 +6456,36 @@
     },
     "hits_hub_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.61,
+      0.67,
+      0.58
+     ],
+     "edge_fidelity_minus": [
+      0.67,
+      0.73,
+      0.81
+     ],
+     "rule_tree_accuracy": [
+      0.76444,
+      0.70222,
+      0.74667
+     ],
+     "rule_fidelity": [
+      0.93778,
+      0.92889,
+      0.94222
+     ],
+     "rule_infidelity": [
+      0.24889,
+      0.33333,
+      0.35111
+     ],
+     "rule_sparsity": [
+      0.34021,
+      0.36362,
+      0.35703
+     ],
      "class_selectivity": [
       0.46702,
       0.49322,
@@ -3544,6 +6514,36 @@
     },
     "bridge_weighted": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.57,
+      0.68,
+      0.69
+     ],
+     "edge_fidelity_minus": [
+      0.63,
+      0.71,
+      0.84
+     ],
+     "rule_tree_accuracy": [
+      0.74667,
+      0.76,
+      0.78222
+     ],
+     "rule_fidelity": [
+      0.96444,
+      0.96889,
+      0.93778
+     ],
+     "rule_infidelity": [
+      0.26667,
+      0.31556,
+      0.31111
+     ],
+     "rule_sparsity": [
+      0.34242,
+      0.38095,
+      0.35142
+     ],
      "class_selectivity": [
       0.48515,
       0.47355,
@@ -3572,6 +6572,36 @@
     },
     "degree_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.57,
+      0.66,
+      0.73
+     ],
+     "edge_fidelity_minus": [
+      0.7,
+      0.7,
+      0.81
+     ],
+     "rule_tree_accuracy": [
+      0.73333,
+      0.76,
+      0.76
+     ],
+     "rule_fidelity": [
+      0.93778,
+      0.95556,
+      0.94667
+     ],
+     "rule_infidelity": [
+      0.30222,
+      0.36,
+      0.36889
+     ],
+     "rule_sparsity": [
+      0.36878,
+      0.34545,
+      0.35141
+     ],
      "class_selectivity": [
       0.47573,
       0.49282,
@@ -3600,6 +6630,36 @@
     },
     "max": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.61,
+      0.61,
+      0.66
+     ],
+     "edge_fidelity_minus": [
+      0.63,
+      0.68,
+      0.75
+     ],
+     "rule_tree_accuracy": [
+      0.81333,
+      0.71111,
+      0.74667
+     ],
+     "rule_fidelity": [
+      0.93778,
+      0.94667,
+      0.95111
+     ],
+     "rule_infidelity": [
+      0.26667,
+      0.33333,
+      0.33778
+     ],
+     "rule_sparsity": [
+      0.34649,
+      0.34256,
+      0.38295
+     ],
      "class_selectivity": [
       0.44443,
       0.47706,
@@ -3628,6 +6688,36 @@
     },
     "betweenness_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.59,
+      0.66,
+      0.59
+     ],
+     "edge_fidelity_minus": [
+      0.63,
+      0.7,
+      0.79
+     ],
+     "rule_tree_accuracy": [
+      0.70667,
+      0.66667,
+      0.72
+     ],
+     "rule_fidelity": [
+      0.92,
+      0.94222,
+      0.94667
+     ],
+     "rule_infidelity": [
+      0.29333,
+      0.41333,
+      0.29333
+     ],
+     "rule_sparsity": [
+      0.37228,
+      0.35627,
+      0.36781
+     ],
      "class_selectivity": [
       0.45718,
       0.46428,
@@ -3656,6 +6746,36 @@
     },
     "load_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.59,
+      0.66,
+      0.59
+     ],
+     "edge_fidelity_minus": [
+      0.63,
+      0.7,
+      0.79
+     ],
+     "rule_tree_accuracy": [
+      0.70667,
+      0.66667,
+      0.72
+     ],
+     "rule_fidelity": [
+      0.92,
+      0.94222,
+      0.94667
+     ],
+     "rule_infidelity": [
+      0.29333,
+      0.41333,
+      0.29333
+     ],
+     "rule_sparsity": [
+      0.37228,
+      0.35627,
+      0.36781
+     ],
      "class_selectivity": [
       0.45718,
       0.46428,
@@ -3684,6 +6804,36 @@
     },
     "closeness_weighted": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.64,
+      0.65,
+      0.64
+     ],
+     "edge_fidelity_minus": [
+      0.69,
+      0.72,
+      0.75
+     ],
+     "rule_tree_accuracy": [
+      0.74222,
+      0.71111,
+      0.76444
+     ],
+     "rule_fidelity": [
+      0.93333,
+      0.94667,
+      0.94667
+     ],
+     "rule_infidelity": [
+      0.24889,
+      0.36,
+      0.38222
+     ],
+     "rule_sparsity": [
+      0.34462,
+      0.35421,
+      0.38477
+     ],
      "class_selectivity": [
       0.47165,
       0.47848,
@@ -3712,6 +6862,36 @@
     },
     "harmonic_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.56,
+      0.64,
+      0.66
+     ],
+     "edge_fidelity_minus": [
+      0.68,
+      0.74,
+      0.81
+     ],
+     "rule_tree_accuracy": [
+      0.75111,
+      0.70222,
+      0.72889
+     ],
+     "rule_fidelity": [
+      0.95111,
+      0.93778,
+      0.96
+     ],
+     "rule_infidelity": [
+      0.2,
+      0.33778,
+      0.32
+     ],
+     "rule_sparsity": [
+      0.33097,
+      0.32213,
+      0.34771
+     ],
      "class_selectivity": [
       0.4722,
       0.46559,
@@ -3740,6 +6920,36 @@
     },
     "degree_weighted_sum": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.57,
+      0.71,
+      0.71
+     ],
+     "edge_fidelity_minus": [
+      0.68,
+      0.74,
+      0.79
+     ],
+     "rule_tree_accuracy": [
+      0.77778,
+      0.74222,
+      0.71556
+     ],
+     "rule_fidelity": [
+      0.94222,
+      0.97333,
+      0.93778
+     ],
+     "rule_infidelity": [
+      0.24444,
+      0.31556,
+      0.32889
+     ],
+     "rule_sparsity": [
+      0.33502,
+      0.34968,
+      0.34618
+     ],
      "class_selectivity": [
       0.51705,
       0.41825,
@@ -3837,7 +7047,7 @@
      0.65
     ],
     "rule_tree_accuracy": [
-     0.71111,
+     0.69778,
      0.64889,
      0.71111
     ],
@@ -3847,12 +7057,12 @@
      0.92
     ],
     "rule_infidelity": [
-     0.22222,
+     0.22667,
      0.31111,
      0.27111
     ],
     "rule_sparsity": [
-     0.29729,
+     0.29983,
      0.33858,
      0.33659
     ],
@@ -3942,6 +7152,36 @@
    },
    "sparsity_sum": {
     "gamma": 1.0,
+    "edge_fidelity_plus": [
+     0.58,
+     0.65,
+     0.6
+    ],
+    "edge_fidelity_minus": [
+     0.68,
+     0.72,
+     0.74
+    ],
+    "rule_tree_accuracy": [
+     0.72,
+     0.71556,
+     0.71111
+    ],
+    "rule_fidelity": [
+     0.93333,
+     0.95111,
+     0.96
+    ],
+    "rule_infidelity": [
+     0.26667,
+     0.31556,
+     0.36444
+    ],
+    "rule_sparsity": [
+     0.32902,
+     0.3508,
+     0.36722
+    ],
     "class_selectivity": [
      0.47101,
      0.43432,
@@ -3973,6 +7213,36 @@
    "signatures": {
     "skewness": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.6,
+      0.65,
+      0.57
+     ],
+     "edge_fidelity_minus": [
+      0.81,
+      0.8,
+      0.69
+     ],
+     "rule_tree_accuracy": [
+      0.58667,
+      0.57333,
+      0.64889
+     ],
+     "rule_fidelity": [
+      0.94667,
+      0.91556,
+      0.94667
+     ],
+     "rule_infidelity": [
+      0.35111,
+      0.38667,
+      0.36444
+     ],
+     "rule_sparsity": [
+      0.3266,
+      0.3452,
+      0.33806
+     ],
      "class_selectivity": [
       0.25042,
       0.27532,
@@ -4001,6 +7271,36 @@
     },
     "getis_ord": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.48,
+      0.68,
+      0.54
+     ],
+     "edge_fidelity_minus": [
+      0.68,
+      0.81,
+      0.74
+     ],
+     "rule_tree_accuracy": [
+      0.52889,
+      0.62222,
+      0.61778
+     ],
+     "rule_fidelity": [
+      0.82222,
+      0.95556,
+      0.89778
+     ],
+     "rule_infidelity": [
+      0.13778,
+      0.35111,
+      0.26222
+     ],
+     "rule_sparsity": [
+      0.2948,
+      0.30361,
+      0.31155
+     ],
      "class_selectivity": [
       0.1956,
       0.28014,
@@ -4029,6 +7329,36 @@
     },
     "kurtosis": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.51,
+      0.61,
+      0.59
+     ],
+     "edge_fidelity_minus": [
+      0.79,
+      0.8,
+      0.81
+     ],
+     "rule_tree_accuracy": [
+      0.62222,
+      0.63556,
+      0.66667
+     ],
+     "rule_fidelity": [
+      0.92889,
+      0.92444,
+      0.96
+     ],
+     "rule_infidelity": [
+      0.22667,
+      0.40889,
+      0.35111
+     ],
+     "rule_sparsity": [
+      0.30916,
+      0.34347,
+      0.30982
+     ],
      "class_selectivity": [
       0.27285,
       0.25538,
@@ -4057,6 +7387,36 @@
     },
     "geary": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.53,
+      0.63,
+      0.49
+     ],
+     "edge_fidelity_minus": [
+      0.77,
+      0.79,
+      0.7
+     ],
+     "rule_tree_accuracy": [
+      0.6,
+      0.61333,
+      0.6
+     ],
+     "rule_fidelity": [
+      0.93778,
+      0.96,
+      0.92444
+     ],
+     "rule_infidelity": [
+      0.27556,
+      0.39556,
+      0.34222
+     ],
+     "rule_sparsity": [
+      0.29818,
+      0.31808,
+      0.34386
+     ],
      "class_selectivity": [
       0.22807,
       0.27303,
@@ -4085,6 +7445,36 @@
     },
     "laplacian_score": {
      "round": 2,
+     "edge_fidelity_plus": [
+      0.64,
+      0.62,
+      0.66
+     ],
+     "edge_fidelity_minus": [
+      0.85,
+      0.83,
+      0.78
+     ],
+     "rule_tree_accuracy": [
+      0.59556,
+      0.62667,
+      0.63111
+     ],
+     "rule_fidelity": [
+      0.96889,
+      0.93333,
+      0.93778
+     ],
+     "rule_infidelity": [
+      0.32889,
+      0.35556,
+      0.33778
+     ],
+     "rule_sparsity": [
+      0.31382,
+      0.35205,
+      0.35413
+     ],
      "class_selectivity": [
       0.25763,
       0.28366,
@@ -4113,6 +7503,36 @@
     },
     "scattering1_j1_q2": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.56,
+      0.64,
+      0.55
+     ],
+     "edge_fidelity_minus": [
+      0.81,
+      0.81,
+      0.74
+     ],
+     "rule_tree_accuracy": [
+      0.60889,
+      0.59556,
+      0.66667
+     ],
+     "rule_fidelity": [
+      0.94222,
+      0.92,
+      0.91111
+     ],
+     "rule_infidelity": [
+      0.23556,
+      0.39556,
+      0.35556
+     ],
+     "rule_sparsity": [
+      0.28597,
+      0.35726,
+      0.34573
+     ],
      "class_selectivity": [
       0.27506,
       0.30409,
@@ -4141,6 +7561,36 @@
     },
     "graph_shift_quadratic": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.61,
+      0.66,
+      0.59
+     ],
+     "edge_fidelity_minus": [
+      0.82,
+      0.8,
+      0.74
+     ],
+     "rule_tree_accuracy": [
+      0.65778,
+      0.66222,
+      0.62667
+     ],
+     "rule_fidelity": [
+      0.95111,
+      0.90222,
+      0.91556
+     ],
+     "rule_infidelity": [
+      0.32444,
+      0.39111,
+      0.31556
+     ],
+     "rule_sparsity": [
+      0.33126,
+      0.34692,
+      0.34104
+     ],
      "class_selectivity": [
       0.28669,
       0.2877,
@@ -4169,6 +7619,36 @@
     },
     "moran": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.57,
+      0.63,
+      0.57
+     ],
+     "edge_fidelity_minus": [
+      0.79,
+      0.8,
+      0.8
+     ],
+     "rule_tree_accuracy": [
+      0.63111,
+      0.60889,
+      0.59111
+     ],
+     "rule_fidelity": [
+      0.93778,
+      0.93778,
+      0.92
+     ],
+     "rule_infidelity": [
+      0.32444,
+      0.32889,
+      0.31111
+     ],
+     "rule_sparsity": [
+      0.32858,
+      0.32154,
+      0.31659
+     ],
      "class_selectivity": [
       0.2773,
       0.25977,
@@ -4197,6 +7677,36 @@
     },
     "scattering2_j1_j2_q2": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.57,
+      0.59,
+      0.53
+     ],
+     "edge_fidelity_minus": [
+      0.73,
+      0.83,
+      0.8
+     ],
+     "rule_tree_accuracy": [
+      0.56,
+      0.62222,
+      0.66222
+     ],
+     "rule_fidelity": [
+      0.94222,
+      0.95111,
+      0.92
+     ],
+     "rule_infidelity": [
+      0.33333,
+      0.33333,
+      0.24889
+     ],
+     "rule_sparsity": [
+      0.31596,
+      0.30818,
+      0.28854
+     ],
      "class_selectivity": [
       0.26733,
       0.27805,
@@ -4225,6 +7735,36 @@
     },
     "raw_dirichlet": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.67,
+      0.58,
+      0.62
+     ],
+     "edge_fidelity_minus": [
+      0.83,
+      0.82,
+      0.83
+     ],
+     "rule_tree_accuracy": [
+      0.68889,
+      0.66667,
+      0.62667
+     ],
+     "rule_fidelity": [
+      0.95556,
+      0.94667,
+      0.93778
+     ],
+     "rule_infidelity": [
+      0.33778,
+      0.32444,
+      0.31556
+     ],
+     "rule_sparsity": [
+      0.30307,
+      0.30205,
+      0.3162
+     ],
      "class_selectivity": [
       0.30171,
       0.32543,
@@ -4253,6 +7793,36 @@
     },
     "feature_assortativity": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.57,
+      0.63,
+      0.56
+     ],
+     "edge_fidelity_minus": [
+      0.83,
+      0.8,
+      0.7
+     ],
+     "rule_tree_accuracy": [
+      0.60889,
+      0.61333,
+      0.64
+     ],
+     "rule_fidelity": [
+      0.97333,
+      0.92889,
+      0.96
+     ],
+     "rule_infidelity": [
+      0.32,
+      0.33778,
+      0.38667
+     ],
+     "rule_sparsity": [
+      0.3241,
+      0.30667,
+      0.35167
+     ],
      "class_selectivity": [
       0.26805,
       0.27437,
@@ -4281,6 +7851,36 @@
     },
     "min": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.61,
+      0.61,
+      0.59
+     ],
+     "edge_fidelity_minus": [
+      0.83,
+      0.75,
+      0.74
+     ],
+     "rule_tree_accuracy": [
+      0.64,
+      0.64,
+      0.62222
+     ],
+     "rule_fidelity": [
+      0.94667,
+      0.89778,
+      0.93778
+     ],
+     "rule_infidelity": [
+      0.36889,
+      0.37333,
+      0.41333
+     ],
+     "rule_sparsity": [
+      0.31322,
+      0.33306,
+      0.36369
+     ],
      "class_selectivity": [
       0.35676,
       0.3219,
@@ -4309,6 +7909,36 @@
     },
     "graph_shift_tv": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.68,
+      0.56,
+      0.63
+     ],
+     "edge_fidelity_minus": [
+      0.82,
+      0.79,
+      0.8
+     ],
+     "rule_tree_accuracy": [
+      0.65778,
+      0.70222,
+      0.64889
+     ],
+     "rule_fidelity": [
+      0.97778,
+      0.91556,
+      0.93778
+     ],
+     "rule_infidelity": [
+      0.32,
+      0.28,
+      0.33333
+     ],
+     "rule_sparsity": [
+      0.3395,
+      0.31961,
+      0.31484
+     ],
      "class_selectivity": [
       0.42035,
       0.37138,
@@ -4337,6 +7967,36 @@
     },
     "tv": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.6,
+      0.67,
+      0.58
+     ],
+     "edge_fidelity_minus": [
+      0.84,
+      0.81,
+      0.85
+     ],
+     "rule_tree_accuracy": [
+      0.64,
+      0.64444,
+      0.66222
+     ],
+     "rule_fidelity": [
+      0.96889,
+      0.94222,
+      0.93778
+     ],
+     "rule_infidelity": [
+      0.32,
+      0.37778,
+      0.34222
+     ],
+     "rule_sparsity": [
+      0.32838,
+      0.31076,
+      0.31922
+     ],
      "class_selectivity": [
       0.39181,
       0.37088,
@@ -4365,6 +8025,36 @@
     },
     "std": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.6,
+      0.63,
+      0.6
+     ],
+     "edge_fidelity_minus": [
+      0.84,
+      0.79,
+      0.76
+     ],
+     "rule_tree_accuracy": [
+      0.69333,
+      0.65333,
+      0.60889
+     ],
+     "rule_fidelity": [
+      0.96889,
+      0.94222,
+      0.92889
+     ],
+     "rule_infidelity": [
+      0.24889,
+      0.28444,
+      0.34667
+     ],
+     "rule_sparsity": [
+      0.30542,
+      0.26391,
+      0.35387
+     ],
      "class_selectivity": [
       0.35436,
       0.38923,
@@ -4393,6 +8083,36 @@
     },
     "betweenness_weighted": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.68,
+      0.63,
+      0.58
+     ],
+     "edge_fidelity_minus": [
+      0.81,
+      0.82,
+      0.79
+     ],
+     "rule_tree_accuracy": [
+      0.66222,
+      0.60444,
+      0.64
+     ],
+     "rule_fidelity": [
+      0.96889,
+      0.89778,
+      0.95111
+     ],
+     "rule_infidelity": [
+      0.34667,
+      0.38222,
+      0.36889
+     ],
+     "rule_sparsity": [
+      0.31759,
+      0.34128,
+      0.3251
+     ],
      "class_selectivity": [
       0.35961,
       0.38102,
@@ -4421,6 +8141,36 @@
     },
     "load_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.67,
+      0.61,
+      0.58
+     ],
+     "edge_fidelity_minus": [
+      0.8,
+      0.75,
+      0.74
+     ],
+     "rule_tree_accuracy": [
+      0.65778,
+      0.64444,
+      0.65778
+     ],
+     "rule_fidelity": [
+      0.95556,
+      0.95111,
+      0.93333
+     ],
+     "rule_infidelity": [
+      0.30667,
+      0.34667,
+      0.28889
+     ],
+     "rule_sparsity": [
+      0.31831,
+      0.32641,
+      0.31574
+     ],
      "class_selectivity": [
       0.40019,
       0.38645,
@@ -4449,6 +8199,36 @@
     },
     "degree_weighted_sum": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.65,
+      0.66,
+      0.63
+     ],
+     "edge_fidelity_minus": [
+      0.83,
+      0.8,
+      0.74
+     ],
+     "rule_tree_accuracy": [
+      0.60444,
+      0.65778,
+      0.60889
+     ],
+     "rule_fidelity": [
+      0.94667,
+      0.94667,
+      0.96444
+     ],
+     "rule_infidelity": [
+      0.32444,
+      0.28889,
+      0.35111
+     ],
+     "rule_sparsity": [
+      0.3033,
+      0.29407,
+      0.30948
+     ],
      "class_selectivity": [
       0.41492,
       0.40495,
@@ -4477,6 +8257,36 @@
     },
     "pagerank_weighted": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.65,
+      0.61,
+      0.58
+     ],
+     "edge_fidelity_minus": [
+      0.82,
+      0.73,
+      0.76
+     ],
+     "rule_tree_accuracy": [
+      0.73333,
+      0.63111,
+      0.69778
+     ],
+     "rule_fidelity": [
+      0.92444,
+      0.94667,
+      0.92
+     ],
+     "rule_infidelity": [
+      0.29333,
+      0.35556,
+      0.36889
+     ],
+     "rule_sparsity": [
+      0.3103,
+      0.34628,
+      0.33914
+     ],
      "class_selectivity": [
       0.39876,
       0.39329,
@@ -4563,6 +8373,36 @@
     },
     "max": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.62,
+      0.62,
+      0.59
+     ],
+     "edge_fidelity_minus": [
+      0.81,
+      0.83,
+      0.84
+     ],
+     "rule_tree_accuracy": [
+      0.68889,
+      0.67556,
+      0.63556
+     ],
+     "rule_fidelity": [
+      0.95556,
+      0.96,
+      0.98667
+     ],
+     "rule_infidelity": [
+      0.26667,
+      0.33778,
+      0.27556
+     ],
+     "rule_sparsity": [
+      0.29443,
+      0.2904,
+      0.24888
+     ],
      "class_selectivity": [
       0.39287,
       0.45524,
@@ -4591,6 +8431,36 @@
     },
     "hits_hub_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.65,
+      0.57,
+      0.56
+     ],
+     "edge_fidelity_minus": [
+      0.83,
+      0.79,
+      0.81
+     ],
+     "rule_tree_accuracy": [
+      0.65333,
+      0.66222,
+      0.72
+     ],
+     "rule_fidelity": [
+      0.96889,
+      0.93333,
+      0.93333
+     ],
+     "rule_infidelity": [
+      0.29778,
+      0.34222,
+      0.23111
+     ],
+     "rule_sparsity": [
+      0.28396,
+      0.32995,
+      0.29381
+     ],
      "class_selectivity": [
       0.43135,
       0.45382,
@@ -4677,6 +8547,36 @@
     },
     "hits_authority_weighted": {
      "round": 8,
+     "edge_fidelity_plus": [
+      0.71,
+      0.63,
+      0.51
+     ],
+     "edge_fidelity_minus": [
+      0.82,
+      0.74,
+      0.79
+     ],
+     "rule_tree_accuracy": [
+      0.67556,
+      0.68,
+      0.67556
+     ],
+     "rule_fidelity": [
+      0.94222,
+      0.94222,
+      0.92444
+     ],
+     "rule_infidelity": [
+      0.32444,
+      0.29778,
+      0.27556
+     ],
+     "rule_sparsity": [
+      0.30118,
+      0.32383,
+      0.28428
+     ],
      "class_selectivity": [
       0.4257,
       0.42332,
@@ -4705,6 +8605,36 @@
     },
     "closeness_weighted": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.64,
+      0.59,
+      0.64
+     ],
+     "edge_fidelity_minus": [
+      0.83,
+      0.76,
+      0.84
+     ],
+     "rule_tree_accuracy": [
+      0.67111,
+      0.64444,
+      0.67556
+     ],
+     "rule_fidelity": [
+      0.96889,
+      0.93778,
+      0.94667
+     ],
+     "rule_infidelity": [
+      0.23556,
+      0.32889,
+      0.30222
+     ],
+     "rule_sparsity": [
+      0.27772,
+      0.31824,
+      0.27141
+     ],
      "class_selectivity": [
       0.44595,
       0.41884,
@@ -4733,6 +8663,36 @@
     },
     "degree_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.65,
+      0.59,
+      0.71
+     ],
+     "edge_fidelity_minus": [
+      0.84,
+      0.78,
+      0.86
+     ],
+     "rule_tree_accuracy": [
+      0.67556,
+      0.68,
+      0.64444
+     ],
+     "rule_fidelity": [
+      0.97333,
+      0.95556,
+      0.97333
+     ],
+     "rule_infidelity": [
+      0.27556,
+      0.27111,
+      0.29333
+     ],
+     "rule_sparsity": [
+      0.25552,
+      0.2843,
+      0.27978
+     ],
      "class_selectivity": [
       0.44432,
       0.4096,
@@ -4761,6 +8721,36 @@
     },
     "harmonic_weighted": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.69,
+      0.62,
+      0.59
+     ],
+     "edge_fidelity_minus": [
+      0.75,
+      0.81,
+      0.81
+     ],
+     "rule_tree_accuracy": [
+      0.66667,
+      0.65778,
+      0.68889
+     ],
+     "rule_fidelity": [
+      0.94222,
+      0.97333,
+      0.95556
+     ],
+     "rule_infidelity": [
+      0.29333,
+      0.32889,
+      0.25778
+     ],
+     "rule_sparsity": [
+      0.32469,
+      0.2795,
+      0.28295
+     ],
      "class_selectivity": [
       0.39902,
       0.42577,
@@ -4789,6 +8779,36 @@
     },
     "bridge_weighted": {
      "round": 7,
+     "edge_fidelity_plus": [
+      0.61,
+      0.69,
+      0.65
+     ],
+     "edge_fidelity_minus": [
+      0.87,
+      0.82,
+      0.83
+     ],
+     "rule_tree_accuracy": [
+      0.68444,
+      0.63556,
+      0.64
+     ],
+     "rule_fidelity": [
+      0.95111,
+      0.92889,
+      0.96
+     ],
+     "rule_infidelity": [
+      0.25778,
+      0.35556,
+      0.24889
+     ],
+     "rule_sparsity": [
+      0.26774,
+      0.31244,
+      0.24816
+     ],
      "class_selectivity": [
       0.38252,
       0.42133,
@@ -4828,7 +8848,7 @@
      0.72
     ],
     "rule_tree_accuracy": [
-     0.65778,
+     0.65333,
      0.61778,
      0.64889
     ],
@@ -4933,6 +8953,36 @@
    },
    "sparsity_sum": {
     "gamma": 1.0,
+    "edge_fidelity_plus": [
+     0.71,
+     0.6,
+     0.59
+    ],
+    "edge_fidelity_minus": [
+     0.81,
+     0.82,
+     0.81
+    ],
+    "rule_tree_accuracy": [
+     0.61333,
+     0.68,
+     0.61778
+    ],
+    "rule_fidelity": [
+     0.96444,
+     0.95556,
+     0.93778
+    ],
+    "rule_infidelity": [
+     0.30667,
+     0.23556,
+     0.31556
+    ],
+    "rule_sparsity": [
+     0.31383,
+     0.28903,
+     0.30568
+    ],
     "class_selectivity": [
      0.42283,
      0.40288,
@@ -4964,6 +9014,36 @@
    "signatures": {
     "min": {
      "round": 4,
+     "edge_fidelity_plus": [
+      0.09091,
+      0.0,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.18182,
+      0.0,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.95455,
+      0.90909,
+      1.0
+     ],
+     "rule_fidelity": [
+      0.86364,
+      0.81818,
+      0.90909
+     ],
+     "rule_infidelity": [
+      0.04545,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.2785,
+      0.28068,
+      0.16172
+     ],
      "class_selectivity": [
       0.59655,
       0.60417,
@@ -4992,6 +9072,36 @@
     },
     "geary": {
      "round": 4,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.09091,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.18182,
+      0.04545,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      1.0,
+      0.86364,
+      0.77273
+     ],
+     "rule_fidelity": [
+      0.95455,
+      0.90909,
+      0.95455
+     ],
+     "rule_infidelity": [
+      0.04545,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.14912,
+      0.15949,
+      0.16093
+     ],
      "class_selectivity": [
       0.58166,
       0.60014,
@@ -5020,6 +9130,36 @@
     },
     "laplacian_score": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.0,
+      0.09091,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.18182,
+      0.09091,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.90909,
+      0.95455
+     ],
+     "rule_fidelity": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.04545,
+      0.04545,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.29493,
+      0.19407,
+      0.19347
+     ],
      "class_selectivity": [
       0.57936,
       0.60688,
@@ -5048,6 +9188,36 @@
     },
     "kurtosis": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.0,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.09091,
+      0.18182,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.95455,
+      1.0,
+      1.0
+     ],
+     "rule_fidelity": [
+      0.90909,
+      0.90909,
+      0.90909
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.18029,
+      0.25203,
+      0.12685
+     ],
      "class_selectivity": [
       0.5861,
       0.59324,
@@ -5076,6 +9246,36 @@
     },
     "raw_dirichlet": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.0,
+      0.04545,
+      0.04545
+     ],
+     "edge_fidelity_minus": [
+      0.04545,
+      0.27273,
+      0.04545
+     ],
+     "rule_tree_accuracy": [
+      0.95455,
+      0.95455,
+      1.0
+     ],
+     "rule_fidelity": [
+      1.0,
+      0.86364,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.22839,
+      0.19232,
+      0.1346
+     ],
      "class_selectivity": [
       0.56146,
       0.56861,
@@ -5104,6 +9304,36 @@
     },
     "load_weighted": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.13636,
+      0.13636,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.86364,
+      0.90909,
+      0.95455
+     ],
+     "rule_fidelity": [
+      0.95455,
+      0.95455,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.04545,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.2372,
+      0.19158,
+      0.17219
+     ],
      "class_selectivity": [
       0.66369,
       0.68084,
@@ -5132,6 +9362,36 @@
     },
     "betweenness_weighted": {
      "round": 2,
+     "edge_fidelity_plus": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.13636,
+      0.13636,
+      0.09091
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.95455,
+      0.95455
+     ],
+     "rule_fidelity": [
+      0.95455,
+      1.0,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.19139,
+      0.20277,
+      0.14433
+     ],
      "class_selectivity": [
       0.6999,
       0.70555,
@@ -5160,6 +9420,36 @@
     },
     "getis_ord": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.09091,
+      0.04545,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.13636,
+      0.04545,
+      0.04545
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.86364,
+      1.0
+     ],
+     "rule_fidelity": [
+      0.90909,
+      1.0,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.09091,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.24873,
+      0.22667,
+      0.15145
+     ],
      "class_selectivity": [
       0.61654,
       0.64796,
@@ -5188,6 +9478,36 @@
     },
     "graph_shift_quadratic": {
      "round": 2,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.0,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.04545,
+      0.18182,
+      0.04545
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.90909,
+      1.0
+     ],
+     "rule_fidelity": [
+      1.0,
+      1.0,
+      0.95455
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.22078,
+      0.24228,
+      0.1762
+     ],
      "class_selectivity": [
       0.66889,
       0.67519,
@@ -5216,6 +9536,36 @@
     },
     "scattering1_j1_q2": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.0,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.09091,
+      0.18182,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.90909,
+      1.0
+     ],
+     "rule_fidelity": [
+      1.0,
+      1.0,
+      0.95455
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.04545,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.23549,
+      0.22697,
+      0.12378
+     ],
      "class_selectivity": [
       0.73369,
       0.71223,
@@ -5244,6 +9594,36 @@
     },
     "scattering2_j1_j2_q2": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.0,
+      0.04545,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.13636,
+      0.04545,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.95455,
+      1.0,
+      0.95455
+     ],
+     "rule_fidelity": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.23297,
+      0.20674,
+      0.17693
+     ],
      "class_selectivity": [
       0.74647,
       0.7307,
@@ -5272,6 +9652,36 @@
     },
     "hits_hub_weighted": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.09091,
+      0.09091,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.18182,
+      0.09091,
+      0.04545
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.95455,
+      1.0
+     ],
+     "rule_fidelity": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.04545,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.16435,
+      0.16881,
+      0.14098
+     ],
      "class_selectivity": [
       0.84331,
       0.85183,
@@ -5300,6 +9710,36 @@
     },
     "hits_authority_weighted": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.09091,
+      0.09091,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.18182,
+      0.09091,
+      0.04545
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.95455,
+      1.0
+     ],
+     "rule_fidelity": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.04545,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.16435,
+      0.16881,
+      0.14098
+     ],
      "class_selectivity": [
       0.84331,
       0.85183,
@@ -5328,6 +9768,36 @@
     },
     "pagerank_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.09091,
+      0.04545
+     ],
+     "edge_fidelity_minus": [
+      0.0,
+      0.13636,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rule_fidelity": [
+      1.0,
+      0.90909,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.1903,
+      0.21946,
+      0.13098
+     ],
      "class_selectivity": [
       0.8653,
       0.8486,
@@ -5356,6 +9826,36 @@
     },
     "std": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.0,
+      0.04545,
+      0.04545
+     ],
+     "edge_fidelity_minus": [
+      0.0,
+      0.04545,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      1.0,
+      1.0
+     ],
+     "rule_fidelity": [
+      1.0,
+      0.86364,
+      0.90909
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.23556,
+      0.24757,
+      0.10489
+     ],
      "class_selectivity": [
       0.81774,
       0.7991,
@@ -5442,6 +9942,36 @@
     },
     "max": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.0,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.04545,
+      0.18182,
+      0.04545
+     ],
+     "rule_tree_accuracy": [
+      0.95455,
+      0.95455,
+      1.0
+     ],
+     "rule_fidelity": [
+      0.86364,
+      1.0,
+      0.86364
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.19006,
+      0.2676,
+      0.16865
+     ],
      "class_selectivity": [
       0.81714,
       0.79708,
@@ -5470,6 +10000,36 @@
     },
     "degree_weighted": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.04545,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.13636,
+      0.09091,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.95455,
+      1.0,
+      1.0
+     ],
+     "rule_fidelity": [
+      0.86364,
+      1.0,
+      0.95455
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.04545,
+      0.04545
+     ],
+     "rule_sparsity": [
+      0.21938,
+      0.2254,
+      0.14422
+     ],
      "class_selectivity": [
       0.63643,
       0.60131,
@@ -5498,6 +10058,36 @@
     },
     "tv": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.09091,
+      0.18182,
+      0.04545
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      1.0,
+      0.95455
+     ],
+     "rule_fidelity": [
+      1.0,
+      0.90909,
+      0.86364
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.18696,
+      0.12713,
+      0.06886
+     ],
      "class_selectivity": [
       0.6423,
       0.5433,
@@ -5526,6 +10116,36 @@
     },
     "graph_shift_tv": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.0,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.0,
+      0.04545,
+      0.04545
+     ],
+     "rule_tree_accuracy": [
+      0.95455,
+      0.95455,
+      1.0
+     ],
+     "rule_fidelity": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.20133,
+      0.11296,
+      0.12483
+     ],
      "class_selectivity": [
       0.72207,
       0.6888,
@@ -5554,6 +10174,36 @@
     },
     "skewness": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.04545,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.18182,
+      0.09091,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.95455,
+      0.95455,
+      1.0
+     ],
+     "rule_fidelity": [
+      0.86364,
+      0.90909,
+      0.95455
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.04545,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.17653,
+      0.27062,
+      0.19296
+     ],
      "class_selectivity": [
       0.60629,
       0.57775,
@@ -5582,6 +10232,36 @@
     },
     "bridge_weighted": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.04545,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.13636,
+      0.09091,
+      0.04545
+     ],
+     "rule_tree_accuracy": [
+      0.86364,
+      0.95455,
+      0.90909
+     ],
+     "rule_fidelity": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.21992,
+      0.21437,
+      0.17908
+     ],
      "class_selectivity": [
       0.6586,
       0.67416,
@@ -5610,6 +10290,36 @@
     },
     "closeness_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.0,
+      0.04545
+     ],
+     "edge_fidelity_minus": [
+      0.09091,
+      0.04545,
+      0.13636
+     ],
+     "rule_tree_accuracy": [
+      0.95455,
+      0.95455,
+      1.0
+     ],
+     "rule_fidelity": [
+      0.86364,
+      0.95455,
+      0.86364
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.11068,
+      0.13416,
+      0.13839
+     ],
      "class_selectivity": [
       0.73353,
       0.73846,
@@ -5638,6 +10348,36 @@
     },
     "harmonic_weighted": {
      "round": 2,
+     "edge_fidelity_plus": [
+      0.04545,
+      0.0,
+      0.0
+     ],
+     "edge_fidelity_minus": [
+      0.04545,
+      0.04545,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      1.0,
+      1.0
+     ],
+     "rule_fidelity": [
+      0.86364,
+      0.81818,
+      0.95455
+     ],
+     "rule_infidelity": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.28579,
+      0.10123,
+      0.14076
+     ],
      "class_selectivity": [
       0.55786,
       0.59327,
@@ -5666,6 +10406,36 @@
     },
     "moran": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.0,
+      0.09091,
+      0.04545
+     ],
+     "edge_fidelity_minus": [
+      0.22727,
+      0.18182,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.95455,
+      0.86364
+     ],
+     "rule_fidelity": [
+      0.81818,
+      0.77273,
+      0.90909
+     ],
+     "rule_infidelity": [
+      0.09091,
+      0.22727,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.26122,
+      0.28671,
+      0.1308
+     ],
      "class_selectivity": [
       0.58554,
       0.60237,
@@ -5694,6 +10464,36 @@
     },
     "feature_assortativity": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.13636,
+      0.13636,
+      0.04545
+     ],
+     "edge_fidelity_minus": [
+      0.22727,
+      0.31818,
+      0.0
+     ],
+     "rule_tree_accuracy": [
+      0.95455,
+      1.0,
+      0.90909
+     ],
+     "rule_fidelity": [
+      0.90909,
+      0.81818,
+      0.81818
+     ],
+     "rule_infidelity": [
+      0.13636,
+      0.22727,
+      0.0
+     ],
+     "rule_sparsity": [
+      0.29406,
+      0.24587,
+      0.13581
+     ],
      "class_selectivity": [
       0.60107,
       0.60757,
@@ -5896,6 +10696,36 @@
    },
    "sparsity_sum": {
     "gamma": 0.5,
+    "edge_fidelity_plus": [
+     0.04545,
+     0.09091,
+     0.0
+    ],
+    "edge_fidelity_minus": [
+     0.09091,
+     0.09091,
+     0.0
+    ],
+    "rule_tree_accuracy": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rule_fidelity": [
+     0.90909,
+     1.0,
+     0.95455
+    ],
+    "rule_infidelity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rule_sparsity": [
+     0.13668,
+     0.13224,
+     0.14203
+    ],
     "class_selectivity": [
      0.58678,
      0.54713,
@@ -5927,6 +10757,36 @@
    "signatures": {
     "min": {
      "round": 4,
+     "edge_fidelity_plus": [
+      0.18182,
+      0.03636,
+      0.09091
+     ],
+     "edge_fidelity_minus": [
+      0.12727,
+      0.12727,
+      0.12727
+     ],
+     "rule_tree_accuracy": [
+      0.81818,
+      0.90909,
+      0.89091
+     ],
+     "rule_fidelity": [
+      0.98182,
+      0.98182,
+      0.98182
+     ],
+     "rule_infidelity": [
+      0.09091,
+      0.0,
+      0.05455
+     ],
+     "rule_sparsity": [
+      0.37742,
+      0.33493,
+      0.38325
+     ],
      "class_selectivity": [
       0.55282,
       0.56532,
@@ -5955,6 +10815,36 @@
     },
     "kurtosis": {
      "round": 4,
+     "edge_fidelity_plus": [
+      0.23636,
+      0.16364,
+      0.09091
+     ],
+     "edge_fidelity_minus": [
+      0.12727,
+      0.09091,
+      0.18182
+     ],
+     "rule_tree_accuracy": [
+      0.87273,
+      0.92727,
+      0.87273
+     ],
+     "rule_fidelity": [
+      0.98182,
+      0.98182,
+      0.98182
+     ],
+     "rule_infidelity": [
+      0.10909,
+      0.0,
+      0.07273
+     ],
+     "rule_sparsity": [
+      0.37426,
+      0.27735,
+      0.29882
+     ],
      "class_selectivity": [
       0.56072,
       0.57054,
@@ -5983,6 +10873,36 @@
     },
     "laplacian_score": {
      "round": 2,
+     "edge_fidelity_plus": [
+      0.23636,
+      0.05455,
+      0.10909
+     ],
+     "edge_fidelity_minus": [
+      0.18182,
+      0.10909,
+      0.12727
+     ],
+     "rule_tree_accuracy": [
+      0.81818,
+      0.96364,
+      0.90909
+     ],
+     "rule_fidelity": [
+      0.96364,
+      0.98182,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.07273,
+      0.03636,
+      0.05455
+     ],
+     "rule_sparsity": [
+      0.36147,
+      0.32568,
+      0.36205
+     ],
      "class_selectivity": [
       0.57043,
       0.58162,
@@ -6011,6 +10931,36 @@
     },
     "geary": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.07273,
+      0.03636,
+      0.07273
+     ],
+     "edge_fidelity_minus": [
+      0.18182,
+      0.07273,
+      0.18182
+     ],
+     "rule_tree_accuracy": [
+      0.89091,
+      0.92727,
+      0.89091
+     ],
+     "rule_fidelity": [
+      0.98182,
+      0.92727,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.10909,
+      0.01818,
+      0.09091
+     ],
+     "rule_sparsity": [
+      0.41801,
+      0.32599,
+      0.42136
+     ],
      "class_selectivity": [
       0.56321,
       0.58891,
@@ -6039,6 +10989,36 @@
     },
     "load_weighted": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.07273,
+      0.12727,
+      0.12727
+     ],
+     "edge_fidelity_minus": [
+      0.12727,
+      0.14545,
+      0.10909
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.94545,
+      0.89091
+     ],
+     "rule_fidelity": [
+      0.98182,
+      1.0,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.09091,
+      0.01818,
+      0.07273
+     ],
+     "rule_sparsity": [
+      0.35808,
+      0.27268,
+      0.31282
+     ],
      "class_selectivity": [
       0.60207,
       0.62018,
@@ -6067,6 +11047,36 @@
     },
     "betweenness_weighted": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.16364,
+      0.16364,
+      0.12727
+     ],
+     "edge_fidelity_minus": [
+      0.10909,
+      0.09091,
+      0.10909
+     ],
+     "rule_tree_accuracy": [
+      0.89091,
+      0.96364,
+      0.87273
+     ],
+     "rule_fidelity": [
+      0.98182,
+      0.98182,
+      0.98182
+     ],
+     "rule_infidelity": [
+      0.07273,
+      0.01818,
+      0.05455
+     ],
+     "rule_sparsity": [
+      0.33831,
+      0.26575,
+      0.36629
+     ],
      "class_selectivity": [
       0.60718,
       0.61661,
@@ -6095,6 +11105,36 @@
     },
     "getis_ord": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.07273,
+      0.01818,
+      0.05455
+     ],
+     "edge_fidelity_minus": [
+      0.27273,
+      0.27273,
+      0.29091
+     ],
+     "rule_tree_accuracy": [
+      0.92727,
+      0.94545,
+      0.90909
+     ],
+     "rule_fidelity": [
+      1.0,
+      0.96364,
+      0.94545
+     ],
+     "rule_infidelity": [
+      0.14545,
+      0.09091,
+      0.09091
+     ],
+     "rule_sparsity": [
+      0.33978,
+      0.23997,
+      0.35991
+     ],
      "class_selectivity": [
       0.60897,
       0.62946,
@@ -6123,6 +11163,36 @@
     },
     "scattering1_j1_q2": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.10909,
+      0.05455,
+      0.10909
+     ],
+     "edge_fidelity_minus": [
+      0.07273,
+      0.05455,
+      0.09091
+     ],
+     "rule_tree_accuracy": [
+      0.89091,
+      0.96364,
+      0.89091
+     ],
+     "rule_fidelity": [
+      0.94545,
+      0.98182,
+      0.98182
+     ],
+     "rule_infidelity": [
+      0.05455,
+      0.0,
+      0.07273
+     ],
+     "rule_sparsity": [
+      0.39427,
+      0.31033,
+      0.39398
+     ],
      "class_selectivity": [
       0.73682,
       0.73396,
@@ -6151,6 +11221,36 @@
     },
     "raw_dirichlet": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.05455,
+      0.03636,
+      0.09091
+     ],
+     "edge_fidelity_minus": [
+      0.09091,
+      0.10909,
+      0.05455
+     ],
+     "rule_tree_accuracy": [
+      0.92727,
+      0.89091,
+      0.92727
+     ],
+     "rule_fidelity": [
+      0.92727,
+      0.98182,
+      0.98182
+     ],
+     "rule_infidelity": [
+      0.03636,
+      0.05455,
+      0.01818
+     ],
+     "rule_sparsity": [
+      0.25994,
+      0.2709,
+      0.27375
+     ],
      "class_selectivity": [
       0.6192,
       0.66613,
@@ -6179,6 +11279,36 @@
     },
     "scattering2_j1_j2_q2": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.05455,
+      0.07273,
+      0.09091
+     ],
+     "edge_fidelity_minus": [
+      0.01818,
+      0.05455,
+      0.07273
+     ],
+     "rule_tree_accuracy": [
+      0.89091,
+      0.87273,
+      0.92727
+     ],
+     "rule_fidelity": [
+      0.98182,
+      1.0,
+      0.96364
+     ],
+     "rule_infidelity": [
+      0.07273,
+      0.0,
+      0.09091
+     ],
+     "rule_sparsity": [
+      0.36759,
+      0.34265,
+      0.42109
+     ],
      "class_selectivity": [
       0.7489,
       0.74272,
@@ -6207,6 +11337,36 @@
     },
     "hits_hub_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.03636,
+      0.05455,
+      0.05455
+     ],
+     "edge_fidelity_minus": [
+      0.09091,
+      0.09091,
+      0.14545
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.90909,
+      0.96364
+     ],
+     "rule_fidelity": [
+      0.94545,
+      1.0,
+      0.98182
+     ],
+     "rule_infidelity": [
+      0.09091,
+      0.03636,
+      0.07273
+     ],
+     "rule_sparsity": [
+      0.25907,
+      0.1972,
+      0.21898
+     ],
      "class_selectivity": [
       0.80177,
       0.81241,
@@ -6235,6 +11395,36 @@
     },
     "hits_authority_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.03636,
+      0.05455,
+      0.05455
+     ],
+     "edge_fidelity_minus": [
+      0.09091,
+      0.09091,
+      0.14545
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.90909,
+      0.96364
+     ],
+     "rule_fidelity": [
+      0.94545,
+      1.0,
+      0.98182
+     ],
+     "rule_infidelity": [
+      0.09091,
+      0.03636,
+      0.07273
+     ],
+     "rule_sparsity": [
+      0.25907,
+      0.1972,
+      0.21898
+     ],
      "class_selectivity": [
       0.80177,
       0.81241,
@@ -6263,6 +11453,36 @@
     },
     "graph_shift_quadratic": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.07273,
+      0.03636,
+      0.07273
+     ],
+     "edge_fidelity_minus": [
+      0.01818,
+      0.07273,
+      0.09091
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.96364,
+      0.92727
+     ],
+     "rule_fidelity": [
+      0.92727,
+      1.0,
+      0.98182
+     ],
+     "rule_infidelity": [
+      0.05455,
+      0.03636,
+      0.03636
+     ],
+     "rule_sparsity": [
+      0.34786,
+      0.27795,
+      0.39447
+     ],
      "class_selectivity": [
       0.69029,
       0.71956,
@@ -6291,6 +11511,36 @@
     },
     "pagerank_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.0,
+      0.03636,
+      0.05455
+     ],
+     "edge_fidelity_minus": [
+      0.14545,
+      0.09091,
+      0.09091
+     ],
+     "rule_tree_accuracy": [
+      0.96364,
+      0.94545,
+      0.98182
+     ],
+     "rule_fidelity": [
+      0.96364,
+      1.0,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.07273,
+      0.03636,
+      0.05455
+     ],
+     "rule_sparsity": [
+      0.23194,
+      0.19423,
+      0.28025
+     ],
      "class_selectivity": [
       0.82869,
       0.83937,
@@ -6319,6 +11569,36 @@
     },
     "std": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.09091,
+      0.0,
+      0.09091
+     ],
+     "edge_fidelity_minus": [
+      0.03636,
+      0.09091,
+      0.07273
+     ],
+     "rule_tree_accuracy": [
+      0.92727,
+      0.96364,
+      0.96364
+     ],
+     "rule_fidelity": [
+      1.0,
+      0.94545,
+      0.98182
+     ],
+     "rule_infidelity": [
+      0.05455,
+      0.05455,
+      0.03636
+     ],
+     "rule_sparsity": [
+      0.3116,
+      0.27701,
+      0.31464
+     ],
      "class_selectivity": [
       0.80649,
       0.81119,
@@ -6405,6 +11685,36 @@
     },
     "degree_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.12727,
+      0.03636,
+      0.05455
+     ],
+     "edge_fidelity_minus": [
+      0.18182,
+      0.10909,
+      0.23636
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.96364,
+      0.92727
+     ],
+     "rule_fidelity": [
+      0.98182,
+      1.0,
+      0.98182
+     ],
+     "rule_infidelity": [
+      0.09091,
+      0.07273,
+      0.10909
+     ],
+     "rule_sparsity": [
+      0.29381,
+      0.18208,
+      0.235
+     ],
      "class_selectivity": [
       0.78831,
       0.79826,
@@ -6433,6 +11743,36 @@
     },
     "max": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.16364,
+      0.05455,
+      0.10909
+     ],
+     "edge_fidelity_minus": [
+      0.05455,
+      0.12727,
+      0.05455
+     ],
+     "rule_tree_accuracy": [
+      0.92727,
+      0.94545,
+      0.98182
+     ],
+     "rule_fidelity": [
+      0.98182,
+      0.96364,
+      0.98182
+     ],
+     "rule_infidelity": [
+      0.05455,
+      0.03636,
+      0.03636
+     ],
+     "rule_sparsity": [
+      0.25827,
+      0.25715,
+      0.3381
+     ],
      "class_selectivity": [
       0.83467,
       0.8368,
@@ -6461,6 +11801,36 @@
     },
     "skewness": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.07273,
+      0.07273,
+      0.09091
+     ],
+     "edge_fidelity_minus": [
+      0.07273,
+      0.09091,
+      0.10909
+     ],
+     "rule_tree_accuracy": [
+      0.81818,
+      0.92727,
+      0.85455
+     ],
+     "rule_fidelity": [
+      0.94545,
+      1.0,
+      0.96364
+     ],
+     "rule_infidelity": [
+      0.12727,
+      0.05455,
+      0.07273
+     ],
+     "rule_sparsity": [
+      0.36058,
+      0.29248,
+      0.36512
+     ],
      "class_selectivity": [
       0.61436,
       0.6211,
@@ -6489,6 +11859,36 @@
     },
     "tv": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.12727,
+      0.07273,
+      0.09091
+     ],
+     "edge_fidelity_minus": [
+      0.09091,
+      0.07273,
+      0.05455
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.92727,
+      0.92727
+     ],
+     "rule_fidelity": [
+      0.98182,
+      0.96364,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.07273,
+      0.01818,
+      0.03636
+     ],
+     "rule_sparsity": [
+      0.24244,
+      0.18847,
+      0.12141
+     ],
      "class_selectivity": [
       0.60607,
       0.60932,
@@ -6517,6 +11917,36 @@
     },
     "feature_assortativity": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.09091,
+      0.03636,
+      0.07273
+     ],
+     "edge_fidelity_minus": [
+      0.21818,
+      0.29091,
+      0.29091
+     ],
+     "rule_tree_accuracy": [
+      0.8,
+      0.92727,
+      0.89091
+     ],
+     "rule_fidelity": [
+      0.90909,
+      0.92727,
+      0.90909
+     ],
+     "rule_infidelity": [
+      0.14545,
+      0.14545,
+      0.12727
+     ],
+     "rule_sparsity": [
+      0.31331,
+      0.2447,
+      0.32513
+     ],
      "class_selectivity": [
       0.56598,
       0.57275,
@@ -6545,6 +11975,36 @@
     },
     "moran": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.07273,
+      0.07273,
+      0.09091
+     ],
+     "edge_fidelity_minus": [
+      0.34545,
+      0.23636,
+      0.16364
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.92727,
+      0.87273
+     ],
+     "rule_fidelity": [
+      0.89091,
+      0.96364,
+      0.92727
+     ],
+     "rule_infidelity": [
+      0.21818,
+      0.2,
+      0.14545
+     ],
+     "rule_sparsity": [
+      0.39151,
+      0.24621,
+      0.36561
+     ],
      "class_selectivity": [
       0.55894,
       0.56402,
@@ -6573,6 +12033,36 @@
     },
     "bridge_weighted": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.09091,
+      0.01818,
+      0.09091
+     ],
+     "edge_fidelity_minus": [
+      0.09091,
+      0.05455,
+      0.03636
+     ],
+     "rule_tree_accuracy": [
+      0.94545,
+      0.90909,
+      0.89091
+     ],
+     "rule_fidelity": [
+      0.92727,
+      0.92727,
+      0.92727
+     ],
+     "rule_infidelity": [
+      0.05455,
+      0.01818,
+      0.03636
+     ],
+     "rule_sparsity": [
+      0.3656,
+      0.2975,
+      0.30506
+     ],
      "class_selectivity": [
       0.69937,
       0.72257,
@@ -6601,6 +12091,36 @@
     },
     "graph_shift_tv": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.01818,
+      0.03636,
+      0.03636
+     ],
+     "edge_fidelity_minus": [
+      0.05455,
+      0.05455,
+      0.05455
+     ],
+     "rule_tree_accuracy": [
+      0.90909,
+      0.92727,
+      0.96364
+     ],
+     "rule_fidelity": [
+      0.90909,
+      0.96364,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.07273,
+      0.01818,
+      0.03636
+     ],
+     "rule_sparsity": [
+      0.26287,
+      0.22449,
+      0.21903
+     ],
      "class_selectivity": [
       0.70795,
       0.67461,
@@ -6629,6 +12149,36 @@
     },
     "closeness_weighted": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.16364,
+      0.10909,
+      0.07273
+     ],
+     "edge_fidelity_minus": [
+      0.14545,
+      0.10909,
+      0.12727
+     ],
+     "rule_tree_accuracy": [
+      0.87273,
+      0.94545,
+      0.96364
+     ],
+     "rule_fidelity": [
+      1.0,
+      0.98182,
+      0.96364
+     ],
+     "rule_infidelity": [
+      0.03636,
+      0.03636,
+      0.05455
+     ],
+     "rule_sparsity": [
+      0.32622,
+      0.23427,
+      0.22994
+     ],
      "class_selectivity": [
       0.66785,
       0.65521,
@@ -6657,6 +12207,36 @@
     },
     "harmonic_weighted": {
      "round": 4,
+     "edge_fidelity_plus": [
+      0.09091,
+      0.16364,
+      0.09091
+     ],
+     "edge_fidelity_minus": [
+      0.2,
+      0.2,
+      0.34545
+     ],
+     "rule_tree_accuracy": [
+      0.96364,
+      0.90909,
+      0.85455
+     ],
+     "rule_fidelity": [
+      0.98182,
+      1.0,
+      0.92727
+     ],
+     "rule_infidelity": [
+      0.05455,
+      0.05455,
+      0.05455
+     ],
+     "rule_sparsity": [
+      0.22961,
+      0.26083,
+      0.21209
+     ],
      "class_selectivity": [
       0.57337,
       0.56805,
@@ -6859,6 +12439,36 @@
    },
    "sparsity_sum": {
     "gamma": 0.3,
+    "edge_fidelity_plus": [
+     0.10909,
+     0.07273,
+     0.09091
+    ],
+    "edge_fidelity_minus": [
+     0.10909,
+     0.18182,
+     0.36364
+    ],
+    "rule_tree_accuracy": [
+     0.81818,
+     0.96364,
+     0.94545
+    ],
+    "rule_fidelity": [
+     0.98182,
+     0.96364,
+     0.98182
+    ],
+    "rule_infidelity": [
+     0.09091,
+     0.01818,
+     0.05455
+    ],
+    "rule_sparsity": [
+     0.30705,
+     0.16364,
+     0.26482
+    ],
     "class_selectivity": [
      0.61495,
      0.55776,
@@ -6890,6 +12500,36 @@
    "signatures": {
     "min": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.375,
+      0.35,
+      0.25
+     ],
+     "edge_fidelity_minus": [
+      0.65,
+      0.675,
+      0.625
+     ],
+     "rule_tree_accuracy": [
+      0.65,
+      0.6,
+      0.85
+     ],
+     "rule_fidelity": [
+      0.575,
+      0.525,
+      0.525
+     ],
+     "rule_infidelity": [
+      0.625,
+      0.55,
+      0.55
+     ],
+     "rule_sparsity": [
+      0.81916,
+      0.81584,
+      0.79822
+     ],
      "class_selectivity": [
       0.28536,
       0.27122,
@@ -6918,6 +12558,36 @@
     },
     "feature_assortativity": {
      "round": 2,
+     "edge_fidelity_plus": [
+      0.4,
+      0.475,
+      0.275
+     ],
+     "edge_fidelity_minus": [
+      0.725,
+      0.6,
+      0.575
+     ],
+     "rule_tree_accuracy": [
+      0.725,
+      0.775,
+      0.75
+     ],
+     "rule_fidelity": [
+      0.475,
+      0.375,
+      0.2
+     ],
+     "rule_infidelity": [
+      0.6,
+      0.675,
+      0.65
+     ],
+     "rule_sparsity": [
+      0.83793,
+      0.81836,
+      0.87498
+     ],
      "class_selectivity": [
       0.24303,
       0.23104,
@@ -6946,6 +12616,36 @@
     },
     "harmonic_weighted": {
      "round": 4,
+     "edge_fidelity_plus": [
+      0.625,
+      0.55,
+      0.725
+     ],
+     "edge_fidelity_minus": [
+      0.775,
+      0.675,
+      0.8
+     ],
+     "rule_tree_accuracy": [
+      0.825,
+      0.775,
+      0.7
+     ],
+     "rule_fidelity": [
+      0.95,
+      1.0,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.775,
+      0.475,
+      0.8
+     ],
+     "rule_sparsity": [
+      0.77582,
+      0.3934,
+      0.69364
+     ],
      "class_selectivity": [
       0.3709,
       0.39616,
@@ -6974,6 +12674,36 @@
     },
     "laplacian_score": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.5,
+      0.45,
+      0.425
+     ],
+     "edge_fidelity_minus": [
+      0.525,
+      0.525,
+      0.675
+     ],
+     "rule_tree_accuracy": [
+      0.8,
+      0.925,
+      0.925
+     ],
+     "rule_fidelity": [
+      0.775,
+      0.875,
+      0.7
+     ],
+     "rule_infidelity": [
+      0.5,
+      0.45,
+      0.425
+     ],
+     "rule_sparsity": [
+      0.63147,
+      0.5764,
+      0.62259
+     ],
      "class_selectivity": [
       0.25032,
       0.2315,
@@ -7002,6 +12732,36 @@
     },
     "kurtosis": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.5,
+      0.5,
+      0.4
+     ],
+     "edge_fidelity_minus": [
+      0.575,
+      0.575,
+      0.7
+     ],
+     "rule_tree_accuracy": [
+      0.925,
+      0.875,
+      0.825
+     ],
+     "rule_fidelity": [
+      0.95,
+      0.925,
+      0.775
+     ],
+     "rule_infidelity": [
+      0.375,
+      0.275,
+      0.375
+     ],
+     "rule_sparsity": [
+      0.4519,
+      0.39019,
+      0.40256
+     ],
      "class_selectivity": [
       0.24706,
       0.24347,
@@ -7030,6 +12790,36 @@
     },
     "scattering2_j1_j2_q2": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.3,
+      0.4,
+      0.3
+     ],
+     "edge_fidelity_minus": [
+      0.55,
+      0.575,
+      0.675
+     ],
+     "rule_tree_accuracy": [
+      0.825,
+      0.825,
+      0.9
+     ],
+     "rule_fidelity": [
+      0.85,
+      0.75,
+      0.675
+     ],
+     "rule_infidelity": [
+      0.5,
+      0.55,
+      0.475
+     ],
+     "rule_sparsity": [
+      0.6518,
+      0.69114,
+      0.5955
+     ],
      "class_selectivity": [
       0.31262,
       0.30506,
@@ -7058,6 +12848,36 @@
     },
     "geary": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.475,
+      0.425,
+      0.575
+     ],
+     "edge_fidelity_minus": [
+      0.675,
+      0.625,
+      0.675
+     ],
+     "rule_tree_accuracy": [
+      0.75,
+      0.825,
+      0.825
+     ],
+     "rule_fidelity": [
+      0.75,
+      0.85,
+      0.925
+     ],
+     "rule_infidelity": [
+      0.425,
+      0.325,
+      0.275
+     ],
+     "rule_sparsity": [
+      0.67461,
+      0.58387,
+      0.49866
+     ],
      "class_selectivity": [
       0.22785,
       0.22643,
@@ -7086,6 +12906,36 @@
     },
     "betweenness_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.475,
+      0.425,
+      0.225
+     ],
+     "edge_fidelity_minus": [
+      0.65,
+      0.55,
+      0.675
+     ],
+     "rule_tree_accuracy": [
+      0.75,
+      0.875,
+      0.925
+     ],
+     "rule_fidelity": [
+      0.975,
+      0.975,
+      0.95
+     ],
+     "rule_infidelity": [
+      0.125,
+      0.125,
+      0.075
+     ],
+     "rule_sparsity": [
+      0.33557,
+      0.29153,
+      0.30554
+     ],
      "class_selectivity": [
       0.24843,
       0.24424,
@@ -7114,6 +12964,36 @@
     },
     "load_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.475,
+      0.4,
+      0.2
+     ],
+     "edge_fidelity_minus": [
+      0.75,
+      0.6,
+      0.65
+     ],
+     "rule_tree_accuracy": [
+      0.8,
+      0.875,
+      0.9
+     ],
+     "rule_fidelity": [
+      1.0,
+      0.9,
+      0.925
+     ],
+     "rule_infidelity": [
+      0.1,
+      0.125,
+      0.075
+     ],
+     "rule_sparsity": [
+      0.31809,
+      0.27641,
+      0.28371
+     ],
      "class_selectivity": [
       0.24948,
       0.2442,
@@ -7142,6 +13022,36 @@
     },
     "pagerank_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.375,
+      0.35,
+      0.2
+     ],
+     "edge_fidelity_minus": [
+      0.65,
+      0.55,
+      0.55
+     ],
+     "rule_tree_accuracy": [
+      0.875,
+      0.925,
+      0.975
+     ],
+     "rule_fidelity": [
+      0.95,
+      0.95,
+      0.95
+     ],
+     "rule_infidelity": [
+      0.15,
+      0.15,
+      0.225
+     ],
+     "rule_sparsity": [
+      0.3272,
+      0.31899,
+      0.35127
+     ],
      "class_selectivity": [
       0.35805,
       0.35088,
@@ -7170,6 +13080,36 @@
     },
     "getis_ord": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.4,
+      0.425,
+      0.175
+     ],
+     "edge_fidelity_minus": [
+      0.6,
+      0.55,
+      0.6
+     ],
+     "rule_tree_accuracy": [
+      0.8,
+      0.65,
+      0.9
+     ],
+     "rule_fidelity": [
+      0.575,
+      0.625,
+      0.4
+     ],
+     "rule_infidelity": [
+      0.525,
+      0.6,
+      0.575
+     ],
+     "rule_sparsity": [
+      0.80715,
+      0.78824,
+      0.79363
+     ],
      "class_selectivity": [
       0.26208,
       0.25174,
@@ -7198,6 +13138,36 @@
     },
     "hits_hub_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.45,
+      0.3,
+      0.15
+     ],
+     "edge_fidelity_minus": [
+      0.5,
+      0.525,
+      0.575
+     ],
+     "rule_tree_accuracy": [
+      0.85,
+      0.75,
+      0.8
+     ],
+     "rule_fidelity": [
+      0.875,
+      0.875,
+      0.675
+     ],
+     "rule_infidelity": [
+      0.475,
+      0.5,
+      0.5
+     ],
+     "rule_sparsity": [
+      0.61504,
+      0.59274,
+      0.60651
+     ],
      "class_selectivity": [
       0.36308,
       0.35612,
@@ -7226,6 +13196,36 @@
     },
     "hits_authority_weighted": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.45,
+      0.3,
+      0.15
+     ],
+     "edge_fidelity_minus": [
+      0.5,
+      0.525,
+      0.575
+     ],
+     "rule_tree_accuracy": [
+      0.85,
+      0.75,
+      0.8
+     ],
+     "rule_fidelity": [
+      0.875,
+      0.875,
+      0.675
+     ],
+     "rule_infidelity": [
+      0.475,
+      0.5,
+      0.5
+     ],
+     "rule_sparsity": [
+      0.61504,
+      0.59274,
+      0.60651
+     ],
      "class_selectivity": [
       0.36308,
       0.35612,
@@ -7254,6 +13254,36 @@
     },
     "scattering1_j1_q2": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.325,
+      0.5,
+      0.175
+     ],
+     "edge_fidelity_minus": [
+      0.525,
+      0.6,
+      0.625
+     ],
+     "rule_tree_accuracy": [
+      0.875,
+      0.775,
+      0.85
+     ],
+     "rule_fidelity": [
+      0.925,
+      0.9,
+      0.85
+     ],
+     "rule_infidelity": [
+      0.6,
+      0.45,
+      0.425
+     ],
+     "rule_sparsity": [
+      0.56227,
+      0.53166,
+      0.5229
+     ],
      "class_selectivity": [
       0.35012,
       0.33866,
@@ -7282,6 +13312,36 @@
     },
     "moran": {
      "round": 3,
+     "edge_fidelity_plus": [
+      0.35,
+      0.4,
+      0.225
+     ],
+     "edge_fidelity_minus": [
+      0.625,
+      0.55,
+      0.65
+     ],
+     "rule_tree_accuracy": [
+      0.825,
+      0.825,
+      0.9
+     ],
+     "rule_fidelity": [
+      0.425,
+      0.5,
+      0.475
+     ],
+     "rule_infidelity": [
+      0.675,
+      0.6,
+      0.575
+     ],
+     "rule_sparsity": [
+      0.83676,
+      0.77315,
+      0.82163
+     ],
      "class_selectivity": [
       0.25644,
       0.25091,
@@ -7337,7 +13397,7 @@
      ],
      "rule_sparsity": [
       0.50937,
-      0.57738,
+      0.57639,
       0.52653
      ],
      "class_selectivity": [
@@ -7368,6 +13428,36 @@
     },
     "raw_dirichlet": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.5,
+      0.45,
+      0.3
+     ],
+     "edge_fidelity_minus": [
+      0.625,
+      0.675,
+      0.725
+     ],
+     "rule_tree_accuracy": [
+      0.85,
+      0.85,
+      0.675
+     ],
+     "rule_fidelity": [
+      0.9,
+      0.9,
+      0.875
+     ],
+     "rule_infidelity": [
+      0.325,
+      0.375,
+      0.475
+     ],
+     "rule_sparsity": [
+      0.45286,
+      0.48215,
+      0.46091
+     ],
      "class_selectivity": [
       0.29788,
       0.33537,
@@ -7396,6 +13486,36 @@
     },
     "std": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.425,
+      0.375,
+      0.325
+     ],
+     "edge_fidelity_minus": [
+      0.55,
+      0.575,
+      0.675
+     ],
+     "rule_tree_accuracy": [
+      0.85,
+      0.85,
+      0.725
+     ],
+     "rule_fidelity": [
+      0.95,
+      0.925,
+      1.0
+     ],
+     "rule_infidelity": [
+      0.3,
+      0.425,
+      0.65
+     ],
+     "rule_sparsity": [
+      0.38283,
+      0.43835,
+      0.59996
+     ],
      "class_selectivity": [
       0.3362,
       0.32622,
@@ -7424,6 +13544,36 @@
     },
     "skewness": {
      "round": 5,
+     "edge_fidelity_plus": [
+      0.425,
+      0.375,
+      0.25
+     ],
+     "edge_fidelity_minus": [
+      0.725,
+      0.65,
+      0.675
+     ],
+     "rule_tree_accuracy": [
+      0.875,
+      0.8,
+      0.85
+     ],
+     "rule_fidelity": [
+      0.975,
+      0.8,
+      0.75
+     ],
+     "rule_infidelity": [
+      0.275,
+      0.225,
+      0.325
+     ],
+     "rule_sparsity": [
+      0.40687,
+      0.43676,
+      0.35387
+     ],
      "class_selectivity": [
       0.22783,
       0.22224,
@@ -7452,6 +13602,36 @@
     },
     "graph_shift_quadratic": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.5,
+      0.45,
+      0.425
+     ],
+     "edge_fidelity_minus": [
+      0.775,
+      0.675,
+      0.725
+     ],
+     "rule_tree_accuracy": [
+      0.725,
+      0.8,
+      0.825
+     ],
+     "rule_fidelity": [
+      0.85,
+      0.8,
+      0.725
+     ],
+     "rule_infidelity": [
+      0.575,
+      0.525,
+      0.65
+     ],
+     "rule_sparsity": [
+      0.64097,
+      0.64571,
+      0.68881
+     ],
      "class_selectivity": [
       0.3302,
       0.39508,
@@ -7480,6 +13660,36 @@
     },
     "degree_weighted": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.225,
+      0.475,
+      0.325
+     ],
+     "edge_fidelity_minus": [
+      0.7,
+      0.625,
+      0.55
+     ],
+     "rule_tree_accuracy": [
+      0.75,
+      0.85,
+      0.725
+     ],
+     "rule_fidelity": [
+      0.95,
+      0.975,
+      0.85
+     ],
+     "rule_infidelity": [
+      0.35,
+      0.425,
+      0.45
+     ],
+     "rule_sparsity": [
+      0.66325,
+      0.66263,
+      0.69123
+     ],
      "class_selectivity": [
       0.31229,
       0.32251,
@@ -7508,6 +13718,36 @@
     },
     "max": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.325,
+      0.45,
+      0.5
+     ],
+     "edge_fidelity_minus": [
+      0.65,
+      0.725,
+      0.625
+     ],
+     "rule_tree_accuracy": [
+      0.775,
+      0.925,
+      0.9
+     ],
+     "rule_fidelity": [
+      0.9,
+      0.975,
+      0.925
+     ],
+     "rule_infidelity": [
+      0.225,
+      0.45,
+      0.225
+     ],
+     "rule_sparsity": [
+      0.37036,
+      0.43927,
+      0.36305
+     ],
      "class_selectivity": [
       0.25137,
       0.26871,
@@ -7536,6 +13776,36 @@
     },
     "tv": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.425,
+      0.45,
+      0.425
+     ],
+     "edge_fidelity_minus": [
+      0.6,
+      0.575,
+      0.6
+     ],
+     "rule_tree_accuracy": [
+      0.9,
+      0.7,
+      0.85
+     ],
+     "rule_fidelity": [
+      0.95,
+      0.975,
+      0.95
+     ],
+     "rule_infidelity": [
+      0.5,
+      0.425,
+      0.375
+     ],
+     "rule_sparsity": [
+      0.68668,
+      0.4975,
+      0.441
+     ],
      "class_selectivity": [
       0.34842,
       0.33051,
@@ -7564,6 +13834,36 @@
     },
     "closeness_weighted": {
      "round": 0,
+     "edge_fidelity_plus": [
+      0.375,
+      0.45,
+      0.375
+     ],
+     "edge_fidelity_minus": [
+      0.525,
+      0.575,
+      0.6
+     ],
+     "rule_tree_accuracy": [
+      0.75,
+      0.7,
+      0.85
+     ],
+     "rule_fidelity": [
+      0.975,
+      0.9,
+      0.925
+     ],
+     "rule_infidelity": [
+      0.475,
+      0.475,
+      0.375
+     ],
+     "rule_sparsity": [
+      0.6232,
+      0.6712,
+      0.50062
+     ],
      "class_selectivity": [
       0.38961,
       0.41789,
@@ -7650,6 +13950,36 @@
     },
     "graph_shift_tv": {
      "round": 1,
+     "edge_fidelity_plus": [
+      0.5,
+      0.5,
+      0.35
+     ],
+     "edge_fidelity_minus": [
+      0.65,
+      0.625,
+      0.65
+     ],
+     "rule_tree_accuracy": [
+      0.625,
+      0.7,
+      0.75
+     ],
+     "rule_fidelity": [
+      0.975,
+      0.925,
+      0.9
+     ],
+     "rule_infidelity": [
+      0.55,
+      0.55,
+      0.575
+     ],
+     "rule_sparsity": [
+      0.49343,
+      0.63066,
+      0.6789
+     ],
      "class_selectivity": [
       0.37324,
       0.43427,
@@ -7678,6 +14008,36 @@
     },
     "bridge_weighted": {
      "round": 6,
+     "edge_fidelity_plus": [
+      0.4,
+      0.525,
+      0.475
+     ],
+     "edge_fidelity_minus": [
+      0.7,
+      0.7,
+      0.675
+     ],
+     "rule_tree_accuracy": [
+      0.7,
+      0.65,
+      0.8
+     ],
+     "rule_fidelity": [
+      0.9,
+      0.975,
+      0.9
+     ],
+     "rule_infidelity": [
+      0.4,
+      0.325,
+      0.425
+     ],
+     "rule_sparsity": [
+      0.49578,
+      0.43526,
+      0.49369
+     ],
      "class_selectivity": [
       0.43369,
       0.39395,
@@ -7719,7 +14079,7 @@
     "rule_tree_accuracy": [
      0.85,
      0.725,
-     0.8
+     0.825
     ],
     "rule_fidelity": [
      0.675,
@@ -7822,6 +14182,36 @@
    },
    "sparsity_sum": {
     "gamma": 0.15,
+    "edge_fidelity_plus": [
+     0.425,
+     0.45,
+     0.475
+    ],
+    "edge_fidelity_minus": [
+     0.75,
+     0.525,
+     0.65
+    ],
+    "rule_tree_accuracy": [
+     0.725,
+     0.825,
+     0.775
+    ],
+    "rule_fidelity": [
+     1.0,
+     0.925,
+     0.65
+    ],
+    "rule_infidelity": [
+     0.5,
+     0.5,
+     0.55
+    ],
+    "rule_sparsity": [
+     0.60852,
+     0.64492,
+     0.82445
+    ],
     "class_selectivity": [
      0.39391,
      0.39438,

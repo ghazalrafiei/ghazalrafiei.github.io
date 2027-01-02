@@ -8,7 +8,6 @@ const METRICS = [
   ["unit_fidelity_plus", "Units · Fidelity+ · predictions changed without the top 5% of units (%) ↑", true],
   ["unit_fidelity_minus", "Units · Fidelity− · predictions changed with only the top 5% of units (%) ↓", true],
   ["unit_characterization", "Units · characterization score × 100 of the two fidelities ↑", true],
-  // Mean, sum, nonmodular and compactness-only models:
   ["edge_fidelity_plus", "Edges · Fidelity+ · predictions changed without GNNExplainer's top 25% of edges (%) ↑", true],
   ["edge_fidelity_minus", "Edges · Fidelity− · predictions changed with only those edges (%) ↓", true],
   ["rule_tree_accuracy", "INSIDE-GNN · predictions a decision tree on the activation rules repeats (%) ↑", true],
@@ -32,10 +31,9 @@ export const explainability = {
   category: "Explainability",
   summary: "GCN single signatures · Class selectivity, unit removal, fidelity and INSIDE-GNN rules against the nonmodular model",
   note: "Bars · modular GCNs, one per signature · Black line · the nonmodular GCN, the same model for every signature · "
-    + "Red lines · GCNs trained with the compactness term alone, dashed with the mean and dotted with the sum signature "
-    + "(dotted: unit panels only). Test graphs, seeds 41–43. "
-    + "Scored at each signature's default round; other rounds or floors can leave bars out. The edge and INSIDE-GNN "
-    + "panels have bars for mean and sum only. A negative value has no bar, only its number.",
+    + "Red lines · GCNs trained with the compactness term alone, dashed with the mean and dotted with the sum "
+    + "signature. Test graphs, seeds 41–43. "
+    + "Scored at each signature's default round; other rounds or floors can leave bars out. A negative value has no bar, only its number.",
   panels: [...["h3", "acc_ret"].map(key => PANELS.find(([id]) => id === key)), ...METRICS],
   exps: STANDARD_SINGLE_GRIDS, taxonomy: true, scope: c => STANDARD_SINGLE_GRIDS.includes(c.experiment) && taxonomyLeaf(c),
   allow: () => true, label: (c) => c.method === "mean" ? "MODA (mean)" : null,
